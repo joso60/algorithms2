@@ -20,6 +20,7 @@ import type {
   AlgorithmMeta,
   TraceStep,
   VisualTable,
+  CellState,
   StringAlignmentView,
   BTreeNodeView,
   OBSTTreeConstructionView,
@@ -4761,7 +4762,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
             return cols.map((cell) => ({
               ...cell,
               value: isShiftSolved ? cell.value : '',
-              state: isShiftSolved ? 'computed' : 'unvisited',
+              state: (isShiftSolved ? 'computed' : 'unvisited') as CellState,
             }));
           }),
         }

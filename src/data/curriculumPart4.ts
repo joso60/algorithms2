@@ -11,6 +11,13 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     lectureFile: 'Lectures 19–21: Iterative Improvement — Simplex Method',
     category: 'iterative-improvement',
     categoryLabel: 'Module 5: Iterative Improvement',
+    syllabusInfo: {
+      status: 'partial-exclusion',
+      badgeLabel: 'FURTHER ELAB. EXCLUDED',
+      excludedSlides: 'Further Elaboration on Simplex Method (crossed out in red in Syllabus Week 11)',
+      requiredScope: 'Standard Form, Maximization Simplex Tableau, Pivoting & Minimization (Dual)',
+      reason: 'Crossed out in red in the official syllabus: Further Elaboration of Simplex is excluded.',
+    },
     indexingRule: 'm × n Tableau + Objective Row (Row m+1) & RHS Column',
     summary:
       'Solves Linear Programming (LP) optimization problems by converting constraints into Standard Form (using slack/surplus variables), initializing a Basic Feasible Solution (BFS) at an extreme point of the feasible region, and iteratively moving to an adjacent extreme point with a better objective value via Gauss-Jordan pivoting (Entering Variable = most negative in objective row; Departing Variable = smallest positive θ-ratio). Also solves Minimization LP problems via Matrix Transpose (Dual Problem).',
@@ -298,6 +305,13 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     lectureFile: 'Lecture 22: Iterative Improvement — Maximum Flow Problem',
     category: 'iterative-improvement',
     categoryLabel: 'Module 5: Iterative Improvement',
+    syllabusInfo: {
+      status: 'partial-exclusion',
+      badgeLabel: 'MIN-CUT THM EXCLUDED',
+      excludedSlides: 'Max-Flow–Min-Cut Theorem (crossed out in red in Syllabus Week 11)',
+      requiredScope: 'Ford-Fulkerson / Shortest-Augmenting-Path BFS Labeling & Flow Augmentation',
+      reason: 'Crossed out in red in the official syllabus: Max-Flow–Min-Cut Theorem is excluded.',
+    },
     indexingRule: 'Source = 1, Sink = n | Vertex Labels: (l_j, i⁺) or (l_j, i⁻)',
     summary:
       'Finds the maximum flow from source vertex 1 to sink vertex n in a capacity-constrained flow network using the Shortest-Augmenting-Path (Edmonds-Karp BFS Labeling) method. At each iteration, a FIFO Queue Q searches for an augmenting path using forward edges with unused capacity (r_{ij} = u_{ij} − x_{ij} > 0, labeled i⁺) and backward edges with positive flow (x_{ji} > 0, labeled i⁻).',

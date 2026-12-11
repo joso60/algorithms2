@@ -628,6 +628,78 @@ export const App: React.FC = () => {
                         ✓ Required: Slides 1–122 (Standard Bottom-Up Knapsack).
                       </p>
                     </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('prim')}
+                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 16: Prim’s MST</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Exhaustive Excluded
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Exhaustive Approach for MST (crossed out in red in Week 7).
+                      </p>
+                      <p className="text-[11px] text-emerald-300 font-mono">
+                        ✓ Required: Prim’s Greedy MST, Min-Heap &amp; Complexity.
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('huffman')}
+                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 18: Huffman Trees</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Slides 105–107 Excluded
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Expected Coding Length &amp; Compression Ratio (crossed out in red in Week 9).
+                      </p>
+                      <p className="text-[11px] text-emerald-300 font-mono">
+                        ✓ Required: Huffman Tree Construction, Encoding &amp; Decoding.
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('simplex')}
+                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">Files 20–21: Simplex Method</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Further Elab. Excluded
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Further Elaboration on Simplex (crossed out in red in Week 11).
+                      </p>
+                      <p className="text-[11px] text-emerald-300 font-mono">
+                        ✓ Required: Standard Form, Max Tableau, Pivoting &amp; Dual Minimization.
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('max-flow')}
+                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 22: Maximum Flow</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Min-Cut Thm Excluded
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Max-Flow–Min-Cut Theorem (crossed out in red in Week 11).
+                      </p>
+                      <p className="text-[11px] text-emerald-300 font-mono">
+                        ✓ Required: Shortest-Augmenting-Path (BFS Labeling &amp; Flow Augmentation).
+                      </p>
+                    </div>
                   </div>
                 </div>
 

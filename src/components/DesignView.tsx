@@ -59,26 +59,26 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 1 (Lectures 01–04)',
     title: 'Space-for-Time: Input Enhancement (Preprocessing)',
     subtitle:
-      'Preprocess the problem input (in whole or in part) and store extracted information in an auxiliary table to accelerate the main execution phase.',
+      'Preprocess the input once into a lookup table, then run the main loop with O(1) lookups.',
     coreIdea:
-      'Instead of repeatedly re-scanning the input from scratch on every comparison or mismatch, spend a small upfront preprocessing step to build a lookup table (counts, cumulative distributions, or character shift distances).',
+      'Pay a small upfront cost to build a table (counts, distributions, or shifts) so the main phase never repeats work.',
     whenToUseOnExam: [
-      'Sorting without swaps when keys come from a small known range [l..u] or when you want to count smaller elements directly.',
-      'Searching for a pattern P[0..m-1] inside a long text T[0..n-1] where mismatches allow skipping multiple characters at once.',
-      'Any exam problem that asks you to "precompute an auxiliary array/table from the input to answer queries or place elements in O(1) per step."',
+      'Keys from a small known range, or ranking without swaps → counting sorts.',
+      'Search pattern P in text T, skipping characters on mismatch → Horspool / Boyer-Moore.',
+      'Question says "precompute a table so each step is O(1)".',
     ],
     tradeOffEquation:
-      'Extra Space: Θ(n) or Θ(|Σ| + m) Auxiliary Table  ⇒  Saves Redundant Comparisons (Up to O(n/m) Best/Avg in String Matching, Θ(n) in Distribution Sort)',
+      'Extra space Θ(n) or Θ(|Σ| + m)  ⇒  fewer comparisons (≈ O(n/m) in matching, Θ(n) counting sort)',
     blueprintTitle: 'The 4-Step Input Enhancement Design Blueprint',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Identify Redundant Work in Brute Force',
-        subtitle: 'Spot what information is being recomputed over and over',
+        subtitle: 'Spot the repeated work',
         bullets: [
-          'In Brute Force String Matching, a mismatch shifts the pattern by only 1 position even when the mismatched text character does not appear in the pattern at all.',
-          'In sorting, standard comparison sorts move elements repeatedly instead of computing each element’s final destination index directly.',
-          'Design Goal: Capture this structural property of the input once before the main loop starts.',
+          'Brute force: a mismatch always shifts the pattern by just 1.',
+          'Comparison sorts: elements move many times instead of going straight to their final slot.',
+          'Goal: capture that structure once, before the main loop.',
         ],
         formulaTemplate:
           'Brute Force Shift = 1 (always)\nInput-Enhanced Shift = t(c) or max(d₁, d₂) ≥ 1',
@@ -88,12 +88,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Define the Auxiliary Preprocessing Table',
-        subtitle: 'Choose the exact table size, index domain, and meaning of each cell',
+        subtitle: 'Choose the table and what each cell means',
         bullets: [
-          'Comparison Counting: Array Count[0..n-1] where Count[i] stores the number of elements strictly smaller than A[i].',
-          'Distribution Counting: Frequency/Distribution array D[0..u-l] where D[j] stores the cumulative count of elements ≤ (l + j).',
-          'Horspool: Shift table Table[0..|Σ|-1] indexed by alphabet character c, storing distance from the rightmost occurrence of c in P[0..m-2] to P[m-1].',
-          'Boyer-Moore: Two tables — Bad-symbol table t₁(c) and Good-suffix table d₂(k) for 1 ≤ k < m.',
+          'Comparison Counting: Count[i] = number of elements smaller than A[i].',
+          'Distribution Counting: D[j] = number of elements ≤ l + j.',
+          'Horspool: t(c) = distance from c’s rightmost spot in P[0..m-2] to the end of P.',
+          'Boyer-Moore: bad-symbol t₁(c) + good-suffix d₂(k), 1 ≤ k < m.',
         ],
         formulaTemplate:
           'Horspool Shift Formula:\nt(c) = m  (if c is not among first m - 1 characters of P)\nt(c) = m - 1 - j  (where j is rightmost index in 0..m-2 with P[j] == c)',
@@ -103,11 +103,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Populate the Preprocessing Table in One Pass',
-        subtitle: 'Keep preprocessing fast — linear in pattern length m or range (u - l)',
+        subtitle: 'Fill the table in one linear pass',
         bullets: [
-          'For Distribution Counting, initialize D[0..u-l] ← 0, count frequencies D[A[i] - l]++, then compute running sums D[j] ← D[j-1] + D[j].',
-          'For Horspool, initialize all alphabet entries to m, then scan j from 0 to m - 2 left-to-right so later occurrences overwrite earlier ones (excluding the last character P[m-1]).',
-          'For Boyer-Moore Good-Suffix d₂(k), for each suffix of length k (1 ≤ k < m), find the rightmost occurrence of that suffix not preceded by the same character, or match the longest prefix of P.',
+          'Distribution: zero D, count frequencies, then take running sums.',
+          'Horspool: set every entry to m, then scan j = 0..m-2 so later occurrences overwrite earlier ones.',
+          'Boyer-Moore d₂(k): rightmost earlier copy of the k-suffix not preceded by the same character; otherwise the longest matching prefix.',
         ],
         formulaTemplate:
           'Cumulative Distribution:\nD[0] = freq[0]\nD[j] = D[j - 1] + freq[j]   for j = 1 .. (u - l)',
@@ -117,11 +117,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Execute the Main Algorithm Using O(1) Table Lookups',
-        subtitle: 'Use the precomputed table to jump or place elements directly',
+        subtitle: 'Run the main loop with O(1) lookups',
         bullets: [
-          'In Distribution Counting Sort, scan input A from right to left (i = n - 1 down to 0) to preserve stability, placing A[i] at S[D[A[i] - l] - 1] and decrementing D[A[i] - l].',
-          'In Horspool, align pattern at right end i, compare right-to-left (k = 0..m-1), and on mismatch jump i ← i + Table[T[i]] (always using T[i], the text character aligned with P[m-1]).',
-          'In Boyer-Moore, after matching k > 0 suffix characters, compute d₁ = max(t₁(c) - k, 1) where c is the mismatched text character T[i - k], and shift by d = max(d₁, d₂(k)).',
+          'Distribution: scan A right → left (stable); place at S[D[A[i]-l] - 1], then decrement.',
+          'Horspool: compare right → left; on mismatch shift by Table[T[i]] (the text character under P[m-1]).',
+          'Boyer-Moore: d₁ = max(t₁(T[i-k]) - k, 1); shift d = max(d₁, d₂(k)).',
         ],
         formulaTemplate:
           'Boyer-Moore Combined Shift (when 0 < k < m):\nd₁ = max(t₁(T[i - k]) - k, 1)\nd  = max(d₁, d₂(k))',
@@ -169,46 +169,46 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive Input Enhancement Design Workshop',
     workshopScenario:
-      'Practice designing an Input Enhancement algorithm from scratch: choosing the right preprocessing table, formulating the shift/distribution rule, and avoiding classic exam traps.',
+      'Choose the right table, shift rule, and avoid classic traps.',
     workshopQuestions: [
       {
         prompt:
-          'Suppose you need to sort n = 1,000,000 student grades where every grade is an integer between 50 and 100, and stability (preserving original order of equal grades) is required. How should you design the Input Enhancement algorithm?',
+          'Sort n = 1,000,000 grades in [50..100] stably (preserve equal-key order). Which design works?',
         options: [
-          'Use Comparison Counting Sort with Count[0..n-1] in Θ(n²) time.',
-          'Use Distribution Counting Sort with D[0..50] (size u - l + 1 = 51) and place elements scanning i from n - 1 down to 0.',
-          'Use Distribution Counting Sort scanning i from 0 to n - 1 left-to-right.',
-          'Build a Horspool shift table of size 51.',
+          'Comparison Counting Sort with Count[0..n-1] in Θ(n²)',
+          'Distribution Counting Sort with D[0..50] scanning n - 1 down to 0',
+          'Distribution Counting Sort scanning 0 to n - 1',
+          'Horspool shift table of size 51',
         ],
         correctIndex: 1,
         explanation:
-          'Because the keys come from a small fixed integer range [l..u] = [50..100], Distribution Counting Sort uses an auxiliary array D[0..50] of size 51, running in Θ(n) time. Scanning i from n - 1 down to 0 guarantees stability!',
+          'Small range [50..100] → Distribution Counting with D of size 51, Θ(n). Scanning right → left keeps it stable.',
       },
       {
         prompt:
-          'When designing the Horspool shift table t(c) for pattern P = "GCAGAG" (m = 6), why must the loop that populates Table[P[j]] stop at j = m - 2 (index 4) instead of j = m - 1 (index 5)?',
+          'For Horspool on P = "GCAGAG" (m = 6), why does ShiftTable stop at j = m - 2 (index 4)?',
         options: [
-          'Because P[m - 1] is never compared with the text.',
-          'Because if P[m - 1] were included, Table[P[m - 1]] would become m - 1 - (m - 1) = 0, causing an infinite loop (shift of 0)!',
-          'Because Horspool uses 1-based indexing.',
-          'To save 1 byte of memory in the shift table.',
+          'P[m - 1] is never compared against the text.',
+          'Including j = m - 1 sets Table[P[m - 1]] = 0, causing an infinite loop.',
+          'Horspool uses 1-based indexing.',
+          'To save 1 byte in the shift table.',
         ],
         correctIndex: 1,
         explanation:
-          'If j = m - 1 were included, t(P[m-1]) would be 0. Instead, P[m-1] only gets a shift < m if it also appears earlier in P[0..m-2] (for "GCAGAG", "G" appears at index 3, so t("G") = 6 - 1 - 3 = 2).',
+          'Including j = m-1 makes t(P[m-1]) = 0 (zero shift). G still gets shift 2 from index 3 (6 - 1 - 3 = 2).',
       },
       {
         prompt:
-          'What is the exact difference between how Horspool and Boyer-Moore look up the bad-symbol table when a mismatch occurs after k > 0 matched suffix characters?',
+          'How do Horspool and Boyer-Moore differ on bad-symbol lookup after k > 0 matched suffix chars?',
         options: [
-          'Horspool always looks up T[i] (the text char aligned with P[m-1]), whereas Boyer-Moore looks up T[i - k] (the actual mismatched text char) and subtracts k: d₁ = max(t₁(T[i - k]) - k, 1).',
-          'Horspool looks up T[i - k] and Boyer-Moore looks up T[i].',
-          'Both algorithms always shift by t(T[i]) - k.',
+          'Horspool reads T[i]; Boyer-Moore reads T[i - k] and shifts d₁ = max(t₁(T[i - k]) - k, 1).',
+          'Horspool reads T[i - k]; Boyer-Moore reads T[i].',
+          'Both always shift by t(T[i]) - k.',
           'Boyer-Moore only uses the bad-symbol table when k = m.',
         ],
         correctIndex: 0,
         explanation:
-          'In Horspool, the shift is always Table[T[i]] regardless of k. In Boyer-Moore, c = T[i - k] is the mismatched character in the text, so d₁ = max(t₁(c) - k, 1), which is then compared against the good-suffix shift d₂(k).',
+          'Horspool uses T[i]. Boyer-Moore uses the mismatched char T[i-k], computes d₁ = max(t₁(c) - k, 1), and takes max(d₁, d₂(k)).',
       },
     ],
   },
@@ -218,26 +218,26 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 2 (Lectures 05–06)',
     title: 'Space-for-Time: Pre-Structuring (Hashing & B-Trees)',
     subtitle:
-      'Use extra space to organize data into an access-optimized auxiliary structure so that search, insertion, and deletion avoid sequential scanning.',
+      'Organize keys in an access-optimized structure so search, insert, and delete skip sequential scans.',
     coreIdea:
-      'Instead of storing records in a plain unsorted array (requiring Θ(n) search) or a sorted array (requiring Θ(n) shifts on insertion), pre-structure the key space using a Hash Function h(K) or a multiway balanced B-Tree index.',
+      'Replace the plain array (Θ(n) search) with a hash function h(K) or a balanced multiway B-Tree.',
     whenToUseOnExam: [
-      'Fast O(1) average-case dictionary operations (Search, Insert, Delete) in main memory → Use Open Hashing (Separate Chaining) or Closed Hashing (Linear Probing).',
-      'Large databases stored on disk where reading a disk block/page is expensive and range queries + guaranteed O(log n) worst-case performance are required → Use a B-Tree of order m.',
-      'Choosing between Open vs. Closed Hashing when the number of keys n can exceed table size m (load factor α = n/m > 1).',
+      'Fast average O(1) lookups in RAM → Hashing (chaining or linear probing).',
+      'Disk-based data, range queries, guaranteed O(log n) → B-Tree of order m.',
+      'n may exceed table size m (α = n/m > 1) → Open Hashing.',
     ],
     tradeOffEquation:
-      'Extra Space for Buckets / Pointers / Index Nodes  ⇒  Reduces Search Time from Θ(n) to Θ(1) Avg (Hashing) or Θ(log_m n) Worst-Case (B-Tree)',
+      'Extra space (buckets, pointers, index nodes)  ⇒  search Θ(n) → Θ(1) avg (hashing) or Θ(log_m n) worst (B-Tree)',
     blueprintTitle: 'The 4-Step Pre-Structuring Design Blueprint',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Select the Access Model (Hash Table vs. Multiway Search Tree)',
-        subtitle: 'Match the data structure to the storage medium and query type',
+        subtitle: 'Match the structure to storage and query type',
         bullets: [
-          'If only exact-match lookups (K == target) are needed in RAM: choose Hashing with h(K) = K mod m.',
-          'If ordered traversal, range queries, or disk page indexing are needed: choose a B-Tree of order m where every node packs up to m - 1 sorted keys.',
-          'Choose m to be a prime number for Hash Tables to distribute keys uniformly across [0..m-1].',
+          'Exact-match lookups in RAM → hash table with h(K) = K mod m.',
+          'Ordered or range queries, disk pages → B-Tree of order m.',
+          'Pick m prime to spread keys evenly.',
         ],
         formulaTemplate:
           'Hash Function:   h(K) = K mod m   (produces index in 0 .. m - 1)\nLoad Factor:     α = n / m        (n = number of keys, m = table size)',
@@ -247,11 +247,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Design the Collision Resolution or Node Capacity Rules',
-        subtitle: 'Define how multiple keys sharing a location or page are handled',
+        subtitle: 'Define collision handling or node capacity',
         bullets: [
-          'Open Hashing (Separate Chaining): Each cell T[0..m-1] is a header pointer to a linked list of keys that hash to h(K). Load factor α = n/m can be > 1.',
-          'Closed Hashing (Open Addressing / Linear Probing): All keys are stored directly inside T[0..m-1] (requires α ≤ 1). On collision at h(K), probe sequentially: (h(K) + i) mod m for i = 1, 2, ...',
-          'B-Tree of Order m: Root has 1 .. m-1 keys (2 .. m children if not a leaf). All non-root internal nodes have ⌈m/2⌉ - 1 .. m - 1 keys (⌈m/2⌉ .. m children). All leaves are at the exact same depth.',
+          'Open Hashing: each cell heads a linked list; α = n/m may exceed 1.',
+          'Closed Hashing: keys live in T[0..m-1] (α ≤ 1); probe (h(K) + i) mod m.',
+          'B-Tree (order m): non-root nodes hold ⌈m/2⌉ - 1 … m - 1 keys; all leaves share one depth.',
         ],
         formulaTemplate:
           'Linear Probing Sequence:    probe(K, i) = (h(K) + i) mod m\nQuadratic Probing Sequence: probe(K, i) = (h(K) + i²) mod m\nB-Tree Non-Root Keys J:     ⌈m/2⌉ - 1  ≤  J  ≤  m - 1',
@@ -261,11 +261,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Maintain Structural Invariants During Insert & Delete',
-        subtitle: 'Prevent broken probe chains in Hashing and maintain balance in B-Trees',
+        subtitle: 'Keep the invariants on insert and delete',
         bullets: [
-          'In Closed Hashing, deleting a key cannot simply leave an empty cell (which would break future searches for keys that probed past it); mark the slot as DELETED (lazy deletion).',
-          'In B-Tree Insertion: Always insert into the appropriate leaf. If the leaf overflows (reaches m keys), split it at the median key ⌈m/2⌉ and promote that median key to the parent node (recursively up to the root).',
-          'In B-Tree Deletion: If deleting from an internal node, replace the key with its inorder predecessor (largest key in left subtree). If a leaf underflows (< ⌈m/2⌉ - 1 keys), borrow/rotate via the parent from a sibling, or merge with a sibling and pull down the parent separator key.',
+          'Closed hashing delete: mark DELETED, never EMPTY, or probe chains break.',
+          'B-Tree insert: add to a leaf; on overflow (m keys) split at the median and promote it.',
+          'B-Tree delete: swap with the inorder predecessor; on underflow borrow from a sibling or merge with the parent separator.',
         ],
         formulaTemplate:
           'B-Tree Overflow Split (at m keys):\nLeft Node gets first ⌈m/2⌉ - 1 keys | Median key promoted to Parent | Right Node gets remaining keys',
@@ -275,11 +275,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Tune Load Factor α or Tree Order m for Target Performance',
-        subtitle: 'Quantify expected probes or worst-case disk accesses',
+        subtitle: 'Quantify probes or disk accesses',
         bullets: [
-          'In Open Hashing, keep α ≈ 1 so successful search takes S ≈ 1 + α/2 ≈ 1.5 comparisons and unsuccessful takes U = α ≈ 1.',
-          'In Linear Probing, keep α ≤ 0.7 to avoid primary clustering (where S ≈ ½(1 + 1/(1 - α)) and U ≈ ½(1 + 1/(1 - α)²)).',
-          'In B-Trees, choose order m so one node fits in one disk page (e.g. 4 KB), keeping height h ≤ ⌊log_⌈m/2⌉((n + 1)/2)⌋ + 1 ≤ 3 or 4 levels even for millions of keys.',
+          'Open Hashing: keep α ≈ 1 → S ≈ 1 + α/2, U = α.',
+          'Linear Probing: keep α ≤ 0.7 to avoid primary clustering.',
+          'B-Tree: one node = one disk page, so height stays ≤ 3-4 even for millions of keys.',
         ],
         formulaTemplate:
           'Open Hashing Avg Probes:   S ≈ 1 + α/2,          U = α\nLinear Probing Avg Probes: S ≈ ½(1 + 1/(1-α)),   U ≈ ½(1 + 1/(1-α)²)',
@@ -327,46 +327,46 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive Pre-Structuring Design Workshop',
     workshopScenario:
-      'Test your ability to choose and configure Hashing and B-Tree structures for exam design questions.',
+      'Choose and configure hashing and B-Trees.',
     workshopQuestions: [
       {
         prompt:
-          'You are designing a Hash Table of size m = 13, but the number of keys n is unpredictable and may grow to n = 30 before a table resize is possible. Which Pre-Structuring scheme MUST you choose?',
+          'A Hash Table has size m = 13, but keys may grow to n = 30 before resizing. Which scheme MUST you use?',
         options: [
-          'Closed Hashing with Linear Probing, because α = 30/13 = 2.31 > 1 is supported.',
-          'Open Hashing (Separate Chaining), because keys are stored in linked lists attached to the 13 buckets, so α = n/m > 1 works without running out of array slots.',
-          'Closed Hashing with Double Hashing.',
-          'Comparison Counting Sort.',
+          'Linear Probing (supports α = 30/13 > 1)',
+          'Open Hashing / Separate Chaining (supports α = n/m > 1 via bucket lists)',
+          'Double Hashing',
+          'Comparison Counting Sort',
         ],
         correctIndex: 1,
         explanation:
-          'Closed Hashing stores keys directly inside the array T[0..m-1], so it fails completely when n > m (α > 1). Open Hashing (Separate Chaining) uses dynamic linked lists per bucket and gracefully handles α > 1.',
+          'Closed hashing stores keys inside the array, so it fails when n > m. Chaining handles α > 1.',
       },
       {
         prompt:
-          'You are designing a B-Tree of order m = 5 to index a database file. What are the exact minimum and maximum number of keys allowed in any non-root internal node?',
+          'In a B-Tree of order m = 5, what are the min and max keys for any non-root internal node?',
         options: [
-          'Minimum 1 key, Maximum 5 keys',
-          'Minimum ⌈5/2⌉ - 1 = 2 keys (3 children), Maximum 5 - 1 = 4 keys (5 children)',
-          'Minimum 3 keys, Maximum 5 keys',
-          'Minimum 2 keys, Maximum 6 keys',
+          'Min 1 key, Max 5 keys',
+          'Min ⌈5/2⌉ - 1 = 2 keys (3 children), Max 5 - 1 = 4 keys (5 children)',
+          'Min 3 keys, Max 5 keys',
+          'Min 2 keys, Max 6 keys',
         ],
         correctIndex: 1,
         explanation:
-          'For a B-Tree of order m, every non-root node must have at least ⌈m/2⌉ - 1 keys and at most m - 1 keys. For m = 5, ⌈5/2⌉ - 1 = 3 - 1 = 2 minimum keys, and 5 - 1 = 4 maximum keys.',
+          'Non-root nodes need ⌈m/2⌉ - 1 to m - 1 keys. For m = 5: 2 to 4.',
       },
       {
         prompt:
-          'In Closed Hashing with Linear Probing, what happens if you implement Delete(K) by simply setting T[idx] = EMPTY (null)?',
+          'In Linear Probing, what goes wrong if Delete(K) simply sets T[idx] = EMPTY?',
         options: [
-          'It speeds up future searches without any issues.',
-          'It breaks future Search(K₂) operations for any key K₂ that collided earlier and probed past idx, causing Search(K₂) to stop prematurely and falsely report "Not Found"!',
-          'It causes an overflow in the hash function.',
-          'It converts the table into Open Hashing.',
+          'Future searches become faster with no issues.',
+          'Later Search(K₂) stops at EMPTY and falsely reports "Not Found" for collided keys past idx.',
+          'The hash function overflows.',
+          'The table turns into Open Hashing.',
         ],
         correctIndex: 1,
         explanation:
-          'Linear Probing stops searching as soon as it hits an EMPTY slot. If a slot in the middle of a probe chain is cleared to EMPTY instead of a special DELETED (tombstone) marker, keys further down the probe chain become unreachable!',
+          'Probing stops at EMPTY. Clearing a mid-chain slot hides later keys, so use a DELETED tombstone.',
       },
     ],
   },
@@ -376,27 +376,27 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 3 (Lectures 07–14)',
     title: 'Dynamic Programming: The 4-Step Optimal Substructure Framework',
     subtitle:
-      'Solve optimization and counting problems with overlapping subproblems by characterizing optimal substructure, writing a recurrence relation, filling a table (Bottom-Up or Memory Function), and backtracking.',
+      'Solve overlapping subproblems once: define the subproblem, write a recurrence, fill a table, then backtrack.',
     coreIdea:
-      'Top-down divide-and-conquer recomputes the exact same subproblems exponentially many times. Dynamic Programming solves each distinct subproblem only ONCE and records its answer in a table.',
+      'Naive recursion re-solves identical subproblems exponentially often. DP stores each answer once in a table.',
     whenToUseOnExam: [
-      'Optimization problems (minimum cost, maximum profit, longest subsequence, shortest path) where making a choice leaves smaller subproblems of the exact same type.',
-      '1. Optimal Substructure: An optimal solution to the problem contains within it optimal solutions to subproblems.',
-      '2. Overlapping Subproblems: A recursive algorithm visits the same small subproblems repeatedly rather than generating brand-new disjoint ones.',
+      'Optimization (min cost, max profit, longest, shortest) where each choice leaves a smaller problem of the same type.',
+      'Optimal substructure: an optimal solution contains optimal solutions to its subproblems.',
+      'Overlapping subproblems: the recursion revisits the same small cases.',
     ],
     tradeOffEquation:
-      'Extra Space: 1D or 2D DP Table (Θ(n), Θ(nW), or Θ(n²))  ⇒  Reduces Exponential O(2ⁿ) Recursion to Polynomial Time (Θ(n), Θ(nW), Θ(nm), or Θ(n³))',
+      'Extra space: DP table (Θ(n), Θ(nW), Θ(n²))  ⇒  exponential O(2ⁿ) recursion becomes polynomial',
     blueprintTitle: 'The 4-Step Dynamic Programming Design Blueprint (Used for Every DP Problem)',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Characterize the Structure of an Optimal Solution',
-        subtitle: 'Define what a subproblem represents and how the final decision splits it',
+        subtitle: 'Define what a subproblem means',
         bullets: [
-          'Ask: "What is the LAST decision made in an optimal solution, and what smaller subproblem(s) remain after that decision?"',
-          '1D Prefix Subproblem (Coin-Row, Change-Making, Assembly Line): Subproblem of size i is the first i items/stations or amount i. Decision: include item i (jump to i-2 or i-d_j) or exclude item i (jump to i-1).',
-          '2D Prefix/Capacity Subproblem (LCS, Robot Coin Collecting, 0/1 Knapsack): Subproblem (i, j) pairs prefix X[1..i] with Y[1..j], cell (i, j), or first i items with capacity j.',
-          '2D Interval/Subchain Subproblem (Matrix Chain Multiplication, OBST): Subproblem (i, j) is a contiguous subchain A_i..A_j or keys k_i..k_j. Decision: pick split point k (i ≤ k ≤ j) that divides (i..j) into two independent sub-intervals.',
+          'Ask: what is the LAST decision, and what smaller problem remains?',
+          '1D prefix (Coin-Row, Change-Making, Assembly Line): F[i] = first i items/stations, or amount i.',
+          '2D prefix / capacity (LCS, Coin Collecting, Knapsack): cell (i, j).',
+          '2D interval (MCM, OBST): chain or keys i..j; choose a split point k.',
         ],
         formulaTemplate:
           '4 Common Subproblem Shapes in CPCS-324:\n• 1D Prefix:     F[i]       (i = 0..n)\n• 2D Grid/Knap:  F[i, j]    (i = 0..n, j = 0..W or m)\n• 2D Diagonal:   m[i, j]    (1 ≤ i ≤ j ≤ n, filled by chain length l = j - i + 1)\n• k-Stage Graph: R^(k)[i,j] / D^(k)[i,j] (intermediate vertices ≤ k)',
@@ -406,11 +406,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Recursively Define the Value of an Optimal Solution',
-        subtitle: 'Write the mathematical Recurrence Relation + Base Cases',
+        subtitle: 'Write base cases and the recurrence',
         bullets: [
-          'Always write the Base Case(s) first (e.g., F[0] = 0, c[i,0] = c[0,j] = 0, m[i,i] = 0, C[i, i-1] = 0).',
-          'For each choice at step (i, j), express the total cost/value as: (Immediate Cost of Choice) + (Optimal Value of Remaining Subproblem(s)).',
-          'Wrap all valid choices in min{ ... } (for minimization like MCM, OBST, Change-Making, Assembly Line, Floyd) or max{ ... } (for maximization like LCS, Knapsack, Coin-Row, Robot Coin Collecting).',
+          'Base cases first: F[0] = 0, m[i,i] = 0, c[i,0] = c[0,j] = 0.',
+          'Value = cost of the choice + optimal value of what remains.',
+          'Wrap choices in min{…} (MCM, OBST, Change, Assembly, Floyd) or max{…} (LCS, Knapsack, Coin-Row).',
         ],
         formulaTemplate:
           'Include / Exclude Pattern (0/1 Knapsack & Coin-Row):\nF[i, j] = max( F[i-1, j],  v_i + F[i-1, j - w_i] )   if j ≥ w_i\n\nInterval Split Pattern (MCM & OBST):\nm[i, j] = min_{i ≤ k < j} { m[i, k] + m[k+1, j] + p_{i-1} p_k p_j }\nC[i, j] = min_{i ≤ k ≤ j} { C[i, k-1] + C[k+1, j] } + ∑_{s=i}^j p_s',
@@ -420,11 +420,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Compute the Value of an Optimal Solution (Bottom-Up vs. Memory Function)',
-        subtitle: 'Design the table filling order so every needed subproblem is already solved',
+        subtitle: 'Pick a fill order where dependencies are ready',
         bullets: [
-          'Row-by-Row / Left-to-Right Order: Used when (i, j) depends on (i-1, j), (i, j-1), or (i-1, j-1) (LCS, Knapsack, Robot Coin Collecting).',
-          'Diagonal Filling Order (by length l = 2..n): REQUIRED for Matrix Chain Multiplication and OBST because (i, j) depends on shorter subchains (i, k) to its left and (k+1, j) below it!',
-          'Top-Down Memory Function (MFKnapsack): Initialize table F[1..n, 1..W] to -1 (and row 0 / col 0 to 0). Before computing F[i, j] recursively, check `if F[i, j] < 0`. Combines top-down (solves ONLY needed subproblems) with bottom-up (solves each at most once).',
+          'Row by row: (i, j) needs (i-1, j), (i, j-1), (i-1, j-1) → LCS, Knapsack, Coin Collecting.',
+          'Diagonal by length l: required for MCM and OBST, since (i, j) needs shorter chains.',
+          'Memory function: init to -1, recurse, compute only needed cells, each once (MFKnapsack).',
         ],
         formulaTemplate:
           'Bottom-Up Diagonal Loop (MCM / OBST):\nfor l ← 2 to n do          // chain length\n  for i ← 1 to n - l + 1 do\n    j ← i + l - 1\n    for k ← i to j - 1 do  // split point',
@@ -434,11 +434,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Construct the Optimal Solution from Computed Information',
-        subtitle: 'Backtrack through the decision table (s, b, l, or R) to print the actual items/structure',
+        subtitle: 'Backtrack to recover the solution',
         bullets: [
-          'Step 3 gives the optimal VALUE (e.g., min multiplications = 7000, max LCS length = 4, max Knapsack profit = $65). Step 4 reconstructs the optimal CHOICES that achieved that value.',
-          'Either record the winning choice in a companion table during Step 3 (`s[i,j] ← k` in MCM, `b[i,j] ← "↖/↑/←"` in LCS, `l_i[j]` in Assembly Line, `R[i,j] ← k` in OBST) or backtrack directly inside `F[i,j]`.',
-          'Write a recursive printing procedure (`POP(s, i, j)`, `PRINT-LCS(b, X, i, j)`, `Print-Stations(l, n)`) that traces from the final cell back to the base cases.',
+          'Steps 1-3 give the optimal VALUE; Step 4 recovers the CHOICES.',
+          'Record the winner while filling (s[i,j] = k, b[i,j] = ↖ ↑ ←, l_i[j], R[i,j]), or backtrack through F.',
+          'Print recursively: POP(s,i,j), PRINT-LCS(b,X,i,j), Print-Stations(l,n).',
         ],
         formulaTemplate:
           'Backtracking Examples:\n• MCM:  POP(s, i, j) → "(" + POP(s, i, s[i,j]) + POP(s, s[i,j]+1, j) + ")"\n• LCS:  If b[i,j] == "↖", print X[i] after recursing on (i-1, j-1)\n• OBST: Root of subtree (i..j) is k = R[i, j]; Left is (i..k-1), Right is (k+1..j)',
@@ -521,46 +521,46 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive 4-Step Dynamic Programming Design Workshop',
     workshopScenario:
-      'Practice applying the 4-Step DP Framework to design new recurrences, choose the right table filling order, and reconstruct optimal solutions.',
+      'Pick recurrences, fill orders, and reconstruct solutions.',
     workshopQuestions: [
       {
         prompt:
-          'Why MUST Matrix Chain Multiplication (MCM) and Optimal Binary Search Tree (OBST) fill their 2D tables along the diagonals (by chain length l = j - i + 1) instead of standard row-by-row (i = 1..n, j = 1..n)?',
+          'Why do MCM and OBST fill tables diagonally (by length l = j - i + 1) instead of row-by-row?',
         options: [
-          'Diagonal filling uses less memory than row-by-row filling.',
-          'Because computing entry (i, j) requires entry (k+1, j) which lies in a LOWER row (row k+1 > i). In row-by-row order, row k+1 has not been computed yet when you are on row i!',
-          'Because the matrices are symmetric.',
-          'Because POP(s, 1, n) requires diagonal indexing.',
+          'Diagonal order uses less memory.',
+          'Cell (i, j) reads (k+1, j) from a lower row (k+1 > i), which row-by-row order has not solved yet.',
+          'The input matrices are symmetric.',
+          'POP(s, 1, n) requires diagonal indexing.',
         ],
         correctIndex: 1,
         explanation:
-          'In MCM and OBST, subproblem (i, j) depends on (i, k) [same row i, left column] AND (k+1, j) [lower row k+1, same column j]. Filling by increasing chain length (diagonal by diagonal) guarantees both shorter subproblems are already solved!',
+          '(i, j) needs (i, k) in its row and (k+1, j) in a lower row. Filling by chain length guarantees both are already solved.',
       },
       {
         prompt:
-          'What is the key design advantage of the Top-Down Memory Function approach (`MFKnapsack`) over standard Bottom-Up Dynamic Programming for the 0/1 Knapsack problem?',
+          'What is the advantage of Top-Down Memory Function (`MFKnapsack`) over Bottom-Up DP?',
         options: [
-          'It eliminates the need for an auxiliary table F[0..n, 0..W].',
-          'By initializing F[1..n, 1..W] to -1 and recursing from (n, W), it computes ONLY the subproblems that are actually needed for capacity W while still solving each subproblem at most once.',
-          'It changes the worst-case time complexity from O(nW) to O(log n).',
-          'It works without knowing the item weights.',
+          'It removes the table F[0..n, 0..W].',
+          'Init F = -1 and recurse from (n, W) so only reachable states are computed (each at most once).',
+          'It improves worst-case time from O(nW) to O(log n).',
+          'It works without item weights.',
         ],
         correctIndex: 1,
         explanation:
-          'Bottom-Up DP blindly fills every single cell in F[1..n, 1..W], including many capacities that are never needed to compute F[n, W]. The Memory Function initializes entries to -1 and evaluates only reachable states!',
+          'Bottom-up fills every cell. The memory function starts at -1 and computes only the states actually reached.',
       },
       {
         prompt:
-          'Suppose a new exam problem asks for the minimum cost to paint n houses in a row where house i costs C[i] to paint, and you cannot leave two adjacent houses unpainted. How do you formulate Step 1 & Step 2 of the DP?',
+          'Paint n houses in a row (house i costs C[i]), with no two adjacent houses left unpainted. What is the DP?',
         options: [
-          'Define F[i] as min cost for first i houses; F[i] = C[i] + min(F[i-1], F[i-2]) with base cases F[0] = 0, F[1] = C[1].',
-          'Use Horspool’s shift table on C[1..n].',
+          'F[i] = min cost for 1..i; F[i] = C[i] + min(F[i-1], F[i-2]), with F[0] = 0, F[1] = C[1].',
+          'Build Horspool’s shift table on C[1..n].',
           'Use Warshall’s boolean matrix R^(k)[i, j].',
-          'Define a 3D diagonal table of size n³.',
+          'Use a 3D diagonal table of size n³.',
         ],
         correctIndex: 0,
         explanation:
-          'By Optimal Substructure (Step 1), if house i is painted (cost C[i]), either house i-1 was painted (subproblem F[i-1]) or house i-1 was skipped so house i-2 had to be painted (subproblem F[i-2]). That directly yields the linear 1D recurrence F[i] = C[i] + min(F[i-1], F[i-2])!',
+          'If house i is painted, house i-1 was painted or skipped (so i-2 was painted): F[i] = C[i] + min(F[i-1], F[i-2]).',
       },
     ],
   },
@@ -570,26 +570,26 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 4 (Lectures 15–18)',
     title: 'Greedy Techniques: Feasible, Locally Optimal & Irrevocable Choices',
     subtitle:
-      'Construct a solution through a sequence of steps, each expanding a partially constructed solution by making the best immediate local choice without ever backtracking.',
+      'Build a solution step by step, always taking the best immediate choice, never backtracking.',
     coreIdea:
-      'Unlike Dynamic Programming (which solves all overlapping subproblems before committing), a Greedy algorithm makes one locally optimal choice at each step and reduces the problem to a single smaller state.',
+      'Unlike DP, greedy commits to one locally optimal choice per step and shrinks to a single smaller problem.',
     whenToUseOnExam: [
-      'Minimum Spanning Tree (MST) on a connected weighted undirected graph → Use Prim’s Algorithm (expanding single tree V_T) or Kruskal’s Algorithm (expanding acyclic forest of sorted edges).',
-      'Single-Source Shortest Paths on a weighted graph with non-negative weights → Use Dijkstra’s Algorithm with Priority Queue relaxation d_{u*} + w(u*, u) < d_u.',
-      'Optimal Prefix-Free Data Compression → Use Huffman’s Algorithm to merge the two smallest-weight trees n - 1 times.',
+      'Minimum Spanning Tree → Prim (grow one tree) or Kruskal (grow a forest of sorted edges).',
+      'Single-source shortest paths, weights ≥ 0 → Dijkstra.',
+      'Optimal prefix-free compression → Huffman (merge the two smallest trees).',
     ],
     tradeOffEquation:
-      'Priority Queue (Min-Heap) + Sorting  ⇒  O(|E| lg |V|) for Prim/Kruskal/Dijkstra & O(n lg n) for Huffman Coding',
+      'Priority queue / sorting  ⇒  O(|E| lg |V|) for Prim, Kruskal, Dijkstra; O(n lg n) for Huffman',
     blueprintTitle: 'The 4-Step Greedy Algorithm Design Blueprint (Lectures 15–18)',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Verify the Three Greedy Choice Properties (Lecture 15 Slide 16)',
-        subtitle: 'Every greedy step must be Feasible, Locally Optimal, and Irrevocable',
+        subtitle: 'Every step must be Feasible, Locally Optimal, Irrevocable',
         bullets: [
-          '1. Feasible: It must satisfy the problem’s constraints (e.g., Change + dᵢ ≤ N, edge does not create a cycle in E_T, prefix-free leaf property in Huffman).',
-          '2. Locally Optimal: It has to be the best local choice among all feasible choices available on that step (e.g., lightest cut edge in Prim, lightest remaining edge in Kruskal, smallest d_u in Dijkstra, two smallest weights in Huffman).',
-          '3. Irrevocable: Once made, it cannot be changed on subsequent steps of the algorithm.',
+          'Feasible: respects the constraints (no cycle, Change + dᵢ ≤ N, prefix-free).',
+          'Locally optimal: best among feasible options (lightest cut edge, smallest d_u, two smallest weights).',
+          'Irrevocable: never undone later.',
         ],
         formulaTemplate:
           'Greedy Choice = argmin / argmax over all FEASIBLE choices at the current step',
@@ -599,12 +599,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Preprocess / Initialize the Priority Queue or Sorted Order',
-        subtitle: 'Organize candidates so the locally optimal choice can be extracted rapidly',
+        subtitle: 'Organize candidates for fast extraction',
         bullets: [
-          'Greedy Change-Making: Sort coins in decreasing order d₁ > d₂ > ... > dₖ.',
-          'Kruskal’s Algorithm: Sort all |E| edges in nondecreasing order of weights w(e_{i₁}) ≤ ... ≤ w(e_{i_{|E|}}).',
-          'Prim’s & Dijkstra’s Algorithms: Initialize V_T and a Min-Heap Priority Queue Q of fringe vertices keyed by edge weight w(v, u) (Prim) or cumulative distance d_u (Dijkstra).',
-          'Huffman’s Algorithm: Initialize a Priority Queue Q of n one-node trees sorted by symbol frequency/probability.',
+          'Change-Making: sort coins d₁ > d₂ > … > dₖ.',
+          'Kruskal: sort all edges by weight.',
+          'Prim / Dijkstra: min-heap Q of fringe vertices keyed by w(v,u) (Prim) or d_u (Dijkstra).',
+          'Huffman: queue of n one-node trees by frequency.',
         ],
         formulaTemplate:
           'Prim Priority Key:     d_u = min_{v ∈ V_T} w(v, u)\nDijkstra Priority Key: d_u = min_{v ∈ V_T} (d_v + w(v, u))',
@@ -614,12 +614,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Iteratively Extract the Best Candidate & Update State',
-        subtitle: 'Expand the partial solution |V| - 1 times (or n - 1 merges)',
+        subtitle: 'Extract the best candidate, update the state',
         bullets: [
-          'Prim: Extract u* with min cut edge e* = (v*, u*), add u* to V_T and e* to E_T, and update fringe neighbors.',
-          'Kruskal: Pick next sorted edge e_{i_k} = (u, v); if Find(u) ≠ Find(v) (acyclic), add to E_T and Union(u, v).',
-          'Dijkstra: Extract u* ← DeleteMin(Q), add to V_T, and relax every neighbor u ∈ V - V_T: if d_{u*} + w(u*, u) < d_u then update d_u and p_u.',
-          'Huffman: Extract two smallest trees T_L and T_R, merge under new parent with weight(T_L) + weight(T_R), and re-insert into Q.',
+          'Prim: take u* with the lightest cut edge; add to V_T and E_T; update neighbors.',
+          'Kruskal: next edge (u, v); if Find(u) ≠ Find(v), add it and Union.',
+          'Dijkstra: u* ← DeleteMin(Q); relax neighbors when d_{u*} + w(u*,u) < d_u.',
+          'Huffman: merge the two smallest trees under a parent with their summed weight; re-insert.',
         ],
         formulaTemplate:
           'Dijkstra Edge Relaxation:\nif d_{u*} + w(u*, u) < d_u then\n  d_u ← d_{u*} + w(u*, u);  p_u ← u*;  Decrease(Q, u, d_u)',
@@ -629,11 +629,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Extract Final Tree, Paths, or Prefix Codes',
-        subtitle: 'Compute total MST weight, shortest paths from p_v, or Huffman compression ratio',
+        subtitle: 'Read off the final answer',
         bullets: [
-          'MST (Prim & Kruskal): Sum weights of the |V| - 1 edges in E_T.',
-          'Shortest Paths (Dijkstra): Follow parent pointers p_v backward from any target vertex v to source s.',
-          'Huffman Coding: Label left branches 0 and right branches 1; compute L_avg = ∑ pᵢ·lᵢ and Compression Ratio = ((L_fixed - L_avg)/L_fixed) × 100%.',
+          'MST: sum the |V| - 1 edge weights.',
+          'Shortest path: follow parent pointers p_v back to s.',
+          'Huffman: left = 0, right = 1; L_avg = ∑ pᵢ·lᵢ.',
         ],
         formulaTemplate:
           'Huffman Average Length: L_avg = ∑_{i=1..n} (pᵢ × length(codeᵢ))\nCompression Ratio:      ((L_fixed - L_avg) / L_fixed) × 100%   where L_fixed = ⌈log₂ n⌉',
@@ -688,33 +688,33 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive Greedy Techniques Design Workshop',
     workshopScenario:
-      'Practice distinguishing between Greedy vs. DP, Prim vs. Kruskal, and Dijkstra vs. Prim on exam questions.',
+      'Greedy vs DP, Prim vs Kruskal, Dijkstra vs Prim.',
     workshopQuestions: [
       {
         prompt:
-          'Which of the following statements accurately compares Prim’s, Kruskal’s, and Dijkstra’s algorithms?',
+          'Which statement accurately compares Prim’s, Kruskal’s, and Dijkstra’s algorithms?',
         options: [
-          'Prim grows a single connected MST from v₀; Kruskal grows a forest of sorted acyclic edges into an MST; Dijkstra grows a Shortest-Path Tree from source s by relaxing cumulative distances d_{u*} + w(u*, u) < d_u.',
-          'Prim and Kruskal solve the Shortest Path problem, while Dijkstra solves the Minimum Spanning Tree problem.',
-          'Dijkstra works on graphs with negative-weight edges, while Prim does not.',
-          'Kruskal requires a starting vertex v₀, whereas Prim does not.',
+          'Prim grows one MST from v₀; Kruskal merges sorted acyclic edges into an MST; Dijkstra grows a Shortest-Path Tree via d_{u*} + w(u*, u) < d_u.',
+          'Prim and Kruskal solve Shortest Path; Dijkstra solves MST.',
+          'Dijkstra handles negative edges, while Prim does not.',
+          'Kruskal needs a start vertex v₀, while Prim does not.',
         ],
         correctIndex: 0,
         explanation:
-          'Prim and Kruskal both find a Minimum Spanning Tree (Prim via an expanding single tree, Kruskal via a sorted edge forest), while Dijkstra finds Single-Source Shortest Paths from source s using cumulative path relaxation.',
+          'Prim and Kruskal build MSTs; Dijkstra builds a shortest-path tree by relaxing cumulative distances.',
       },
       {
         prompt:
-          'Why are all symbols in a Huffman Tree placed strictly at the LEAF nodes (never at internal nodes)?',
+          'Why are symbols placed strictly at LEAF nodes in a Huffman Tree?',
         options: [
-          'To ensure the resulting variable-length binary code is Prefix-Free (no codeword is a prefix of another codeword), allowing unambiguous decoding without delimiters!',
-          'To make all codewords have the exact same bit length.',
-          'Because internal nodes cannot store characters in memory.',
-          'To force the tree to have height log₂ n.',
+          'To guarantee a Prefix-Free code (no codeword is a prefix of another) for unambiguous decoding.',
+          'To give every codeword the same bit length.',
+          'Internal nodes cannot store characters.',
+          'To force height = log₂ n.',
         ],
         correctIndex: 0,
         explanation:
-          'If a symbol were placed at an internal node, its root-to-node path would be a prefix of the paths to all leaves in its subtree, violating the Prefix-Free requirement!',
+          'A symbol at an internal node would make its code a prefix of the codes below it, so decoding becomes ambiguous.',
       },
     ],
   },
@@ -724,28 +724,28 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 5 (Lectures 19–24)',
     title: 'Iterative Improvement: Feasible Point to Optimal Solution',
     subtitle:
-      'Start with a feasible solution (e.g., origin 0, zero flow, empty matching, free men) and repeatedly apply a local improvement step (Simplex pivot, augmenting path, or proposal/engagement swap) until no further improvement is possible.',
+      'Start from a feasible solution and keep applying local improvements until none remain.',
     coreIdea:
-      'Instead of building a solution from scratch without changes (Greedy) or solving all subproblems bottom-up (DP), Iterative Improvement maintains a complete feasible state and modifies it step-by-step along improving directions (adjacent extreme points in Simplex, augmenting paths in Flow/Matching, or stability-improving proposals in Stable Marriage).',
+      'Always hold a complete feasible state and improve it step by step: Simplex pivots, augmenting paths, or stability-improving proposals.',
     whenToUseOnExam: [
-      'Linear Programming (LP) optimization with linear objective and linear inequality constraints → Convert to Standard Form using slack variables and apply the Simplex Method (or Dual Transpose for Minimization).',
-      'Maximizing material/data transport from source s to sink t through a capacity-constrained directed network → Use Ford-Fulkerson / Shortest-Augmenting-Path (Edmonds-Karp BFS Labeling).',
-      'Pairing elements between two disjoint sets V and U with maximum cardinality → Use Maximum Bipartite Matching via augmenting paths from free vertices in V to free vertices in U.',
-      'Pairing n men and n women with ranked preferences so no blocking pair (m, w) exists → Use the Gale-Shapley Stable Marriage algorithm.',
+      'Linear program with ≤ constraints → add slack variables, run Simplex.',
+      'Maximum transport from source s to sink t under capacities → Ford-Fulkerson / Edmonds-Karp (BFS labeling).',
+      'Maximum pairing between two disjoint sets → bipartite matching via augmenting paths.',
+      'n men, n women with rankings, no blocking pair → Gale-Shapley.',
     ],
     tradeOffEquation:
-      'Augmenting / Pivoting State Tables  ⇒  Guaranteed Global Optimum (Max-Flow = Min-Cut, Berge’s Theorem, LP Extreme Point Theorem, Man-Optimal Stable Matching)',
+      'Pivot / augment tables  ⇒  guaranteed optimum (Max-Flow = Min-Cut, Berge, LP extreme-point theorem, man-optimal matching)',
     blueprintTitle: 'The 4-Step Iterative Improvement Design Blueprint (Lectures 19–24)',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Initialize a Trivial Feasible Starting State',
-        subtitle: 'Establish a valid starting configuration in the feasible region',
+        subtitle: 'Start from a trivial feasible state',
         bullets: [
-          'Simplex Method: Convert ≤ constraints to = by adding slack variables s₁, s₂, ... ≥ 0; start at the basic feasible solution where original decision variables are 0 and slack variables equal the RHS constants bᵢ.',
-          'Maximum Flow: Initialize flow x_{ij} = 0 on all edges (total flow v = 0) and label source s with (∞, -).',
-          'Bipartite Matching: Initialize empty matching M = ∅ and enqueue all free vertices in V into BFS queue Q.',
-          'Stable Marriage: Initialize all n men and n women as free (unengaged).',
+          'Simplex: add slacks; start at x = 0, sᵢ = bᵢ.',
+          'Max-Flow: flow 0 on every edge; label s with (∞, -).',
+          'Matching: M = ∅; queue all free vertices of V.',
+          'Stable Marriage: everyone starts free.',
         ],
         formulaTemplate:
           'Standard LP Form: Maximize ∑ cⱼxⱼ  subject to  ∑ a_{ij}xⱼ + sᵢ = bᵢ  (xⱼ, sᵢ ≥ 0)\nInitial Basic Feasible Solution: x = 0, sᵢ = bᵢ, Z = 0',
@@ -755,12 +755,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Search for an Improving Direction (Pivot / Augmenting Path / Proposal)',
-        subtitle: 'Identify whether the current feasible solution can be improved',
+        subtitle: 'Find an improving direction',
         bullets: [
-          'Simplex Entering Variable: Scan bottom objective row for the most negative coefficient cⱼ < 0 (steepest rate of increase of Z).',
-          'Max-Flow BFS Labeling: Scan vertex i from Q; traverse forward edges (i,j) with residual capacity r_{ij} = u_{ij} - x_{ij} > 0 (label +i) and backward edges (j,i) with positive flow x_{ji} > 0 (label -i).',
-          'Bipartite Matching BFS: From v ∈ V, follow unmatched edges to u ∈ U; if u is free, an augmenting path is found! If u is matched to w ∈ V, label w and continue.',
-          'Stable Marriage: Pick a free man m and have him propose to the highest-ranked woman w on his preference list to whom he has not yet proposed.',
+          'Simplex: the most negative coefficient in the objective row enters.',
+          'Max-Flow: label via forward edges with residual > 0 (+i) and backward edges with flow > 0 (-i).',
+          'Matching: follow unmatched edges from V to U; a free u means an augmenting path.',
+          'Marriage: a free man proposes to his best woman not yet tried.',
         ],
         formulaTemplate:
           'Simplex Minimum Ratio Test (Leaving Row r):\nr = argmin_{i : a_{ie} > 0} { bᵢ / a_{ie} }  (Ignore zero or negative column entries!)',
@@ -770,12 +770,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Apply the State Transition (Pivot / Augment / Re-Engage)',
-        subtitle: 'Update the current solution while preserving feasibility',
+        subtitle: 'Apply the update, keep feasibility',
         bullets: [
-          'Simplex Pivot: Divide pivot row r by pivot element a_{re}; eliminate all other entries in entering column e using row_i ← row_i - (a_{ie}) × new_pivot_row.',
-          'Max-Flow Augmentation: Backtrack from sink t using vertex labels: increase flow x_{ij} ← x_{ij} + l_t on forward (+) edges and decrease x_{ji} ← x_{ji} - l_t on backward (-) edges.',
-          'Bipartite Matching Flip: Flip matched/unmatched status along augmenting path P (M ← M ⊕ P), increasing matching size |M| by exactly +1.',
-          'Stable Marriage Acceptance: Woman w accepts m if she is free OR if she prefers m over her current fiancé m′ (freeing m′).',
+          'Simplex: normalize the pivot row, eliminate the entering column elsewhere.',
+          'Max-Flow: from t, add Δ on + edges, subtract Δ on - edges.',
+          'Matching: flip the path (M ⊕ P); |M| grows by 1.',
+          'Marriage: a woman accepts if she is free or prefers m to her fiancé.',
         ],
         formulaTemplate:
           'Flow Augmentation: x_{ij} ← x_{ij} + Δ  (on + edges),  x_{ji} ← x_{ji} - Δ  (on - edges)\nMatching Update:   |M_new| = |M_old| + 1  (via alternating path flip)',
@@ -785,12 +785,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Verify Optimality / Termination Certificate',
-        subtitle: 'Prove that no further local improvement implies global optimality',
+        subtitle: 'Prove optimality at termination',
         bullets: [
-          'Simplex Optimality: When all entries in the bottom objective row are ≥ 0, the current basic feasible solution is globally optimal.',
-          'Max-Flow Min-Cut Theorem: When sink t cannot be labeled, let V_L be labeled vertices and V_U be unlabeled vertices; the cut C(V_L, V_U) has capacity equal to the maximum flow v*, proving optimality!',
-          'Maximum Matching: When Q empties without reaching any free vertex in U, no augmenting path exists, so M is maximum.',
-          'Stable Marriage Termination: Terminates in ≤ n² proposals with a man-optimal stable matching M containing zero blocking pairs.',
+          'Simplex: objective row all ≥ 0.',
+          'Max-Flow: t unlabeled → cut capacity equals max flow.',
+          'Matching: queue empties without reaching a free u → M is maximum.',
+          'Marriage: ≤ n² proposals; man-optimal, no blocking pair.',
         ],
         formulaTemplate:
           'Max-Flow = Min-Cut Certificate:\nMax Flow Value v* = Capacity c(V_L, V_U) = ∑_{i ∈ V_L, j ∈ V_U} u_{ij}',
@@ -838,33 +838,33 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive Iterative Improvement Design Workshop',
     workshopScenario:
-      'Practice Simplex standard-form rules, Min-Cut extraction, Bipartite tree matching, and Stable Marriage stability verification.',
+      'Simplex rules, min-cut, matching, and stability.',
     workshopQuestions: [
       {
         prompt:
-          'In the Simplex Method, suppose all entries in the entering variable’s column are ≤ 0 (no positive coefficients a_{ie} > 0). What does this mean geometrically and algebraically?',
+          'In Simplex, if every entry in the entering variable’s column has a_{ie} ≤ 0, what does it mean?',
         options: [
-          'The Linear Programming problem is UNBOUNDED (the entering variable can be increased infinitely without violating any constraint, driving Z → +∞).',
-          'The current basic feasible solution is already optimal.',
-          'The problem has no feasible solution.',
-          'You should pick the most negative ratio as the pivot row.',
+          'The LP is UNBOUNDED (entering variable grows toward +∞ without hitting any constraint).',
+          'The current solution is already optimal.',
+          'The LP has no feasible solution.',
+          'Pick the most negative ratio as the pivot row.',
         ],
         correctIndex: 0,
         explanation:
-          'Only positive coefficients a_{ie} > 0 restrict how much the entering variable can grow. If all a_{ie} ≤ 0 in the pivot column, the entering variable can grow without bound while keeping all basic variables ≥ 0, meaning the LP is unbounded!',
+          'Only a_{ie} > 0 limits growth. If none exist, the entering variable grows forever: the LP is unbounded.',
       },
       {
         prompt:
-          'In the Gale-Shapley Stable Marriage algorithm, does the order in which free men are chosen to propose affect the final stable matching produced?',
+          'In Gale-Shapley, does the order in which free men propose change the final matching?',
         options: [
-          'No! Regardless of which free man proposes first, Gale-Shapley always produces the exact same Man-Optimal (and Woman-Pessimal) stable matching.',
-          'Yes, the first man to propose always gets his #1 choice while later men get random matches.',
-          'It only produces a stable matching if men propose in alphabetical order.',
-          'Switching the order of free men changes the result to Woman-Optimal.',
+          'No — every proposal order yields the exact same Man-Optimal (and Woman-Pessimal) stable matching.',
+          'Yes — earlier men get their #1 choices.',
+          'Only alphabetical order yields stability.',
+          'Changing order switches to Woman-Optimal.',
         ],
         correctIndex: 0,
         explanation:
-          'A classic theorem of Gale-Shapley states that the proposal order of free men is completely irrelevant: the algorithm always converges to the unique Man-Optimal stable matching. To get the Woman-Optimal matching, women must propose to men!',
+          'Proposal order never matters: Gale-Shapley always returns the man-optimal matching. Women proposing gives woman-optimal.',
       },
     ],
   },
@@ -874,26 +874,26 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     badge: 'Core Concept 6 (Lectures 25–26)',
     title: 'Coping with Limitations: P, NP, NP-Complete, Backtracking & Branch-and-Bound',
     subtitle:
-      'Recognize intractable (NP-Complete / NP-Hard) problems and solve them exactly on moderate inputs by pruning the State-Space Tree via Backtracking (feasibility pruning) or Branch-and-Bound (optimality bound pruning).',
+      'Spot intractable (NP-Complete / NP-Hard) problems; solve them exactly by pruning a state-space tree.',
     coreIdea:
-      'When a problem is NP-Complete or NP-Hard (e.g., Subset-Sum, n-Queens, Hamiltonian Circuit, 0-1 Knapsack, Traveling Salesman), exhaustive search takes exponential O(2ⁿ) or O(n!) time. Backtracking and Branch-and-Bound build a State-Space Tree of partial solutions and prune entire subtrees the instant a node is proved non-promising.',
+      'Exhaustive search is O(2ⁿ) or O(n!). Backtracking and Branch-and-Bound prune whole subtrees the moment a node is non-promising.',
     whenToUseOnExam: [
-      'Finding all/one exact solution to a constraint satisfaction problem (n-Queens, Hamiltonian Circuit, Subset-Sum, m-Coloring) → Use Backtracking with DFS and a feasibility bounding check.',
-      'Finding an optimal (min cost or max profit) solution to a combinatorial optimization problem (0-1 Knapsack, Assignment Problem, Traveling Salesman) → Use Best-First Branch-and-Bound with an optimistic bound (ub or lb).',
-      'Classifying computational problems into P, NP, NP-Hard, and NP-Complete on theoretical exam questions.',
+      'Find any/all exact solutions (n-Queens, Hamiltonian, Subset-Sum) → Backtracking (DFS + feasibility check).',
+      'Find an optimal solution (0-1 Knapsack, Assignment, TSP) → Best-First Branch-and-Bound (ub / lb).',
+      'Classify a problem as P, NP, NP-Hard, or NP-Complete.',
     ],
     tradeOffEquation:
-      'Feasibility Check + Optimistic Bound (ub / lb)  ⇒  Prunes Exponential Subtrees Early While Guaranteeing Exact / Globally Optimal Answer',
+      'Feasibility check + optimistic bound (ub / lb)  ⇒  early pruning with an exact, globally optimal answer',
     blueprintTitle: 'The 4-Step State-Space Tree Design Blueprint (Lectures 25–26)',
     steps: [
       {
         stepNumber: 1,
         title: 'Step 1: Classify the Problem (P vs. NP vs. NP-Complete)',
-        subtitle: 'Determine whether a polynomial algorithm exists or state-space search is required',
+        subtitle: 'Classify first: P, NP, NP-Complete',
         bullets: [
-          'Class P: Decision problems solvable in worst-case polynomial time O(n^k) by a deterministic algorithm (e.g., Sorting, MST, Shortest Path, Bipartite Matching).',
-          'Class NP: Decision problems whose proposed solution (certificate) can be VERIFIED in polynomial time (P ⊆ NP).',
-          'NP-Complete (NPC): Decision problem D is in NP AND every problem in NP is polynomially reducible to D (SAT, 3-SAT, Clique, Vertex Cover, Hamiltonian Circuit, Subset-Sum, Knapsack decision, Graph Coloring).',
+          'P: solvable in polynomial time (Sorting, MST, Shortest Path, Bipartite Matching).',
+          'NP: a proposed solution is verifiable in polynomial time (P ⊆ NP).',
+          'NP-Complete: in NP, and every NP problem reduces to it (SAT, Clique, Vertex Cover, Hamiltonian, Subset-Sum, Coloring).',
         ],
         formulaTemplate:
           'Complexity Hierarchy:\nP ⊆ NP   |   NP-Complete = NP ∩ NP-Hard\nPolynomial Reduction: L₁ ≤_p L₂  (if L₂ ∈ P then L₁ ∈ P)',
@@ -903,12 +903,12 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 2,
         title: 'Step 2: Define the State-Space Tree Tuple & Branching Rule',
-        subtitle: 'Represent each level i of the tree as a choice for the i-th component',
+        subtitle: 'Define the tree: one choice per level',
         bullets: [
-          'n-Queens: Level i places Queen i in column c ∈ {1..n} on row i.',
-          'Subset-Sum: First sort S in nondecreasing order s₁ ≤ s₂ ≤ ... ≤ sₙ; at level i, branch Left (with s_{i+1}) and Right (without s_{i+1}).',
-          '0-1 Knapsack Branch-and-Bound: First sort items by decreasing value-to-weight ratio vᵢ/wᵢ; at level i, branch Left (include item i+1) and Right (exclude item i+1).',
-          'Assignment Problem Branch-and-Bound: Level i assigns Person i to one of the remaining unassigned jobs j.',
+          'n-Queens: level i places Queen i in a column.',
+          'Subset-Sum: sort S ascending; branch with / without s_{i+1}.',
+          'Knapsack B&B: sort by v/w descending; branch include / exclude.',
+          'Assignment B&B: level i assigns person i to an unused job.',
         ],
         formulaTemplate:
           'Subset-Sum Node State: (current sum s, remaining sum r = ∑_{j=i+1}^n sⱼ)\nKnapsack Node State:   (weight w, value v, upper bound ub)',
@@ -918,11 +918,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 3,
         title: 'Step 3: Formulate the Pruning / Bounding Function (Promising Test)',
-        subtitle: 'Detect dead ends and suboptimal subtrees as high in the tree as possible',
+        subtitle: 'Write the pruning rule',
         bullets: [
-          'Backtracking Feasibility Pruning (Subset-Sum): Prune node if (1) s + s_{i+1} > d (next smallest item overflows d) OR (2) s + ∑_{j=i+1}^n sⱼ < d (even adding all remaining items falls short of d).',
-          '0-1 Knapsack Upper Bound (Maximization): ub = v + (W - w) × (v_{i+1} / w_{i+1}). Prune if w > W OR ub ≤ V_best.',
-          'Assignment Lower Bound (Minimization): lb = cost(assigned so far) + ∑ (min valid entry in each remaining person’s row). Prune if lb ≥ C_best.',
+          'Subset-Sum: prune if s + s_{i+1} > d, or s + remaining sum < d.',
+          'Knapsack: ub = v + (W - w)(v_{i+1}/w_{i+1}); prune if w > W or ub ≤ V_best.',
+          'Assignment: lb = cost so far + row minima of unassigned; prune if lb ≥ C_best.',
         ],
         formulaTemplate:
           '0-1 Knapsack Upper Bound:   ub = v + (W - w) · (v_{i+1} / w_{i+1})\nAssignment Lower Bound:     lb = c_assigned + ∑_{unassigned p} min_j C[p, j]',
@@ -932,11 +932,11 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
       {
         stepNumber: 4,
         title: 'Step 4: Choose Tree Traversal Strategy (DFS for Backtracking vs. Best-First for B&B)',
-        subtitle: 'Find feasible solutions or prove global optimality',
+        subtitle: 'Pick the traversal',
         bullets: [
-          'Backtracking uses Depth-First Search (DFS): dives deep down the left branch, and immediately backtracks to the parent when a node is pruned.',
-          'Branch-and-Bound uses Best-First Search: among all live (unexpanded promising) leaves in the tree, always expand the node with the BEST bound (largest ub for maximization, smallest lb for minimization).',
-          'Whenever a complete leaf achieves a better objective value than BestSoFar, update BestSoFar and immediately prune all live nodes whose bound cannot beat the new BestSoFar!',
+          'Backtracking = DFS: go deep, back up when a node is pruned.',
+          'B&B = Best-First: expand the live node with the best bound (largest ub / smallest lb).',
+          'New best leaf → update BestSoFar and prune every live node that cannot beat it.',
         ],
         formulaTemplate:
           'Pruning Rule in Branch-and-Bound:\nMaximization: Prune if ub ≤ V_best\nMinimization: Prune if lb ≥ C_best',
@@ -991,33 +991,33 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
     ],
     workshopTitle: 'Interactive Backtracking, Branch-and-Bound & NP-Completeness Workshop',
     workshopScenario:
-      'Practice computing Branch-and-Bound upper/lower bounds, Subset-Sum pruning conditions, and P/NP/NP-Complete classifications from past Final Exams.',
+      'Bounds, pruning conditions, and P/NP classification.',
     workshopQuestions: [
       {
         prompt:
-          'In 0-1 Knapsack Branch-and-Bound with capacity W = 10 and items sorted by v/w: Item 1 (w=4, v=40, v/w=10), Item 2 (w=7, v=42, v/w=6), Item 3 (w=5, v=25, v/w=5). What is the Upper Bound ub at Node 1 (where Item 1 is included: w=4, v=40)?',
+          '0-1 Knapsack Branch-and-Bound (W = 10): Item 1 (w=4, v=40, v/w=10), Item 2 (w=7, v=42, v/w=6), Item 3 (w=5, v=25, v/w=5). What is ub at Node 1 (with Item 1: w=4, v=40)?',
         options: [
-          'ub = 40 + (10 - 4) × 6 = 40 + 36 = 76',
+          'ub = 40 + (10 - 4) × 6 = 76',
           'ub = 40 + (10 - 4) × 10 = 100',
           'ub = 40 + 42 = 82',
           'ub = 40 + (10 - 4) × 5 = 70',
         ],
         correctIndex: 0,
         explanation:
-          'At level 1 (after deciding Item 1), the next available item is Item 2 with ratio v₂/w₂ = 42/7 = 6. Using ub = v + (W - w) × (v₂/w₂), we get ub = 40 + (10 - 4) × 6 = 40 + 36 = 76!',
+          'The next item is Item 2 with v/w = 42/7 = 6, so ub = 40 + (10 - 4) × 6 = 76.',
       },
       {
         prompt:
-          'Which of the following statements about P, NP, and NP-Complete problems is TRUE according to Lecture 25 and Final Exam questions?',
+          'Which statement about P, NP, and NP-Complete is TRUE?',
         options: [
-          'Every problem in P is also in NP (P ⊆ NP), and a decision problem D is NP-Complete if D ∈ NP and every problem in NP is polynomially reducible to D.',
-          'Dijkstra’s Shortest Path problem and Minimum Spanning Tree are NP-Complete problems.',
-          'Backtracking and Branch-and-Bound solve NP-Complete problems in worst-case polynomial O(n²) time.',
+          'P ⊆ NP, and D is NP-Complete if D ∈ NP and every problem in NP reduces to D in polynomial time.',
+          'Dijkstra’s Shortest Path and MST are NP-Complete.',
+          'Backtracking and Branch-and-Bound solve NP-Complete problems in worst-case O(n²).',
           'NP stands for "Not Polynomial".',
         ],
         correctIndex: 0,
         explanation:
-          'NP stands for "Nondeterministic Polynomial" (verifiable in polynomial time). Every problem solvable in polynomial time (Class P) is also verifiable in polynomial time, so P ⊆ NP.',
+          'NP = Nondeterministic Polynomial (verifiable in polynomial time). Anything in P is verifiable, so P ⊆ NP.',
       },
     ],
   },
@@ -1043,21 +1043,20 @@ const PAST_EXAM_DESIGN_QUESTIONS: PastExamDesignQuestion[] = [
     examPaper: 'Spring 2025 MidTerm & Winter 2023 MidTerm Q1',
     marks: '4 Marks',
     paradigm: 'input-enhancement',
-    title: 'Designing Horspool’s Shift Table Algorithm & Avoiding the Zero-Shift Trap',
+    title: 'Horspool ShiftTable Design & Avoiding the Zero-Shift Trap',
     questionPrompt:
-      'Write the pseudocode for Horspool’s ShiftTable(P[0..m-1]) algorithm and explain why the loop index j runs only from 0 to m - 2 (excluding the last character P[m-1]). How is t(c) defined piecewise?',
+      'Write ShiftTable(P[0..m-1]), state the piecewise formula for t(c), and explain why j stops at m - 2.',
     howToSolveSteps: [
-      'Step 1: Define the piecewise mathematical formula for t(c): if character c does not appear among the first m - 1 characters P[0..m-2], then t(c) = m; otherwise t(c) = m - 1 - j where j is the rightmost index in 0 ≤ j ≤ m - 2 such that P[j] = c.',
-      'Step 2: Initialize all alphabet entries Table[0..size-1] to pattern length m.',
-      'Step 3: Loop j from 0 to m - 2 (left-to-right) and set Table[P[j]] ← m - 1 - j so later occurrences automatically overwrite earlier ones.',
-      'Step 4: Explain that if j = m - 1 were included, Table[P[m-1]] would become m - 1 - (m - 1) = 0, causing an infinite loop (zero shift) whenever the last character mismatches!',
+      'Piecewise t(c): m if c ∉ P[0..m-2]; otherwise m - 1 - j for the rightmost j ∈ [0..m-2] with P[j] = c.',
+      'Init: set every alphabet entry Table[i] ← m.',
+      'Fill: scan j = 0 to m - 2 and set Table[P[j]] ← m - 1 - j (rightmost occurrence overwrites earlier ones).',
+      'Why stop at m - 2? Including j = m - 1 sets Table[P[m-1]] = 0, causing an infinite zero-shift loop on mismatch.',
     ],
     officialSolution:
-      'The shift table precomputes how far we can safely shift pattern P[0..m-1] when aligning against text character c = T[i]. By scanning j = 0 to m - 2, any character appearing only at P[m-1] retains the full shift m, while any character appearing earlier in P[0..m-2] gets distance m - 1 - j to its rightmost occurrence.',
+      'Stop at j = m - 2 so a char appearing only at P[m-1] gets full shift m, while earlier chars get distance m - 1 - j from P[m-1].',
     codeOrFormula: `Algorithm ShiftTable(P[0..m - 1])
-// Fills the shift table used by Horspool's and Boyer-Moore algorithms
-// Input: Pattern P[0..m - 1] and alphabet of possible characters
-// Output: Table[0..size - 1] indexed by alphabet characters
+// Input: Pattern P[0..m - 1] and alphabet
+// Output: Table[0..size - 1] indexed by alphabet chars
 for i ← 0 to size - 1 do
     Table[i] ← m
 for j ← 0 to m - 2 do
@@ -1070,17 +1069,17 @@ return Table`,
     examPaper: 'Question Pool & Fall 2023 MidTerm Q1',
     marks: '3 Marks',
     paradigm: 'input-enhancement',
-    title: 'Designing Stable Distribution Counting Sort in Θ(n + (u - l))',
+    title: 'Stable Distribution Counting Sort in Θ(n + (u - l))',
     questionPrompt:
-      'Design the Distribution Counting Sort algorithm for an array A[0..n-1] of integers drawn from the range [l..u]. Explain why the final placement loop must iterate backward from i = n - 1 down to 0.',
+      'Write DistributionCounting(A[0..n-1], l, u) for integers in [l..u] and explain why the last loop goes backward.',
     howToSolveSteps: [
-      'Step 1: Allocate frequency/distribution array D[0..u-l] of size (u - l + 1) initialized to 0, and output array S[0..n-1].',
-      'Step 2: Count frequencies in one pass: for i = 0 to n - 1, increment D[A[i] - l].',
-      'Step 3: Convert frequencies into cumulative distribution values: for j = 1 to u - l, set D[j] ← D[j - 1] + D[j]. Now D[j] holds the 1-based last position of value (l + j).',
-      'Step 4: Scan input A from right to left (i = n - 1 down to 0), place A[i] at S[D[A[i] - l] - 1], and decrement D[A[i] - l]. Scanning right-to-left places the rightmost duplicate into the rightmost available slot first, preserving relative order (stability)!',
+      'Allocate: D[0..u-l] ← 0 and output S[0..n-1].',
+      'Frequencies: increment D[A[i] - l] for i = 0..n - 1.',
+      'Prefix sums: D[j] ← D[j - 1] + D[j] for j = 1..u - l (gives 1-based end index of value l + j).',
+      'Backward scan (n - 1 down to 0): places rightmost duplicate into its rightmost slot first, preserving stability.',
     ],
     officialSolution:
-      'Distribution Counting Sort achieves linear Θ(n + (u - l)) time with zero key-to-key comparisons by using cumulative counts D[j] as direct placement pointers into output array S[0..n-1].',
+      'Sorts in linear Θ(n + (u - l)) time with zero element comparisons by turning prefix sums D[j] into direct output positions.',
     codeOrFormula: `Algorithm DistributionCounting(A[0..n - 1], l, u)
 for j ← 0 to u - l do D[j] ← 0
 for i ← 0 to n - 1 do D[A[i] - l] ← D[A[i] - l] + 1
@@ -1097,17 +1096,17 @@ return S`,
     examPaper: 'Winter 2023 MidTerm Q3 & Fall 2023 MidTerm Q2',
     marks: '4 Marks',
     paradigm: 'pre-structuring',
-    title: 'B-Tree Structural Properties, Node Key Bounds & Split Promotion Design',
+    title: 'B-Tree Node Bounds & Leaf Overflow Split',
     questionPrompt:
-      'State the structural properties of a B-Tree of order m ≥ 2 (root vs. non-root key and child bounds) and describe the exact algorithm for inserting a new key K into a B-Tree when a leaf node overflows.',
+      'State root and non-root bounds for a B-Tree of order m ≥ 2, and explain how insertion splits an overflowing leaf.',
     howToSolveSteps: [
-      'Step 1: State Root bounds: The root has between 1 and m - 1 keys (and between 2 and m children if it is not a leaf).',
-      'Step 2: State Non-Root Internal Node bounds: Every non-root internal node has between ⌈m/2⌉ - 1 and m - 1 keys (and between ⌈m/2⌉ and m children).',
-      'Step 3: State Leaf Depth invariant: All leaves are at the exact same level (perfectly height-balanced).',
-      'Step 4: Describe Overflow Split: Insert K into the appropriate leaf in sorted order. If the leaf now has m keys (overflow > m - 1), split it into two nodes around the median key at position ⌈m/2⌉: left node gets the first ⌈m/2⌉ - 1 keys, right node gets the remaining ⌊m/2⌋ keys, and the median key is promoted to the parent (splitting recursively up to the root if needed).',
+      'Root bounds: 1 to m - 1 keys (2 to m children if internal).',
+      'Non-root internal bounds: ⌈m/2⌉ - 1 to m - 1 keys (⌈m/2⌉ to m children).',
+      'Leaf depth: all leaves stay at the exact same level.',
+      'Overflow split: inserting into a full leaf gives m keys → promote median key at ⌈m/2⌉ to parent; split into left (⌈m/2⌉ - 1 keys) and right (⌊m/2⌋ keys), cascading upward if parent overflows.',
     ],
     officialSolution:
-      'Because a B-Tree only increases in height when the root itself splits and creates a new 1-key root with 2 children, all leaves remain at the exact same depth and every operation takes O(log_m n) disk page accesses.',
+      'Height only grows when the root splits into a 1-key root with 2 children, keeping all leaves balanced and operations in O(log_m n).',
     codeOrFormula: `B-Tree of Order m Node Capacity Rules:
 • Max Keys per Node:        m - 1       (Max Children = m)
 • Min Keys (Root):          1           (Min Children = 2 if internal)
@@ -1120,20 +1119,19 @@ return S`,
     examPaper: 'Spring 2025 MidTerm & Question Pool DP Design',
     marks: '4 Marks',
     paradigm: 'dynamic-programming',
-    title: 'Designing the Top-Down Memory Function Algorithm (MFKnapsack)',
+    title: 'Top-Down Memory Function (MFKnapsack)',
     questionPrompt:
-      'Explain how the Memory Function technique combines the strengths of Top-Down recursion and Bottom-Up Dynamic Programming for the 0-1 Knapsack problem, and write the MFKnapsack(i, j) algorithm.',
+      'How does Memory Function combine Top-Down recursion and Bottom-Up DP for 0-1 Knapsack? Write MFKnapsack(i, j).',
     howToSolveSteps: [
-      'Step 1: Compare Top-Down vs. Bottom-Up: Pure top-down recursion solves only needed subproblems but solves overlapping ones exponentially many times. Bottom-up DP solves each subproblem once but blindly fills ALL cells in F[1..n, 1..W], even unreachable capacities.',
-      'Step 2: Initialize the table: Set F[0, j] = 0 for 0 ≤ j ≤ W and F[i, 0] = 0 for 0 ≤ i ≤ n (base cases), and set all other entries F[i, j] = -1 to indicate "not yet computed".',
-      'Step 3: In MFKnapsack(i, j), first check `if F[i, j] < 0`. If it is ≥ 0, return the cached answer immediately in O(1)!',
-      'Step 4: Otherwise, compute `value` using the knapsack recurrence, store `F[i, j] ← value`, and return `F[i, j]`.',
+      'Hybrid trade-off: computes only needed states (like Top-Down) and caches each state once in F (like Bottom-Up).',
+      'Init table: F[0, j] = 0, F[i, 0] = 0; set all F[1..n, 1..W] = -1 ("uncomputed").',
+      'Memo check: if F[i, j] ≥ 0, return cached F[i, j] in O(1).',
+      'Otherwise compute recurrence value, save F[i, j] ← value, and return it.',
     ],
     officialSolution:
-      'MFKnapsack(n, W) evaluates only the subproblem states (i, j) that are actually required to reach (n, W), while memoizing every solved state in F[i, j] so no subproblem is ever recomputed.',
+      'MFKnapsack(n, W) skips unreachable capacities while evaluating every reachable (i, j) state at most once.',
     codeOrFormula: `Algorithm MFKnapsack(i, j)
-// Input: Nonnegative integers i (first i items) and j (knapsack capacity)
-// Note: Array F[0..n, 0..W] initialized with 0s in row 0 & col 0, and -1s elsewhere
+// Array F[0..n, 0..W]: row 0 & col 0 = 0, rest = -1
 if F[i, j] < 0 then
     if j < Weights[i] then
         value ← MFKnapsack(i - 1, j)
@@ -1149,19 +1147,18 @@ return F[i, j]`,
     examPaper: 'Fall 2020 Final Exam Q2',
     marks: '4 Marks',
     paradigm: 'greedy',
-    title: 'Designing a Maximum Spanning Tree Algorithm (Modifying Kruskal / Prim)',
+    title: 'Maximum Spanning Tree (Modifying Kruskal / Prim)',
     questionPrompt:
-      'Sometimes we need to find a Maximum Spanning Tree (a spanning tree with the maximum possible total edge weight) instead of a Minimum Spanning Tree. Describe how to modify Kruskal’s (or Prim’s) algorithm to find a Maximum Spanning Tree, or how to solve it by transforming the input weights.',
+      'How do you modify Kruskal’s or Prim’s algorithm—or transform weights—to find a Maximum Spanning Tree?',
     howToSolveSteps: [
-      'Method 1 (Direct Modification of Kruskal’s Algorithm): Sort the edges in NON-INCREASING (descending) order of weights w(e₁) ≥ w(e₂) ≥ ... ≥ w(e_{|E|}) instead of non-decreasing order, and greedily add each edge if it does not form a cycle (using Union-Find).',
-      'Method 2 (Direct Modification of Prim’s Algorithm): Use a Max-Heap Priority Queue (instead of a Min-Heap) and at each step pick the uncommitted vertex u* connected to the current tree V_T by the MAXIMUM weight cut edge.',
-      'Method 3 (Input Weight Transformation): Multiply every edge weight by -1 (set w′(e) = -w(e)) and run standard Minimum Spanning Tree (Prim or Kruskal) on w′(e)! Minimizing ∑(-w(e)) is mathematically identical to maximizing ∑w(e).',
+      'Kruskal: sort edges in decreasing weight order w(e₁) ≥ w(e₂) ≥ ... and pick edges that do not form a cycle.',
+      'Prim: replace Min-Heap with a Max-Heap and pick the maximum-weight cut edge at each step.',
+      'Weight transform: negate all weights w′(e) = -w(e) and run standard MST (minimizing −∑w equals maximizing ∑w).',
     ],
     officialSolution:
-      'Both Kruskal’s and Prim’s greedy cut/cycle properties hold symmetrically when edge order is reversed. Sorting edges in decreasing order in Kruskal’s algorithm (or negating edge weights w′(e) = -w(e)) produces a Maximum Spanning Tree in O(|E| log |V|) time.',
+      'Reversing edge order in Kruskal/Prim (or negating weights w′ = -w) yields a Maximum Spanning Tree in O(|E| log |V|) time.',
     codeOrFormula: `Algorithm MaxKruskal(G = (V, E))
-// Sort E in nonincreasing (descending) order of weights:
-// w(e_{i_1}) ≥ w(e_{i_2}) ≥ ... ≥ w(e_{i_|E|})
+// Sort E in decreasing weight order: w(e_{i_1}) ≥ w(e_{i_2}) ≥ ...
 E_T ← ∅;  ecounter ← 0;  k ← 0
 while ecounter < |V| - 1 do
     k ← k + 1
@@ -1175,21 +1172,21 @@ return E_T`,
     examPaper: 'Fall 2020 Final Exam Q3(a)',
     marks: '3 Marks',
     paradigm: 'greedy',
-    title: 'Spanning Tree When All Edge Weights Are Equal (w(e) = 1)',
+    title: 'Spanning Tree When All Edge Weights Are Equal',
     questionPrompt:
-      'Suppose all edges in a connected undirected graph G = (V, E) have the exact same weight (e.g., w(e) = 1 or c for every edge). What is the fastest way to find a Minimum Spanning Tree of G, and what is its time complexity?',
+      'If every edge in a connected graph G = (V, E) has the same weight c, what is the fastest MST algorithm and its complexity?',
     howToSolveSteps: [
-      'Step 1: Observe that ANY spanning tree of a connected graph with |V| vertices has exactly |V| - 1 edges.',
-      'Step 2: Since every edge has weight c, EVERY spanning tree has the exact same total weight (|V| - 1) × c, so any spanning tree is automatically a Minimum Spanning Tree!',
-      'Step 3: Therefore, we do NOT need a priority queue or edge sorting. Simply run Breadth-First Search (BFS) or Depth-First Search (DFS) starting from any vertex v₀ and collect the |V| - 1 tree edges.',
-      'Step 4: State the improved time complexity: O(|V| + |E|) linear time (instead of O(|E| log |V|)).',
+      'Fixed edge count: every spanning tree has exactly |V| - 1 edges.',
+      'Equal total cost: every spanning tree has weight (|V| - 1)·c, so ANY spanning tree is an MST.',
+      'Algorithm: skip sorting/heaps—just run BFS or DFS from any vertex.',
+      'Complexity: Θ(|V| + |E|) linear time (faster than O(|E| log |V|)).',
     ],
     officialSolution:
-      'When all edge weights are identical, every spanning tree has total cost (|V| - 1)·c. A simple BFS or DFS traversal constructs the spanning tree in optimal O(|V| + |E|) time.',
+      'Since every spanning tree costs (|V| - 1)·c, a single BFS or DFS builds an MST in Θ(|V| + |E|) time.',
     codeOrFormula: `Every Spanning Tree has |E_T| = |V| - 1 edges.
 If w(e) = c for all e ∈ E:
-  Total Weight(T) = (|V| - 1) × c  (constant for ALL spanning trees!)
-Optimal Algorithm: Run BFS or DFS traversal → Time Complexity: Θ(|V| + |E|)`,
+  Total Weight(T) = (|V| - 1) × c  (identical for all spanning trees)
+Optimal Algorithm: Run BFS or DFS → Θ(|V| + |E|)`,
   },
   {
     id: 'f-fall2020-q3b-negative-weights-mst',
@@ -1197,21 +1194,21 @@ Optimal Algorithm: Run BFS or DFS traversal → Time Complexity: Θ(|V| + |E|)`,
     examPaper: 'Fall 2020 Final Exam Q3(b)',
     marks: '4 Marks',
     paradigm: 'greedy',
-    title: 'Do Prim’s and Kruskal’s Algorithms Work with Negative Edge Weights?',
+    title: 'Prim & Kruskal with Negative Edge Weights',
     questionPrompt:
-      'Do Prim’s and Kruskal’s Minimum Spanning Tree algorithms work correctly if the graph contains negative-weight edges? Justify your answer and contrast this with Dijkstra’s algorithm.',
+      'Do Prim’s and Kruskal’s MST algorithms work with negative edge weights? Justify and contrast with Dijkstra.',
     howToSolveSteps: [
-      'Step 1: Answer YES for both Prim’s and Kruskal’s algorithms! Both work 100% correctly on graphs with negative edge weights.',
-      'Step 2: Justify using the Cut Property & Cycle Property: Prim and Kruskal only compare the relative order of single edge weights (w(e₁) < w(e₂)) and every spanning tree has a fixed number of edges (|V| - 1). Adding a constant C to all edges shifts every spanning tree’s weight by (|V| - 1)·C without changing which tree is minimum.',
-      'Step 3: Contrast with Dijkstra’s Shortest Path algorithm: Dijkstra FAILS with negative edge weights because a path can have variable length, and traversing a negative edge later can reduce the cumulative distance to an already-finalized vertex u* ∈ V_T!',
+      'Answer: YES — both Prim and Kruskal work with negative edge weights.',
+      'Proof: every spanning tree has fixed size |V| - 1. Shifting all edges by +C adds (|V| - 1)·C to every tree equally, preserving minimum order.',
+      'Contrast with Dijkstra: Dijkstra FAILS on negative edges because paths have varying edge counts, so a later negative edge can shrink distance to an already-finalized vertex.',
     ],
     officialSolution:
-      'YES — Prim’s and Kruskal’s algorithms work without any modification on graphs with negative edge weights because the MST cut property depends only on relative edge order and every spanning tree contains exactly |V| - 1 edges. (By contrast, Dijkstra’s algorithm requires non-negative edge weights w(e) ≥ 0.)',
-    codeOrFormula: `Proof by Uniform Weight Shift:
-Let C = |min_{e ∈ E} w(e)| + 1 so that w'(e) = w(e) + C > 0 for all e.
+      'YES for Prim & Kruskal (fixed |V| - 1 edges + cut property depends only on relative edge order). NO for Dijkstra (requires w(e) ≥ 0).',
+    codeOrFormula: `Uniform Weight Shift Proof:
+Let C = |min_{e ∈ E} w(e)| + 1 so w'(e) = w(e) + C > 0 for all e.
 For any spanning tree T with |V| - 1 edges:
   w'(T) = ∑_{e ∈ T} (w(e) + C) = w(T) + (|V| - 1)·C
-Since (|V| - 1)·C is a constant, T minimizes w'(T) iff T minimizes w(T)!`,
+Since (|V| - 1)·C is constant, T minimizes w'(T) ⇔ T minimizes w(T).`,
   },
   {
     id: 'f-fall2020-q5-activity-selection',
@@ -1219,21 +1216,21 @@ Since (|V| - 1)·C is a constant, T minimizes w'(T) iff T minimizes w(T)!`,
     examPaper: 'Fall 2020 Final Exam Q5',
     marks: '5 Marks',
     paradigm: 'greedy',
-    title: 'Designing the Recursive Greedy Activity-Selection Algorithm',
+    title: 'Recursive Greedy Activity-Selection Algorithm',
     questionPrompt:
-      'Given n activities S = {a₁, a₂, ..., aₙ} with start times s[1..n] and finish times f[1..n] already sorted in monotonically increasing order of finish time (f₁ ≤ f₂ ≤ ... ≤ fₙ), state the greedy choice property and write the Recursive-Activity-Selector(s, f, k, n) algorithm.',
+      'Given n activities sorted by finish time (f₁ ≤ ... ≤ fₙ), state the greedy choice and write Recursive-Activity-Selector(s, f, k, n).',
     howToSolveSteps: [
-      'Step 1: State the Greedy Choice Property: Always pick the compatible activity that finishes FIRST (earliest finish time f_m). This leaves the maximum possible remaining time for future compatible activities.',
-      'Step 2: In Recursive-Activity-Selector(s, f, k, n), k is the index of the last selected activity (with dummy activity a₀ having f₀ = 0).',
-      'Step 3: Advance m ← k + 1 while m ≤ n and s[m] < f[k] (skip all activities that overlap with a_k).',
-      'Step 4: If m ≤ n, select activity a_m and return {a_m} ∪ Recursive-Activity-Selector(s, f, m, n); otherwise return ∅.',
+      'Greedy choice: always select the compatible activity with the earliest finish time f_m (leaves max remaining time).',
+      'Parameters: k = index of last picked activity (dummy a₀ has f₀ = 0).',
+      'Skip overlaps: advance m ← k + 1 while m ≤ n and s[m] < f[k].',
+      'Recurse: if m ≤ n, return {a_m} ∪ Recursive-Activity-Selector(s, f, m, n); else return ∅.',
     ],
     officialSolution:
-      'Because activities are pre-sorted by finish time f₁ ≤ ... ≤ fₙ, scanning m from k + 1 upward finds the earliest-finishing compatible activity a_m (where s[m] ≥ f[k]) in a single linear scan Across all recursive calls, the total time complexity is Θ(n) (or Θ(n log n) if sorting is required).',
+      'With finish times pre-sorted, one forward scan finds all compatible earliest-finishing activities in Θ(n) total time (Θ(n log n) if unsorted).',
     codeOrFormula: `Algorithm Recursive-Activity-Selector(s, f, k, n)
 // Initial call: Recursive-Activity-Selector(s, f, 0, n) with f[0] = 0
 m ← k + 1
-while m ≤ n and s[m] < f[k] do   // find first activity compatible with a_k
+while m ≤ n and s[m] < f[k] do
     m ← m + 1
 if m ≤ n then
     return {a_m} ∪ Recursive-Activity-Selector(s, f, m, n)
@@ -1246,20 +1243,20 @@ else
     examPaper: 'Spring 2021 Final Exam Q5(a)',
     marks: '5 Marks',
     paradigm: 'iterative-improvement',
-    title: 'Every Tree is Bipartite + Linear-Time Maximum Matching in a Tree',
+    title: 'Every Tree is Bipartite + O(|V|) Maximum Matching',
     questionPrompt:
-      'Explain why every tree T = (V, E) is a bipartite graph, and design an efficient algorithm to find a Maximum Matching in a tree (from leaves upward) without needing general augmenting-path searches.',
+      'Why is every tree bipartite, and how can you find a maximum matching in a tree in O(|V|) time from leaves upward?',
     howToSolveSteps: [
-      'Step 1: Prove every tree is bipartite: A graph is bipartite iff it contains no odd-length cycles. Since a tree is acyclic (contains NO cycles at all), it is always bipartite! Specifically, root the tree at any vertex r: put vertices at even depth (0, 2, 4, ...) in set V₁ and vertices at odd depth (1, 3, 5, ...) in set V₂.',
-      'Step 2: Observe the Leaf Greedy/Bottom-Up Property: Consider any leaf v of the tree and its unique parent p. Since v has degree 1, the ONLY way v can ever be matched is via the edge (v, p). Matching (v, p) leaves at least as many remaining vertices available as matching p to any other neighbor!',
-      'Step 3: Design the bottom-up algorithm: Repeatedly pick an unmatched leaf v (or process vertices in post-order DFS from leaves to root). If neither v nor its parent p is matched yet, add edge (v, p) to matching M, mark both v and p as matched, and remove them (and incident edges).',
-      'Step 4: State complexity: Using post-order DFS on the tree, this runs in optimal O(|V|) linear time!',
+      'Bipartite proof: a graph is bipartite iff it has no odd cycles; trees have NO cycles at all (2-color by even vs. odd depth from root).',
+      'Leaf greedy rule: a leaf v has only one edge (v, p), so matching it to parent p is always safe.',
+      'Algorithm: run post-order DFS; if child v and parent u are both unmatched, add (u, v) to M.',
+      'Complexity: single tree traversal ⇒ Θ(|V|) time.',
     ],
     officialSolution:
-      'Every tree is bipartite by 2-coloring its levels (even depth vs. odd depth). Furthermore, a maximum matching in a tree can be found in O(|V|) time via a bottom-up post-order DFS traversal that greedily matches each unmatched child with its unmatched parent.',
+      'Trees are 2-colorable by level parity (bipartite), and a bottom-up post-order DFS finds a maximum matching in O(|V|) time.',
     codeOrFormula: `Algorithm TreeMaxMatching(T, u, parent)
-// Post-order DFS from leaves up to the root in O(|V|) time
-for each child v of u (where v ≠ parent) do
+// Post-order DFS in O(|V|) time
+for each child v of u (v ≠ parent) do
     TreeMaxMatching(T, v, u)
     if v is unmatched and u is unmatched then
         M ← M ∪ {(u, v)}
@@ -1271,17 +1268,17 @@ for each child v of u (where v ≠ parent) do
     examPaper: 'Spring 2021 Final Exam Q6(a, b)',
     marks: '6 Marks',
     paradigm: 'iterative-improvement',
-    title: 'Designing an O(n²) Stability Checker & Constructing a 2×2 Instance with Two Stable Matchings',
+    title: 'O(n²) Stability Checker & 2×2 Dual Stable Matching Instance',
     questionPrompt:
-      '(a) Design an O(n²) algorithm that takes a given matching M and the preference matrices of n men and n women, and determines whether M is stable or contains a blocking pair. (b) Give a 2×2 instance where Man-Optimal and Woman-Optimal Gale-Shapley produce different stable matchings.',
+      '(a) Design an O(n²) algorithm to test if matching M is stable. (b) Give a 2×2 instance where man-optimal and woman-optimal differ.',
     howToSolveSteps: [
-      'Step 1 (Preprocess Rank Matrices for O(1) Lookups): Build 2D lookup tables ManRank[m, w] and WomanRank[w, m] in O(n²) time where ManRank[m, w] stores the position (1..n) of woman w on man m’s preference list, and Partner[m] / Partner[w] stores their assigned partner in M.',
-      'Step 2 (Check All n² Pairs): Loop over every man m ∈ {1..n} and every woman w ∈ {1..n}. Check in O(1) time: if ManRank[m, w] < ManRank[m, Partner[m]] AND WomanRank[w, m] < WomanRank[w, Partner[w]], then (m, w) is a blocking pair → return UNSTABLE!',
-      'Step 3 (If loop finishes): Return STABLE. Total time: O(n²) preprocessing + O(n²) pair checks = O(n²).',
-      'Step 4 (Part b — 2×2 Latin Square Preferences): Let m₁ prefer (w₁, w₂), m₂ prefer (w₂, w₁), while w₁ prefers (m₂, m₁) and w₂ prefers (m₁, m₂). When men propose: M_men = {(m₁, w₁), (m₂, w₂)}. When women propose: M_women = {(m₁, w₂), (m₂, w₁)}. Both are stable!',
+      'Preprocess ranks (O(n²)): build ManRank[m, w] and WomanRank[w, m] for O(1) preference comparison.',
+      'Scan all n² pairs: if ManRank[m, w] < ManRank[m, Partner[m]] AND WomanRank[w, m] < WomanRank[w, Partner[w]], return FALSE (blocking pair).',
+      'Otherwise return TRUE after scanning all pairs (total time O(n²)).',
+      'Part (b) 2×2 example: m₁: (w₁, w₂), m₂: (w₂, w₁); w₁: (m₂, m₁), w₂: (m₁, m₂). Men proposing gives {(m₁, w₁), (m₂, w₂)}; women proposing gives {(m₁, w₂), (m₂, w₁)}.',
     ],
     officialSolution:
-      'By inverting the preference lists into rank lookup matrices ManRank[m, w] and WomanRank[w, m], each potential blocking pair (m, w) can be tested in O(1) time, yielding an O(n²) stability verifier.',
+      'Inverting preference lists into rank lookup matrices tests every (m, w) pair for blocking in O(1), giving an O(n²) verifier.',
     codeOrFormula: `Algorithm IsStableMatching(M, ManPref, WomanPref, n)
 for m ← 1 to n do
     for rank ← 1 to n do ManRank[m, ManPref[m, rank]] ← rank
@@ -1292,7 +1289,7 @@ for m ← 1 to n do
         if w ≠ Partner[m] then
             if ManRank[m, w] < ManRank[m, Partner[m]] and
                WomanRank[w, m] < WomanRank[w, Partner[w]] then
-                return FALSE // (m, w) is a blocking pair!
+                return FALSE // blocking pair!
 return TRUE`,
   },
   {
@@ -1301,17 +1298,17 @@ return TRUE`,
     examPaper: 'Winter 2023 Final Exam Q4(a, b)',
     marks: '6 Marks',
     paradigm: 'iterative-improvement',
-    title: 'The 5 Steps of the Simplex Method & Converting General LP to Standard Form',
+    title: '5 Steps of Simplex & Standard Form LP Conversion',
     questionPrompt:
-      '(a) List the 5 main steps of the Simplex Method for solving a Linear Programming problem. (b) Convert the following LP into Standard Form: Minimize -3x₁ + 2x₂ subject to x₁ - x₂ ≥ 3, 2x₁ + 3x₂ ≤ 5, x₁ ≥ 0, x₂ unconstrained in sign.',
+      '(a) List the 5 steps of Simplex. (b) Convert to Standard Form: Min -3x₁ + 2x₂ s.t. x₁ - x₂ ≥ 3, 2x₁ + 3x₂ ≤ 5, x₁ ≥ 0, x₂ free.',
     howToSolveSteps: [
-      'Part (a) — The 5 Steps of Simplex: (Step 0) Initialization: Express LP in standard form and set up initial tableau with slack variables as the initial basis. (Step 1) Optimality Test: If all entries in the objective row are ≥ 0, stop (optimal solution found). (Step 2) Entering Variable: Select the variable with the most negative coefficient in the objective row. (Step 3) Leaving Variable: Perform the minimum positive ratio test θ = min{bᵢ / a_{ie} : a_{ie} > 0} (if no a_{ie} > 0, problem is unbounded). (Step 4) Pivot Operation: Apply Gauss-Jordan row operations to make the pivot 1 and clear the pivot column, then return to Step 1.',
-      'Part (b)Rule 1 (Minimization → Maximization): Replace Minimize (-3x₁ + 2x₂) with Maximize Z = -(-3x₁ + 2x₂) = 3x₁ - 2x₂.',
-      'Part (b) Rule 2 (Unconstrained Variable x₂): Since x₂ has no sign restriction, substitute x₂ = x₂′ - x₂″ where x₂′ ≥ 0 and x₂″ ≥ 0.',
-      'Part (b) Rule 3 (Inequalities → Equalities): For x₁ - (x₂′ - x₂″) ≥ 3, subtract surplus variable s₁ ≥ 0: x₁ - x₂′ + x₂″ - s₁ = 3. For 2x₁ + 3(x₂′ - x₂″) ≤ 5, add slack variable s₂ ≥ 0: 2x₁ + 3x₂′ - 3x₂″ + s₂ = 5.',
+      'Simplex 5 steps: (0) Init tableau with slacks; (1) Optimality test (all objective row entries ≥ 0 → stop); (2) Entering var = most negative objective entry; (3) Leaving var = min positive ratio bᵢ / a_{ie} (none > 0 ⇒ unbounded); (4) Pivot to make pivot = 1 and clear column, loop to (1).',
+      'Min → Max: replace Min(-3x₁ + 2x₂) with Max Z = 3x₁ - 2x₂.',
+      'Free var x₂: substitute x₂ = x₂′ - x₂″ with x₂′, x₂″ ≥ 0.',
+      'Equalities: ≥ constraint subtracts surplus s₁ ≥ 0; ≤ constraint adds slack s₂ ≥ 0.',
     ],
     officialSolution:
-      'Every Linear Program can be systematically transformed into Standard Form (Maximization, equality constraints with non-negative RHS, and all variables ≥ 0) using objective negation, slack/surplus variables, and difference of two non-negative variables.',
+      'Standard Form requires Maximization, equality constraints with RHS ≥ 0, and all variables ≥ 0 via negation, slacks/surpluses, and x′ − x″ substitution.',
     codeOrFormula: `Converted Standard Form LP (Winter 2023 Final Q4b):
 Maximize   Z = 3x₁ - 2x₂' + 2x₂''
 subject to:
@@ -1325,18 +1322,18 @@ subject to:
     examPaper: 'Winter 2023 MakeUp Final Exam Q4(c)',
     marks: '4 Marks',
     paradigm: 'input-enhancement',
-    title: 'Designing an O(n) Linear-Time Sort for an Array of 3 Colors (Red, White, Blue)',
+    title: 'O(n) Sort for 3 Colors (Red, White, Blue)',
     questionPrompt:
-      'An array A[0..n-1] contains n items, each colored Red, White, or Blue. Design a linear O(n) time algorithm to sort the array so that all Red items come first, followed by all White items, followed by all Blue items.',
+      'Sort array A[0..n-1] containing Red, White, and Blue items into [Red..., White..., Blue...] order in O(n) time.',
     howToSolveSteps: [
-      'Approach 1 (3-Pointer In-Place Partitioning / Dutch National Flag — O(n) time, O(1) space): Maintain three pointers: `low = 0` (boundary for Red), `mid = 0` (current element), and `high = n - 1` (boundary for Blue).',
-      'If A[mid] == Red: swap(A[low], A[mid]), increment both `low` and `mid`.',
-      'If A[mid] == White: increment `mid`.',
-      'If A[mid] == Blue: swap(A[mid], A[high]), decrement `high` (do NOT increment `mid` yet since the swapped element from `high` must be inspected).',
-      'Approach 2 (Distribution Counting Sort — O(n) time, O(n) space): Map Red=0, White=1, Blue=2 (range [0..2]) and count frequencies in D[0..2].',
+      '3-Pointer Partition (O(n) time, O(1) space): track `low = 0` (Red), `mid = 0` (scan), `high = n - 1` (Blue).',
+      'If A[mid] == RED: swap(A[low], A[mid]), low++, mid++.',
+      'If A[mid] == WHITE: mid++.',
+      'If A[mid] == BLUE: swap(A[mid], A[high]), high-- (keep mid unchanged to inspect swapped element).',
+      'Alt — Distribution Counting (O(n) time, O(n) space): map Red=0, White=1, Blue=2 and count.',
     ],
     officialSolution:
-      'Because there are only 3 distinct key values, we bypass the Ω(n log n) comparison-sort lower bound and sort in a single O(n) pass using either the 3-way Dutch National Flag partition or Distribution Counting.',
+      'Only 3 distinct keys beats Ω(n log n) comparison sorting via a single-pass O(n) 3-way partition or counting sort.',
     codeOrFormula: `Algorithm ThreeColorSort(A[0..n - 1])
 low ← 0;  mid ← 0;  high ← n - 1
 while mid ≤ high do
@@ -1344,7 +1341,7 @@ while mid ≤ high do
         swap(A[low], A[mid]);  low ← low + 1;  mid ← mid + 1
     else if A[mid] == WHITE then
         mid ← mid + 1
-    else // A[mid] == BLUE
+    else // BLUE
         swap(A[mid], A[high]);  high ← high - 1`,
   },
   {
@@ -1353,22 +1350,22 @@ while mid ≤ high do
     examPaper: 'Fall 2025 Final Q5 & Fall 2025 CFE Final Q6',
     marks: '5 Marks',
     paradigm: 'limitations-of-power',
-    title: 'Classifying P, NP, NP-Hard & NP-Complete Problems + Backtracking vs. Branch-and-Bound',
+    title: 'P vs. NP vs. NP-Complete + Backtracking vs. Branch-and-Bound',
     questionPrompt:
-      '(a) Define Class P, Class NP, and NP-Complete problems, and classify: Minimum Spanning Tree, Dijkstra Shortest Path, 0-1 Knapsack, Traveling Salesman Problem (TSP), Hamiltonian Circuit, and Graph Coloring. (b) Compare Backtracking and Branch-and-Bound in terms of problem type, tree traversal order, and pruning mechanism.',
+      '(a) Define P, NP, NP-Complete and classify MST, Dijkstra, 0-1 Knapsack, TSP, Hamiltonian Circuit, Graph Coloring. (b) Compare Backtracking and Branch-and-Bound.',
     howToSolveSteps: [
-      'Part (a) Definitions: Class P = decision problems solvable in polynomial time O(n^k). Class NP = decision problems whose candidate solutions can be verified in polynomial time (P ⊆ NP). NP-Complete = problems in NP to which every problem in NP reduces in polynomial time.',
-      'Part (a) Classification Table: Minimum Spanning Tree (Prim/Kruskal) → Class P (and also in NP). Dijkstra Shortest Path → Class P (and also in NP). 0-1 Knapsack, Traveling Salesman (TSP), Hamiltonian Circuit, m-Coloring, Subset-Sum, CNF-SAT → NP-Complete (decision version) / NP-Hard (optimization version).',
-      'Part (b) Backtracking vs. Branch-and-Bound: (1) Problem Type: Backtracking solves decision/constraint satisfaction problems (e.g., n-Queens, Subset-Sum, Hamiltonian Circuit); Branch-and-Bound solves combinatorial optimization problems (e.g., 0-1 Knapsack, Assignment, TSP).',
-      '(2) Traversal Order: Backtracking uses Depth-First Search (DFS); Branch-and-Bound typically uses Best-First Search guided by the most promising bound. (3) Pruning Rule: Backtracking prunes only on feasibility violations; Branch-and-Bound prunes on both feasibility AND optimistic bound comparisons (ub ≤ V_best or lb ≥ C_best).',
+      'Definitions: P = solved in polynomial time; NP = verified in polynomial time (P ⊆ NP); NP-Complete = in NP and every NP problem reduces to it in poly-time.',
+      'Classification: MST, Dijkstra ∈ P (and NP). 0-1 Knapsack, TSP, Hamiltonian Circuit, Graph Coloring ∈ NP-Complete (decision) / NP-Hard (optimization).',
+      'Problem type: Backtracking solves decision/constraint problems (n-Queens, Subset-Sum); Branch-and-Bound solves optimization problems (0-1 Knapsack, TSP, Assignment).',
+      'Traversal & pruning: Backtracking uses DFS and prunes infeasibility only; Branch-and-Bound uses Best-First search and prunes on feasibility + bound (ub ≤ V_best or lb ≥ C_best).',
     ],
     officialSolution:
-      'Understanding the exact boundary between polynomial-time greedy/DP graph problems (MST, Shortest Path ∈ P) and intractable combinatorial problems (TSP, Hamiltonian Circuit, Subset-Sum, 0-1 Knapsack ∈ NP-Complete/NP-Hard) is tested on every CPCS-324 Final Exam.',
-    codeOrFormula: `CPCS-324 Final Exam Problem Classification Cheat-Sheet:
-• Class P (Polynomial):      Sorting, Binary Search, Prim MST, Kruskal MST,
-                             Dijkstra Shortest Path, Floyd All-Pairs, Bipartite Matching
-• NP-Complete / NP-Hard:     CNF-SAT, 3-SAT, Clique, Vertex Cover, Hamiltonian Circuit,
-                             Traveling Salesman (TSP), Subset-Sum, 0-1 Knapsack, Graph Coloring`,
+      'Poly-time graph algorithms (MST, Shortest Path) sit in P, while TSP, Hamiltonian Circuit, 0-1 Knapsack, and Coloring are NP-Complete / NP-Hard.',
+    codeOrFormula: `CPCS-324 Classification Cheat-Sheet:
+• Class P (Polynomial):  Sorting, Binary Search, Prim/Kruskal MST,
+                         Dijkstra, Floyd, Bipartite Matching
+• NP-Complete / NP-Hard: CNF-SAT, 3-SAT, Clique, Vertex Cover, Hamiltonian Circuit,
+                         TSP, Subset-Sum, 0-1 Knapsack, Graph Coloring`,
   },
   {
     id: 'f-winter2023makeup-q5-branch-and-bound-knapsack-design',
@@ -1376,23 +1373,23 @@ while mid ≤ high do
     examPaper: 'Winter 2023 MakeUp Final Q5(b) & Fall 2025 CFE Final Q5(b)',
     marks: '5 Marks',
     paradigm: 'limitations-of-power',
-    title: 'Formulating the 0-1 Knapsack Branch-and-Bound Upper Bound & Pruning Rules',
+    title: '0-1 Knapsack Branch-and-Bound: Upper Bound & Pruning Rules',
     questionPrompt:
-      'Explain the preprocessing step and the exact mathematical formula used to compute the Upper Bound (ub) at a node in the Branch-and-Bound State-Space Tree for the 0-1 Knapsack problem. Under what two conditions is a node pruned (marked non-promising)?',
+      'State the preprocessing step, Upper Bound (ub) formula, and two pruning conditions for 0-1 Knapsack Branch-and-Bound.',
     howToSolveSteps: [
-      'Step 1 (Preprocessing — Sort by Value-to-Weight Ratio): Sort all n items in non-increasing (decreasing) order of their value-to-weight ratios: v₁/w₁ ≥ v₂/w₂ ≥ ... ≥ vₙ/wₙ.',
-      'Step 2 (Upper Bound Formula): For a node at level i (after deciding items 1..i) with current total weight w and current total value v, compute the fractional relaxation bound using the very next item (i + 1): ub = v + (W - w) × (v_{i+1} / w_{i+1}).',
-      'Step 3 (Two Pruning Conditions): A node is pruned (non-promising) immediately if: (Condition 1 — Infeasible) its total weight exceeds capacity (w > W), OR (Condition 2 — Bound Cannot Beat Best Known Solution) its upper bound is less than or equal to the value of the best feasible solution found so far (ub ≤ V_best).',
+      'Preprocess: sort items by decreasing ratio v₁/w₁ ≥ v₂/w₂ ≥ ... ≥ vₙ/wₙ.',
+      'Upper bound at level i (weight w, value v): ub = v + (W - w) × (v_{i+1} / w_{i+1}).',
+      'Prune node if: (1) w > W (infeasible), OR (2) ub ≤ V_best (cannot beat current best solution).',
     ],
     officialSolution:
-      'Sorting items by decreasing vᵢ/wᵢ guarantees that filling the remaining capacity (W - w) with the best remaining unit ratio v_{i+1}/w_{i+1} yields a mathematically valid upper bound on any integer solution in that subtree.',
+      'Sorting by decreasing vᵢ/wᵢ ensures fractional filling of remaining capacity (W - w) with item i + 1 gives a valid upper bound.',
     codeOrFormula: `0-1 Knapsack Branch-and-Bound Rules:
-1. Pre-sort items so:  v₁/w₁ ≥ v₂/w₂ ≥ ... ≥ vₙ/wₙ
+1. Pre-sort items:  v₁/w₁ ≥ v₂/w₂ ≥ ... ≥ vₙ/wₙ
 2. Upper Bound at level i:
      ub = v + (W - w) × (v_{i+1} / w_{i+1})
 3. Prune Node if:
-     (a) w > W          (Exceeds knapsack capacity — Infeasible)
-     (b) ub ≤ V_best    (Cannot improve on current best integer solution)`,
+     (a) w > W        (Infeasible)
+     (b) ub ≤ V_best  (Cannot improve best integer value)`,
   },
 ];
 
@@ -1451,7 +1448,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                Design Mode — All 6 Course Paradigms (Lectures 01–26)
+                Design Mode · 6 Paradigms
               </span>
               <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                 M: {midtermDesignCount} Midterm Design Qs
@@ -1462,10 +1459,10 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-white mt-1.5 flex items-center gap-2">
               <Compass className="w-5 h-5 text-emerald-400" />
-              How to Design Algorithms Using the 6 Course Paradigms &amp; Official Exam Solutions
+              Design Playbook
             </h2>
             <p className="text-xs text-slate-300 mt-0.5">
-              Select any of the 6 course paradigms below to study its 4-step design blueprint, or scroll down to view all {PAST_EXAM_DESIGN_QUESTIONS.length} official Midterm &amp; Final Exam design questions with step-by-step solutions.
+              Pick a paradigm for its 4-step blueprint, then practice on {PAST_EXAM_DESIGN_QUESTIONS.length} past-exam design questions.
             </p>
           </div>
         </div>
@@ -1490,7 +1487,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">Preprocessing &amp; Lookup Tables</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Precompute auxiliary arrays (Counts, Cumulative Distributions, Shift Tables <code className="font-mono">t(c)</code>, <code className="font-mono">d₂(k)</code>) to speed up sorting &amp; string matching.
+                Precompute tables (<code className="font-mono">Count</code>, <code className="font-mono">D</code>, <code className="font-mono">t(c)</code>, <code className="font-mono">d₂(k)</code>) to speed up sorting and matching.
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-indigo-300 pt-1 border-t border-slate-800/80">
@@ -1517,7 +1514,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">Access-Optimized Data Structures</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Organize keys into Open/Closed Hash Tables (<code className="font-mono">α = n/m</code>) or balanced multiway B-Trees (order <code className="font-mono">m</code>) for <code className="font-mono">O(1)</code> or <code className="font-mono">O(log n)</code> access.
+                Hash tables (<code className="font-mono">α = n/m</code>) for <code className="font-mono">O(1)</code>, B-Trees (order <code className="font-mono">m</code>) for <code className="font-mono">O(log n)</code>.
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-300 pt-1 border-t border-slate-800/80">
@@ -1544,7 +1541,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">The 4-Step Optimal Framework</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                1. Optimal Substructure → 2. Recurrence &amp; Base Cases → 3. Bottom-Up Table / Memory Function → 4. Backtracking (<code className="font-mono">POP</code>, <code className="font-mono">PRINT-LCS</code>).
+                Substructure → Recurrence → Table → Backtrack (<code className="font-mono">POP</code>, <code className="font-mono">PRINT-LCS</code>).
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-violet-300 pt-1 border-t border-slate-800/80">
@@ -1571,7 +1568,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">Feasible, Locally Optimal, Irrevocable</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Expand a partial solution step-by-step using the best immediate local choice (Cut Property, Union-Find, Edge Relaxation, Prefix-Free Tree Merging).
+                Take the best local choice at every step: cut edge, union-find, relaxation, tree merge.
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-amber-300 pt-1 border-t border-slate-800/80">
@@ -1598,7 +1595,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">Simplex, Max-Flow, Matching &amp; Marriage</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Start with a feasible state and repeatedly improve via Simplex pivots, augmenting paths (<code className="font-mono">Max-Flow = Min-Cut</code>), or Gale-Shapley proposals.
+                Start feasible, then improve: pivots, augmenting paths (<code className="font-mono">Max-Flow = Min-Cut</code>), proposals.
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-cyan-300 pt-1 border-t border-slate-800/80">
@@ -1625,7 +1622,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               </div>
               <div className="text-sm font-bold text-white">P, NP, Backtracking &amp; Branch-and-Bound</div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Classify P vs. NP-Complete problems and prune State-Space Trees using DFS feasibility checks or Best-First optimistic bounds (<code className="font-mono">ub</code> / <code className="font-mono">lb</code>).
+                Classify P vs. NP, then prune state-space trees by feasibility (DFS) or bounds (<code className="font-mono">ub</code> / <code className="font-mono">lb</code>).
               </p>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-mono text-rose-300 pt-1 border-t border-slate-800/80">
@@ -1649,7 +1646,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div className="rounded-lg bg-slate-950 border border-indigo-500/30 px-3.5 py-2.5 text-xs font-mono text-amber-200 shrink-0 max-w-md">
             <div className="text-[10px] uppercase tracking-wider text-indigo-400 mb-0.5 flex items-center gap-1">
               <Cpu className="w-3 h-3" />
-              Space-for-Time Trade-Off Equation
+              Trade-Off
             </div>
             {activeData.tradeOffEquation}
           </div>
@@ -1659,7 +1656,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div className="lg:col-span-5 rounded-lg bg-slate-950/70 border border-slate-800 p-4 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
-              Core Design Philosophy
+              Core Idea
             </div>
             <p className="text-xs text-slate-200 leading-relaxed">{activeData.coreIdea}</p>
           </div>
@@ -1667,7 +1664,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div className="lg:col-span-7 rounded-lg bg-slate-950/70 border border-slate-800 p-4 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              How to Recognize This Paradigm on an Exam Question
+              Spot It on the Exam
             </div>
             <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
               {activeData.whenToUseOnExam.map((item, idx) => (
@@ -1689,7 +1686,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
             {activeData.blueprintTitle}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Follow these exact 4 steps whenever you are asked to design or explain a {activeData.title.split(':')[0]} solution on the exam
+            Use these 4 steps on any {activeData.title.split(':')[0]} design question
           </p>
         </div>
 
@@ -1723,7 +1720,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               <div className="space-y-2.5 pt-3 border-t border-slate-800/80">
                 <div className="rounded-lg bg-slate-950/90 border border-indigo-500/30 p-3">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-indigo-400 mb-1">
-                    General Mathematical / Structural Template
+                    Formula
                   </div>
                   <pre className="text-xs font-mono text-amber-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
                     {step.formulaTemplate}
@@ -1733,7 +1730,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                 <div className="rounded-lg bg-slate-950/90 border border-slate-800 p-3">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 mb-1 flex items-center gap-1">
                     <Code2 className="w-3 h-3" />
-                    Pseudocode Blueprint Pattern
+                    Pseudocode
                   </div>
                   <pre className="text-xs font-mono text-emerald-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
                     {step.pseudocodeTemplate}
@@ -1753,7 +1750,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
             {activeData.patternMatrixTitle}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            One-glance summary showing how every lecture topic in this module applies the exact same paradigm rules
+            One-glance comparison of every algorithm in this paradigm
           </p>
         </div>
 
@@ -1797,7 +1794,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                Interactive Paradigm Design Challenge
+                Design Challenge
               </span>
               <span className="text-xs font-mono text-slate-400">
                 Score: {correctCount} / {totalQuestions} ({answeredCount} answered)
@@ -1888,7 +1885,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                     <HelpCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                        {isCorrect ? 'Correct Paradigm Design Choice!' : 'Design Explanation:'}
+                        {isCorrect ? 'Correct!' : 'Why:'}
                       </span>
                       <span className="leading-relaxed">{q.explanation}</span>
                     </div>
@@ -1906,20 +1903,20 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-indigo-300">
-                Official Past Exam Design Archive
+                Past Exam Design Archive
               </span>
               <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 font-mono text-xs font-extrabold text-amber-300">
-                M: {midtermDesignCount} Midterm Questions
+                M: {midtermDesignCount} Midterm
               </span>
               <span className="rounded-md bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 font-mono text-xs font-extrabold text-rose-300">
-                F: {finalDesignCount} Final Exam Questions
+                F: {finalDesignCount} Final
               </span>
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white mt-2">
-              All Past Midterm &amp; Final Exam Algorithm Design Questions, Full Solutions &amp; How-To-Solve Guides
+              Past Exam Design Questions
             </h3>
             <p className="text-xs text-slate-300 mt-1">
-              Every algorithm design, standard-form conversion, modification, and theoretical classification question from the CPCS-324 Midterm and Final exam papers, with step-by-step solving methodology and complete solutions.
+              Each question comes with a solving method and the full solution.
             </p>
           </div>
 
@@ -2004,7 +2001,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               {/* Exam Question Prompt */}
               <div className="rounded-lg border border-amber-500/30 bg-amber-950/15 p-3.5">
                 <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
-                  Official Exam Question Prompt:
+                  Question
                 </div>
                 <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
                   {eq.questionPrompt}
@@ -2015,20 +2012,33 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-6 rounded-lg border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
                   <div className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-300">
-                    How to Solve Step-by-Step on the Exam:
+                    How to Solve
                   </div>
                   <ul className="space-y-2 text-xs text-slate-200 leading-relaxed">
-                    {eq.howToSolveSteps.map((stepStr, sIdx) => (
-                      <li key={sIdx} className="flex items-start gap-2">
-                        <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 border border-indigo-400/50 font-mono text-[10px] font-bold text-indigo-200">
-                          {sIdx + 1}
-                        </span>
-                        <span>{stepStr}</span>
-                      </li>
-                    ))}
+                    {eq.howToSolveSteps.map((stepStr, sIdx) => {
+                      const colonIdx = stepStr.indexOf(': ');
+                      const hasLeadIn = colonIdx > 0 && colonIdx <= 42;
+                      return (
+                        <li key={sIdx} className="flex items-start gap-2">
+                          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 border border-indigo-400/50 font-mono text-[10px] font-bold text-indigo-200">
+                            {sIdx + 1}
+                          </span>
+                          <span>
+                            {hasLeadIn ? (
+                              <>
+                                <strong className="text-white font-semibold">{stepStr.slice(0, colonIdx + 1)}</strong>{' '}
+                                {stepStr.slice(colonIdx + 2)}
+                              </>
+                            ) : (
+                              stepStr
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                   <div className="pt-2 border-t border-slate-800 text-xs text-emerald-200 leading-relaxed">
-                    <strong className="text-emerald-400 font-mono uppercase mr-1">Key Takeaway:</strong>
+                    <strong className="text-emerald-400 font-mono uppercase mr-1">Key Point:</strong>
                     {eq.officialSolution}
                   </div>
                 </div>
@@ -2037,7 +2047,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                   <div>
                     <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
                       <Code2 className="h-4 w-4" />
-                      Official Exam Solution / Pseudocode / Mathematical Proof:
+                      Solution
                     </div>
                     <pre className="font-mono text-xs text-emerald-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
                       {eq.codeOrFormula}

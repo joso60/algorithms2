@@ -223,6 +223,13 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     lectureFile: '16-CPCS 324 - Greedy-Prim.pptx (Slides 1–76)',
     category: 'greedy',
     categoryLabel: 'Module 4: Greedy Techniques',
+    syllabusInfo: {
+      status: 'partial-exclusion',
+      badgeLabel: 'EXHAUSTIVE EXCLUDED',
+      excludedSlides: 'Exhaustive Approach for MST (crossed out in red in Syllabus Week 7)',
+      requiredScope: 'Prim’s MST Algorithm, Priority Queue Trace & O(|E| log |V|) Analysis',
+      reason: 'Crossed out in red in the official syllabus: Exhaustive MST approach is excluded.',
+    },
     indexingRule: 'Vertices V_T starts with {v₀}; |V| - 1 iterations',
     summary:
       'Constructs a Minimum Spanning Tree through a sequence of expanding subtrees T = (V_T, E_T), greedily attaching the nearest vertex u* ∉ V_T connected to V_T by the minimum-weight fringe edge e* = (v*, u*).',
@@ -958,6 +965,13 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     lectureFile: '18-CPCS 324 - Greedy-Dijkstra-Huffman.pptx (Slides 42–115)',
     category: 'greedy',
     categoryLabel: 'Module 4: Greedy Techniques',
+    syllabusInfo: {
+      status: 'partial-exclusion',
+      badgeLabel: 'EXP. LENGTH EXCLUDED',
+      excludedSlides: 'Slides 105–107 (Expected Coding Length & Compression Ratio)',
+      requiredScope: 'Huffman Tree Construction, Prefix-Free Codes, Encoding & Decoding',
+      reason: 'Crossed out in red in the official syllabus: Expected Coding Length in Week 9 is excluded.',
+    },
     indexingRule: 'Left edge = 0, Right edge = 1; Merge two smallest-weight trees at each step',
     summary:
       'Constructs an optimal variable-length prefix-free binary code by repeatedly merging the two trees with the smallest frequencies/probabilities, assigning shorter codewords to more frequent symbols.',
