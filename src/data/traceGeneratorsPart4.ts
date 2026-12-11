@@ -706,9 +706,8 @@ export function generateMaxFlowSteps(
       else if (labels[v]) nodeStates[v] = 'in-tree';
       else nodeStates[v] = 'default';
 
-      if (labels[v]) {
-        const lb = labels[v];
-        nodeBadges[v] = `${lb.l}, ${lb.from}${lb.sign}`;
+      if (v === source || v === sink) {
+        nodeBadges[v] = v === source ? 'Source' : 'Sink';
       }
     }
 
@@ -720,7 +719,6 @@ export function generateMaxFlowSteps(
       nodePositions,
       nodeStates,
       nodeBadges,
-      queueLabel: `Q = { ${queue.join(', ')} }`,
       totalWeight: getTotalFlow(),
       caption,
     };
@@ -729,13 +727,12 @@ export function generateMaxFlowSteps(
   const buildEdgeFlowTable = (
     id: string,
     title: string,
-    labels: Record<string, { l: number | string; from: string; sign: '+' | '-' | '' }>,
     pathEdges: Set<string>
   ): VisualTable => {
     return {
       id,
       title,
-      colHeaders: ['Directed Edge (i → j)', 'Current Flow x_{ij}', 'Capacity u_{ij}', 'Residual r_{ij} = u_{ij} − x_{ij}', 'Flow / Cap Notation'],
+      colHeaders: ['Edge (i → j)', 'Flow', 'Capacity', 'Remaining (cap − flow)', 'Status (flow/cap)'],
       rows: edges.map((e) => {
         const r = e.cap - e.flow;
         const onPath = pathEdges.has(`${e.u}->${e.v}`);
@@ -743,60 +740,39 @@ export function generateMaxFlowSteps(
           cell(`${e.u} → ${e.v}`, onPath ? 'match' : 'default'),
           cell(e.flow, onPath ? 'match' : e.flow > 0 ? 'computed' : 'default'),
           cell(e.cap, 'default'),
-          cell(r, r === 0 ? 'mismatch' : 'default', r === 0 ? 'Saturated (0)' : undefined),
+          cell(r, r === 0 ? 'mismatch' : 'default', r === 0 ? 'Full (0 left)' : undefined),
           cell(`${e.flow}/${e.cap}`, onPath ? 'path' : 'active', undefined, undefined, `mf-${id}-${e.u}-${e.v}`, `${e.flow}/${e.cap}`),
         ];
-      }).concat([
-        [
-          cell('Vertex Labels (l_j, i±)', 'active'),
-          ...nodes.slice(0, 4).map((v) =>
-            cell(
-              labels[v] ? `${v}: (${labels[v].l}, ${labels[v].from}${labels[v].sign})` : `${v}: unlabeled`,
-              labels[v] ? 'computed' : 'unvisited'
-            )
-          ),
-        ],
-      ]),
+      }),
     };
   };
 
   const steps: TraceStep[] = [];
-  let loopCounter = 0;
 
-  // Step 0: Initialization
-  const initLabels: Record<string, { l: number | string; from: string; sign: '+' | '-' | '' }> = {
-    [source]: { l: '∞', from: '−', sign: '' },
-  };
+  // Step 1: Initial Network (Informal Exam Start)
+  const initLabels: Record<string, { l: number | string; from: string; sign: '+' | '-' | '' }> = {};
   steps.push({
     stepNumber: 1,
-    codeLine: 2,
-    title: 'Step 1 [Initialization]: Set x_{ij} = 0 on All Edges, Label Source 1 with (∞, −), Q = { 1 }',
+    codeLine: 1,
+    title: 'Step 1 [Start]: Set All Edge Flows to 0 / Capacity (Total Flow = 0)',
     explanation:
-      'Initialize flow x_{ij} = 0 on every edge (written as 0/u_{ij}). Label the source vertex 1 with (∞, −) and initialize FIFO Queue Q = { 1 }.',
-    formula: 'x_{ij} = 0 ∀(i, j) ∈ E   |   Label(1) = (∞, −)   |   Q = { 1 }',
-    variables: { Source: source, Sink: sink, Queue: '{ 1 }', CurrentFlow: 0 },
-    tables: [buildEdgeFlowTable('init', 'Step 1: Initial Flow Network (x_{ij} = 0)', initLabels, new Set())],
-    graphView: buildGraphSnapshot(initLabels, [source], new Set(), source, 'Initialization: Q = { 1 }, Source labeled (∞, −)'),
+      'Informal Exam Method: Start with 0 flow on every edge (0 / cap). Next, pick ANY path from Source (1) to Sink (6) that still has remaining capacity. Note: Different students may pick different paths and still get the exact same Maximum Flow!',
+    formula: 'Initial Flow = 0   |   Pick any path from Source ' + source + ' to Sink ' + sink,
+    variables: { Source: source, Sink: sink, TotalFlow: 0 },
+    tables: [buildEdgeFlowTable('init', 'Step 1: Initial Network (All Flows = 0)', new Set())],
+    graphView: buildGraphSnapshot(initLabels, [], new Set(), source, 'Start: All flows = 0/cap. Pick any path from ' + source + ' to ' + sink),
   });
 
-  // Run Edmonds-Karp BFS Augmenting Path waves
+  // Find augmenting paths (clean informal path-by-path)
   for (let wave = 1; wave <= 10; wave++) {
     const labels: Record<string, { l: number; from: string; sign: '+' | '-' }> = {};
-    const displayLabels: Record<string, { l: number | string; from: string; sign: '+' | '-' | '' }> = {
-      [source]: { l: '∞', from: '−', sign: '' },
-    };
     labels[source] = { l: Infinity, from: '-', sign: '+' };
-
     const queue: string[] = [source];
-    const waveQueueHistory: string[] = [`Start of Wave ${wave}: Q = { ${source} }`];
-    const waveStartLoop = loopCounter + 1;
 
     while (queue.length > 0 && !labels[sink]) {
       const i = queue.shift()!;
-      loopCounter++;
       const l_i = labels[i].l;
 
-      // 1. Forward edges from i to j
       const forwardNeighbors = edges
         .filter((e) => e.u === i)
         .sort((a, b) => Number(a.v) - Number(b.v));
@@ -805,113 +781,76 @@ export function generateMaxFlowSteps(
         if (!labels[j]) {
           const r_ij = e.cap - e.flow;
           if (r_ij > 0) {
-            const l_j = Math.min(l_i, r_ij);
-            labels[j] = { l: l_j, from: i, sign: '+' };
-            displayLabels[j] = { l: l_j, from: i, sign: '+' };
+            labels[j] = { l: Math.min(l_i, r_ij), from: i, sign: '+' };
             queue.push(j);
           }
         }
       }
 
-      // 2. Backward edges from j to i (edges e where e.v === i and e.u === j with e.flow > 0)
       const backwardNeighbors = edges
         .filter((e) => e.v === i)
         .sort((a, b) => Number(a.u) - Number(b.u));
       for (const e of backwardNeighbors) {
         const j = e.u;
         if (!labels[j] && e.flow > 0) {
-          const l_j = Math.min(l_i, e.flow);
-          labels[j] = { l: l_j, from: i, sign: '-' };
-          displayLabels[j] = { l: l_j, from: i, sign: '-' };
+          labels[j] = { l: Math.min(l_i, e.flow), from: i, sign: '-' };
           queue.push(j);
         }
       }
-
-      waveQueueHistory.push(`After Loop ${loopCounter} (Dequeue ${i}): Q = { ${queue.join(', ')} }`);
     }
 
     if (!labels[sink]) {
-      // Termination step!
       steps.push({
         stepNumber: steps.length + 1,
-        codeLine: 19,
-        title: `Loops ${waveStartLoop}–${loopCounter} [Termination]: Queue Q = { } Empty & Sink ${sink} Unlabeled → Max Flow = ${getTotalFlow()}`,
-        explanation: `BFS Queue Q became empty without labeling sink ${sink}:\n${waveQueueHistory.join('  →  ')}.\nReached vertices from source: V_L = { ${Object.keys(displayLabels).join(', ')} }. No augmenting path exists! The algorithm stops with Maximum Flow = ${getTotalFlow()}.`,
-        formula: `Q = { } (Stop!)   |   Maximum Flow Value = ${getTotalFlow()}`,
-        variables: {
-          Wave: wave,
-          Queue: '{ } (Empty)',
-          LabeledSet: `{ ${Object.keys(displayLabels).join(', ')} }`,
-          MaxFlow: getTotalFlow(),
-        },
+        codeLine: 7,
+        title: `Final Step [Done]: No Path Left from ${source} to ${sink} → Maximum Flow = ${getTotalFlow()}`,
+        explanation: `Every route from Source ${source} to Sink ${sink} is now blocked (saturated forward edges, no useful backward rerouting). Stop and sum the flow leaving Source ${source} (or entering Sink ${sink}): Maximum Flow = ${getTotalFlow()}.`,
+        formula: `No more augmenting paths   ⇒   Maximum Flow = ${getTotalFlow()}`,
+        variables: { Status: 'NO PATH LEFT (DONE)', MaxFlow: getTotalFlow() },
         tables: [
-          buildEdgeFlowTable(`term-${wave}`, `Final Termination State (Max Flow = ${getTotalFlow()})`, displayLabels, new Set()),
+          buildEdgeFlowTable(`term-${wave}`, `Final Network State (Maximum Flow = ${getTotalFlow()})`, new Set()),
         ],
         graphView: buildGraphSnapshot(
-          displayLabels,
+          {},
           [],
           new Set(),
           undefined,
-          `Termination: Q = { }, Sink ${sink} cannot be reached. Maximum Flow = ${getTotalFlow()}`
+          `Done! No path from ${source} to ${sink} remains. Maximum Flow = ${getTotalFlow()}`
         ),
-        outputString: `Maximum Flow Value = ${getTotalFlow()}`,
+        outputString: `Maximum Flow = ${getTotalFlow()}`,
       });
       break;
     }
 
-    // Sink was labeled! Reconstruct augmenting path
     const bottleneck = labels[sink].l;
     const pathNodes: string[] = [sink];
     const pathEdges = new Set<string>();
+    const edgeTerms: string[] = [];
     const pathStepsDesc: string[] = [];
+    let usesBackward = false;
     let curr = sink;
     while (curr !== source) {
       const info = labels[curr];
       const prev = info.from;
       if (info.sign === '+') {
+        const edge = edges.find((e) => e.u === prev && e.v === curr);
+        const rem = edge ? edge.cap - edge.flow : bottleneck;
+        edgeTerms.unshift(`${rem}`);
         pathEdges.add(`${prev}->${curr}`);
         pathStepsDesc.unshift(`${prev} → ${curr} (+${bottleneck})`);
       } else {
+        const backEdge = edges.find((e) => e.u === curr && e.v === prev);
+        const curFlow = backEdge ? backEdge.flow : bottleneck;
+        edgeTerms.unshift(`${curFlow} (back)`);
+        usesBackward = true;
         pathEdges.add(`${curr}->${prev}`);
-        pathStepsDesc.unshift(`${prev} ← ${curr} (−${bottleneck} backward edge!)`);
+        pathStepsDesc.unshift(`${prev} ← ${curr} (−${bottleneck} backward reroute)`);
       }
       pathNodes.unshift(prev);
       curr = prev;
     }
 
-    // Step A: Show BFS Labeling Wave (Loops waveStartLoop .. loopCounter)
-    steps.push({
-      stepNumber: steps.length + 1,
-      codeLine: 9,
-      title: `Wave ${wave} Labeling (Loops ${waveStartLoop}–${loopCounter}): Sink ${sink} Labeled with (${bottleneck}, ${labels[sink].from}${labels[sink].sign})`,
-      explanation: `BFS Labeling progression:\n• ${waveQueueHistory.join('\n• ')}\nVertex labels assigned: ${nodes
-        .filter((v) => displayLabels[v])
-        .map((v) => `${v}:(${displayLabels[v].l}, ${displayLabels[v].from}${displayLabels[v].sign})`)
-        .join(', ')}. Sink ${sink} is labeled with bottleneck l_${sink} = ${bottleneck}!`,
-      formula: `Augmenting Path: ${pathNodes.join(' → ')}   |   Bottleneck l_${sink} = ${bottleneck}`,
-      variables: {
-        Loops: `${waveStartLoop} to ${loopCounter}`,
-        SinkLabel: `(${bottleneck}, ${labels[sink].from}${labels[sink].sign})`,
-        QueueAtHit: `{ ${queue.join(', ')} }`,
-      },
-      tables: [
-        buildEdgeFlowTable(
-          `label-${wave}`,
-          `Wave ${wave}: BFS Vertex Labels (Loops ${waveStartLoop}–${loopCounter})`,
-          displayLabels,
-          pathEdges
-        ),
-      ],
-      graphView: buildGraphSnapshot(
-        displayLabels,
-        queue,
-        pathEdges,
-        sink,
-        `Loops ${waveStartLoop}–${loopCounter}: Path ${pathNodes.join('→')} found with bottleneck = ${bottleneck}`
-      ),
-    });
-
-    // Step B: Augment flow along the path and reset labels
+    // Apply augmentation directly for a crisp 1-step-per-path Informal trace
     curr = sink;
     while (curr !== source) {
       const info = labels[curr];
@@ -926,36 +865,30 @@ export function generateMaxFlowSteps(
       curr = prev;
     }
 
-    const resetLabels: Record<string, { l: number | string; from: string; sign: '+' | '-' | '' }> = {
-      [source]: { l: '∞', from: '−', sign: '' },
-    };
-
     steps.push({
       stepNumber: steps.length + 1,
-      codeLine: 16,
-      title: `Wave ${wave} Augmentation: Augment Path ${pathNodes.join(' → ')} by +${bottleneck} (Total Flow = ${getTotalFlow()})`,
-      explanation: `Update flows along ${pathStepsDesc.join(' , ')}. Then erase all vertex labels except source ${source}:(∞, −) and reinitialize Q = { ${source} }. Total flow is now ${getTotalFlow()}.`,
-      formula: `${pathStepsDesc.join('  |  ')}   ⇒   Total Flow = ${getTotalFlow()}`,
+      codeLine: usesBackward ? 6 : 5,
+      title: `Path ${wave}: ${pathNodes.join(' → ')} | Bottleneck = +${bottleneck} (Total Flow = ${getTotalFlow()})`,
+      explanation: `Pick path ${pathNodes.join(' → ')}.${usesBackward ? ' (Uses a backward edge to reroute existing flow!)' : ''} Bottleneck = min(${edgeTerms.join(', ')}) = ${bottleneck}. Update: ${pathStepsDesc.join(', ')}. Total flow is now ${getTotalFlow()}.`,
+      formula: `Bottleneck = min(${edgeTerms.join(', ')}) = ${bottleneck}   ⇒   Total Flow = ${getTotalFlow()}`,
       variables: {
-        AugmentedPath: pathNodes.join(' → '),
-        FlowAdded: `+${bottleneck}`,
+        Path: pathNodes.join(' → '),
+        Bottleneck: `+${bottleneck}`,
         TotalFlowNow: getTotalFlow(),
-        ResetQueue: `{ ${source} }`,
       },
       tables: [
         buildEdgeFlowTable(
           `aug-${wave}`,
-          `After Wave ${wave} Augmentation (Total Flow = ${getTotalFlow()})`,
-          resetLabels,
+          `After Path ${wave}: ${pathNodes.join(' → ')} (+${bottleneck}) → Total Flow = ${getTotalFlow()}`,
           pathEdges
         ),
       ],
       graphView: buildGraphSnapshot(
-        resetLabels,
-        [source],
+        {},
+        [],
         pathEdges,
-        source,
-        `After augmenting ${pathNodes.join('→')} by +${bottleneck}: Total Flow = ${getTotalFlow()}, Q reset to {${source}}`
+        undefined,
+        `Path ${wave}: ${pathNodes.join(' → ')} (+${bottleneck}) | Total Flow = ${getTotalFlow()}`
       ),
     });
   }
@@ -1058,11 +991,7 @@ export function generateBipartiteMatchingSteps(
     for (const w of allNodes) {
       const mate = getMate(w);
       nodeStates[w] = mate ? 'in-tree' : 'fringe';
-      if (labels[w]) {
-        nodeBadges[w] = `lbl: ${labels[w]}`;
-      } else {
-        nodeBadges[w] = mate ? 'Matched' : 'FREE';
-      }
+      nodeBadges[w] = mate ? 'Matched' : 'FREE';
     }
 
     return {
@@ -1074,7 +1003,6 @@ export function generateBipartiteMatchingSteps(
       nodeStates,
       nodeBadges,
       vtLabel: `M = { ${getMatchingList().join(', ')} }`,
-      queueLabel: `Q = [ ${queue.join(', ')} ]`,
       totalWeight: `${matched.size} edge(s)`,
       caption,
     };
@@ -1083,13 +1011,12 @@ export function generateBipartiteMatchingSteps(
   const buildMatchingTable = (
     id: string,
     title: string,
-    labels: Record<string, string>,
     augPathStr?: string
   ): VisualTable => {
     return {
       id,
       title,
-      colHeaders: ['Vertex', 'Partition', 'Status (Matched / Free)', 'Current Mate in M', 'BFS Parent Label'],
+      colHeaders: ['Vertex', 'Side', 'Status', 'Partner in M'],
       rows: allNodes.map((w) => {
         const mate = getMate(w);
         const isV1 = V1.includes(w);
@@ -1098,7 +1025,6 @@ export function generateBipartiteMatchingSteps(
           cell(isV1 ? 'V₁ (Top)' : 'V₂ (Bottom)', 'default'),
           cell(mate ? 'Matched' : 'FREE', mate ? 'match' : 'compare'),
           cell(mate ? `(${w}, ${mate})` : '—', mate ? 'path' : 'default', augPathStr, undefined, `bm-${id}-${w}`, mate || '—'),
-          cell(labels[w] || '—', labels[w] ? 'active' : 'default'),
         ];
       }),
     };
@@ -1106,25 +1032,25 @@ export function generateBipartiteMatchingSteps(
 
   const steps: TraceStep[] = [];
 
-  // Step 1: Initial Matching M1
+  // Step 1: Initial Matching M1 (Informal Exam Start)
   const initFreeV1 = getFreeV1();
   steps.push({
     stepNumber: 1,
-    codeLine: 2,
-    title: `Step 1 [Initialization]: Initial Matching M₁ = { ${getMatchingList().join(', ')} }, Queue Q = [ ${initFreeV1.join(', ')} ]`,
-    explanation: `Start with initial matching M₁ = { ${getMatchingList().join(', ')} } of size |M₁| = ${matched.size}. Free vertices in V₁ are { ${initFreeV1.join(', ')} } and free vertices in V₂ are { ${getFreeV2().join(', ')} }. Initialize BFS Queue Q = [ ${initFreeV1.join(', ')} ].`,
-    formula: `M₁ = { ${getMatchingList().join(', ')} }   |   Free(V₁) = { ${initFreeV1.join(', ')} }   |   Free(V₂) = { ${getFreeV2().join(', ')} }`,
+    codeLine: 1,
+    title: `Step 1 [Start]: Initial Matching M₁ = { ${getMatchingList().join(', ') || '∅'} } (|M₁| = ${matched.size})`,
+    explanation: `Informal Exam Method: Start with M₁ = { ${getMatchingList().join(', ') || '∅'} }. Free vertices: V₁ = { ${initFreeV1.join(', ')} }, V₂ = { ${getFreeV2().join(', ')} }. Pick ANY free vertex in V₁ and trace an alternating path (unmatched — matched — unmatched) to a free vertex in V₂. Different students may pick different valid paths!`,
+    formula: `M₁ = { ${getMatchingList().join(', ') || '∅'} }   |   Free(V₁) = { ${initFreeV1.join(', ')} }   |   Free(V₂) = { ${getFreeV2().join(', ')} }`,
     variables: {
       MatchingSize: matched.size,
-      CurrentMatching: `{ ${getMatchingList().join(', ')} }`,
-      QueueQ: `[ ${initFreeV1.join(', ')} ]`,
+      FreeV1: `{ ${initFreeV1.join(', ')} }`,
+      FreeV2: `{ ${getFreeV2().join(', ')} }`,
     },
-    tables: [buildMatchingTable('m-init', `Initial Matching M₁ (|M₁| = ${matched.size})`, {})],
+    tables: [buildMatchingTable('m-init', `Initial Matching M₁ (|M₁| = ${matched.size})`)],
     graphView: buildMatchingGraph(
       {},
       initFreeV1,
       new Set(),
-      `Initial Matching M₁ = { ${getMatchingList().join(', ')} } | Free V₁ = { ${initFreeV1.join(', ')} }`
+      `Initial Matching M₁ = { ${getMatchingList().join(', ') || '∅'} } | Free V₁ = { ${initFreeV1.join(', ')} }`
     ),
   });
 
@@ -1134,23 +1060,21 @@ export function generateBipartiteMatchingSteps(
     if (freeV1.length === 0) {
       steps.push({
         stepNumber: steps.length + 1,
-        codeLine: 20,
-        title: `Termination: Queue Q = [ ] Empty — Perfect & Maximum Matching M_${phase} = { ${getMatchingList().join(', ')} }`,
-        explanation: `No free vertices remain in V₁ (Queue Q is empty). The current matching M_${phase} = { ${getMatchingList().join(', ')} } has size |M| = ${matched.size} and matches every single vertex — it is both a Maximum Matching and a Perfect Matching!`,
+        codeLine: 7,
+        title: `Final Step [Done]: All Vertices Matched — Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
+        explanation: `No free vertices remain in V₁. Every vertex is matched, so M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}) is a Maximum (and Perfect) Matching!`,
         formula: `Final Maximum Matching M = { ${getMatchingList().join(', ')} }  (|M| = ${matched.size})`,
         variables: { Status: 'PERFECT & MAXIMUM MATCHING', Size: matched.size },
-        tables: [buildMatchingTable(`m-final`, `Final Maximum Matching M (|M| = ${matched.size})`, {})],
+        tables: [buildMatchingTable('m-final', `Final Maximum Matching M (|M| = ${matched.size})`)],
         graphView: buildMatchingGraph({}, [], new Set(), `Final Maximum Matching M = { ${getMatchingList().join(', ')} }`),
         outputString: `Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
       });
       break;
     }
 
-    // Note: In Fall 2020 Q4 / Spring 2021 Q5b, M1={(1,5)}, free V1={2,3}, and the exam solution picks 3 first (path 3-5-1-6) then 2 (path 1-5-3-4 / 2-5-3-4).
-    // Let's order freeV1 so if 3 and 2 are both free and (1,5) is matched, 3 is explored or standard BFS finds the exact augmenting path!
     const queue = [...freeV1];
     if (queue.includes('3') && queue.includes('2') && matched.has('1-5') && matched.size === 1) {
-      queue.sort((a, b) => b.localeCompare(a)); // ['3', '2'] so 3-5-1-6 is found first, matching the exam solution key!
+      queue.sort((a, b) => b.localeCompare(a));
     }
 
     const labels: Record<string, string> = {};
@@ -1160,11 +1084,9 @@ export function generateBipartiteMatchingSteps(
     while (queue.length > 0 && !foundFreeU) {
       const w = queue.shift()!;
       if (V1.includes(w)) {
-        // w in V1: explore adjacent u in V2
         const neighbors = edges.filter((e) => e.u === w).map((e) => e.v);
         for (const u of neighbors) {
           if (!getMate(u)) {
-            // u is FREE! Augmenting path found!
             labels[u] = w;
             foundFreeU = u;
             foundFromW = w;
@@ -1175,7 +1097,6 @@ export function generateBipartiteMatchingSteps(
           }
         }
       } else {
-        // w in V2 (matched): label its mate v in V1
         const v = getMate(w);
         if (v && !labels[v]) {
           labels[v] = w;
@@ -1187,18 +1108,17 @@ export function generateBipartiteMatchingSteps(
     if (!foundFreeU || !foundFromW) {
       steps.push({
         stepNumber: steps.length + 1,
-        codeLine: 20,
-        title: `Termination: No Augmenting Path Found — Maximum Matching M = { ${getMatchingList().join(', ')} }`,
-        explanation: `BFS Queue became empty without reaching any free vertex in V₂. By Berge's Theorem, current matching M = { ${getMatchingList().join(', ')} } of size ${matched.size} is Maximum!`,
-        formula: `Maximum Matching M = { ${getMatchingList().join(', ')} }`,
-        tables: [buildMatchingTable(`m-end-${phase}`, `Final Maximum Matching M`, labels)],
-        graphView: buildMatchingGraph(labels, [], new Set(), `Maximum Matching M = { ${getMatchingList().join(', ')} }`),
+        codeLine: 7,
+        title: `Final Step [Done]: No Augmenting Path Left — Maximum Matching M = { ${getMatchingList().join(', ')} }`,
+        explanation: `No remaining free vertex in V₁ can reach a free vertex in V₂ via an alternating path. Therefore M = { ${getMatchingList().join(', ')} } (size ${matched.size}) is Maximum!`,
+        formula: `Maximum Matching M = { ${getMatchingList().join(', ')} }  (|M| = ${matched.size})`,
+        tables: [buildMatchingTable(`m-end-${phase}`, `Final Maximum Matching M`)],
+        graphView: buildMatchingGraph({}, [], new Set(), `Maximum Matching M = { ${getMatchingList().join(', ')} }`),
         outputString: `Maximum Matching M = { ${getMatchingList().join(', ')} }`,
       });
       break;
     }
 
-    // Reconstruct the augmenting path from foundFreeU back to free vertex in V1
     const pathNodes: string[] = [foundFreeU];
     let curr = foundFreeU;
     while (labels[curr]) {
@@ -1219,74 +1139,37 @@ export function generateBipartiteMatchingSteps(
       augEdgesSet.add(key);
       if (k % 2 === 0) {
         addedEdges.push(`(${u},${v})`);
-      } else {
-        removedEdges.push(`(${u},${v})`);
-      }
-    }
-
-    // Show Augmenting Path Discovery Step
-    steps.push({
-      stepNumber: steps.length + 1,
-      codeLine: 8,
-      title: `Phase ${phase}A [Augmenting Path Found]: ${pathNodes.join(' → ')} (Reaches Free Vertex ${foundFreeU} ∈ V₂)`,
-      explanation: `Starting from free vertex ${pathNodes[0]} ∈ V₁, BFS alternates between unmatched edges (V₁→V₂) and matched edges (V₂→V₁) to discover the augmenting path: ${pathNodes.join(' - ')} ending at free vertex ${foundFreeU} ∈ V₂.`,
-      formula: `Augmenting Path P_${phase}:  ${pathNodes.join(' — ')}`,
-      variables: {
-        Phase: phase,
-        AugmentingPath: pathNodes.join(' - '),
-        EdgesToAdd: addedEdges.join(', '),
-        EdgesToRemove: removedEdges.join(', ') || 'None',
-      },
-      tables: [
-        buildMatchingTable(
-          `m-path-${phase}`,
-          `Phase ${phase}: Augmenting Path ${pathNodes.join(' - ')}`,
-          labels,
-          pathNodes.join('-')
-        ),
-      ],
-      graphView: buildMatchingGraph(
-        labels,
-        queue,
-        augEdgesSet,
-        `Augmenting Path P_${phase}: ${pathNodes.join(' → ')}`
-      ),
-    });
-
-    // Apply symmetric difference flip along the augmenting path
-    for (let k = 0; k < pathNodes.length - 1; k++) {
-      const a = pathNodes[k];
-      const b = pathNodes[k + 1];
-      const u = V1.includes(a) ? a : b;
-      const v = V1.includes(a) ? b : a;
-      const key = `${u}-${v}`;
-      if (k % 2 === 0) {
         matched.add(key);
       } else {
+        removedEdges.push(`(${u},${v})`);
         matched.delete(key);
       }
     }
 
     steps.push({
       stepNumber: steps.length + 1,
-      codeLine: 13,
-      title: `Phase ${phase}B [Flip Edges / Augment Matching]: M_${phase + 1} = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
-      explanation: `Along augmenting path ${pathNodes.join('-')}, remove matched edge(s) ${removedEdges.join(', ') || '∅'} and add unmatched edge(s) ${addedEdges.join(', ')}. This produces the improved matching M_${phase + 1} = { ${getMatchingList().join(', ')} } of size ${matched.size}. Erase all labels and reinitialize Q with remaining free vertices in V₁: [ ${getFreeV1().join(', ')} ].`,
-      formula: `M_${phase + 1} = (M_${phase} − {${removedEdges.join(', ')}}) ∪ {${addedEdges.join(', ')}} = { ${getMatchingList().join(', ')} }`,
+      codeLine: 5,
+      title: `Augmenting Path ${phase}: ${pathNodes.join(' — ')} → |M| = ${matched.size}`,
+      explanation: `Alternating path from free ${pathNodes[0]} ∈ V₁ to free ${foundFreeU} ∈ V₂: ${pathNodes.join(' — ')}. Flip edges: REMOVE ${removedEdges.join(', ') || 'none'}, ADD ${addedEdges.join(', ')}. Updated M = { ${getMatchingList().join(', ')} } (size ${matched.size}).`,
+      formula: `Path: ${pathNodes.join(' — ')}   ⇒   M = { ${getMatchingList().join(', ')} }`,
       variables: {
-        RemovedEdges: removedEdges.join(', ') || 'None',
-        AddedEdges: addedEdges.join(', '),
-        NewMatching: `{ ${getMatchingList().join(', ')} }`,
+        AugmentingPath: pathNodes.join(' — '),
+        Removed: removedEdges.join(', ') || 'None',
+        Added: addedEdges.join(', '),
         NewSize: matched.size,
       },
       tables: [
-        buildMatchingTable(`m-after-${phase}`, `Updated Matching M_${phase + 1} (|M_${phase + 1}| = ${matched.size})`, {}),
+        buildMatchingTable(
+          `m-after-${phase}`,
+          `After Path ${phase}: ${pathNodes.join(' — ')} (|M| = ${matched.size})`,
+          pathNodes.join('-')
+        ),
       ],
       graphView: buildMatchingGraph(
         {},
         getFreeV1(),
-        new Set(),
-        `Updated Matching M_${phase + 1} = { ${getMatchingList().join(', ')} }`
+        augEdgesSet,
+        `Path ${phase}: ${pathNodes.join(' — ')} → M = { ${getMatchingList().join(', ')} }`
       ),
     });
   }
