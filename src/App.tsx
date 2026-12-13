@@ -182,7 +182,7 @@ export const App: React.FC = () => {
       {
         id: 'limitations-of-power',
         title: 'Module 6: Coping with Limitations',
-        subtitle: 'Backtracking & Branch-and-Bound',
+        subtitle: 'P, NP, NP-Complete, Backtracking & B&B',
         icon: <Cpu className="w-3.5 h-3.5 text-rose-400" />,
         algorithms: filteredAlgorithms.filter((a) => a.category === 'limitations-of-power'),
       },
@@ -203,10 +203,10 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Sticky Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
-        <div className="px-3 sm:px-4 py-2.5 min-h-16 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="px-2.5 sm:px-4 py-2 min-h-16 flex flex-wrap items-center justify-between gap-2">
           {/* Left: Sidebar Toggle & Brand */}
           <div className="flex items-center gap-2.5">
             <button
@@ -364,7 +364,7 @@ export const App: React.FC = () => {
 
         {/* Left Collapsible / Responsive Curriculum Sidebar */}
         {sidebarOpen && (
-          <aside className="fixed lg:sticky top-16 left-0 z-50 lg:z-20 w-80 max-w-[86vw] shrink-0 border-r border-slate-800/90 bg-slate-950/95 lg:bg-slate-950/75 flex flex-col h-[calc(100vh-4rem)] shadow-2xl lg:shadow-none">
+          <aside className="fixed lg:sticky top-16 left-0 z-50 lg:z-20 w-72 max-w-[84vw] shrink-0 border-r border-slate-800/90 bg-slate-950/95 lg:bg-slate-950/75 flex flex-col h-[calc(100vh-4rem)] shadow-2xl lg:shadow-none">
             {/* Search Box + M / F Legend */}
             <div className="p-3 border-b border-slate-800/80 space-y-2">
               <div className="relative">
@@ -373,7 +373,7 @@ export const App: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter 30 algorithms or lectures..."
+                  placeholder="Filter 31 algorithms or lectures..."
                   className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -526,8 +526,8 @@ export const App: React.FC = () => {
         )}
 
         {/* Right Main Workspace */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+        <main className="flex-1 min-w-0 overflow-y-auto">
+          <div className="w-full max-w-[1760px] mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
             {/* Collapsible Syllabus Exclusions & Past Exam Compliance Guide */}
             {showExclusionsGuide && (
               <div className="rounded-2xl border-2 border-rose-500/40 bg-slate-900/95 p-5 shadow-2xl space-y-5">

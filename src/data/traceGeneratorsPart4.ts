@@ -2246,3 +2246,619 @@ export function generateBranchAndBoundSteps(
 
   return steps;
 }
+
+// ============================================================================
+// 27B. ALGORITHMS LIMITATIONS: P, NP, NP-COMPLETE & SAT REDUCTIONS
+// ============================================================================
+
+export function generatePnpSteps(
+  mode = '2sat',
+  formulaStr = '(!x | y) & (!y | z) & (x | !z) & (z | y)'
+): TraceStep[] {
+  const cleanMode = (mode || '2sat').trim().toLowerCase();
+
+  if (cleanMode === 'exam-fall2025-q5') {
+    const emptyTbl: VisualTable = {
+      id: 'pnp-f25-q5-tbl',
+      title: 'Classification Summary: P, NP, and NP-Complete',
+      colHeaders: ['Class / Concept', 'Key Rule', 'Example'],
+      rows: [
+        [cell('Tractable / P', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+        [cell('NP', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+        [cell('NP-Complete', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+      ],
+    };
+    return [
+      {
+        stepNumber: 1,
+        codeLine: 1,
+        title: 'Blank Answer Sheet (Read Q5 & Click Next Step ▶)',
+        explanation:
+          'Step 0 leaves the answer sheet blank. Click Next Step ▶ to reveal: (1) Computational Power & Tractability, (2) Class P, (3) Class NP, and (4) NP-Complete & Correlation.',
+        formula: 'Problem Classification: Tractability, Decidability, P, NP, and NP-Complete',
+        tables: [emptyTbl],
+      },
+      {
+        stepNumber: 2,
+        codeLine: 1,
+        title: 'Part 1: Limitation of Computational Power (Tractable vs. Intractable)',
+        explanation:
+          'Limitation of Computational Power:\n' +
+          'Algorithmic problems are classified due to limitations of algorithmic power, as not all problems can be solved efficiently.\n' +
+          '• Decidable vs. Undecidable: Problems solvable by an algorithm are Decidable; problems that cannot be solved by any algorithm (e.g., Turing\'s Halting Problem) are Undecidable.\n' +
+          '• Tractable vs. Intractable: Based on time complexity, decision problems solvable in polynomial time O(n^c) are Tractable, while those requiring exponential time (O(2^n), O(n!)) are Intractable.',
+        formula: 'Polynomial Time O(n^c) = Tractable   |   Super-polynomial O(2^n), O(n!) = Intractable',
+        tables: [
+          {
+            id: 'pnp-f25-q5-step1',
+            title: 'Classification Summary: P, NP, and NP-Complete',
+            colHeaders: ['Class / Concept', 'Key Rule', 'Example'],
+            rows: [
+              [cell('Tractable / Intractable', 'match'), cell('O(n^c) vs. Exponential O(2^n)', 'match'), cell('TSP O(n!) vs. MST O(E lg V)', 'default')],
+              [cell('NP', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+              [cell('NP-Complete', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 3,
+        codeLine: 2,
+        title: 'Part 2: P Class (Deterministic Polynomial Time)',
+        explanation:
+          'P Class:\n' +
+          'The P class consists of all decision problems that can be solved in polynomial time O(p(n)) using deterministic algorithms (an algorithm that always computes the correct yes/no answer in O(n^c)).\n' +
+          'Examples: Sorting, Shortest Path (Dijkstra), Primality Testing, Eulerian Circuit O(n^2).',
+        formula: 'D ∈ P  ⇔  ∃ deterministic algorithm solving D in O(n^c) worst-case time',
+        tables: [
+          {
+            id: 'pnp-f25-q5-step2',
+            title: 'Classification Summary: P, NP, and NP-Complete',
+            colHeaders: ['Class / Concept', 'Key Rule', 'Example'],
+            rows: [
+              [cell('P Class', 'path'), cell('Deterministic O(p(n)) Solver', 'path'), cell('Sorting, Shortest Path, Primality', 'match')],
+              [cell('NP', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+              [cell('NP-Complete', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 4,
+        codeLine: 3,
+        title: 'Part 3: NP Class (Nondeterministic Polynomial Time)',
+        explanation:
+          'NP Class:\n' +
+          'The NP class includes decision problems for which a proposed solution ("yes" certificate S) can be VERIFIED in polynomial time (equivalently, solved by a 2-stage nondeterministic guessing + deterministic polynomial verification algorithm).\n' +
+          'Examples: Traveling Salesman (decision), 0/1 Knapsack, Hamiltonian Circuit, SAT, Graph Coloring, Partition.\n' +
+          'Crucially, every problem in P is also in NP (P ⊆ NP), because any polynomial solver can act as a verifier.',
+        formula: 'P ⊆ NP   (Polynomially Verifiable Decision Problems; Halting Problem ∉ NP)',
+        tables: [
+          {
+            id: 'pnp-f25-q5-step3',
+            title: 'Classification Summary: P, NP, and NP-Complete',
+            colHeaders: ['Class / Concept', 'Key Rule', 'Example'],
+            rows: [
+              [cell('P Class', 'default'), cell('Deterministic O(p(n)) Solver', 'default'), cell('Sorting, Shortest Path, Primality', 'default')],
+              [cell('NP Class', 'path'), cell('Polynomially Verifiable (2-Stage)', 'path'), cell('TSP Decision, Knapsack, Hamiltonian Circuit', 'match')],
+              [cell('NP-Complete', 'default'), cell('?', 'unvisited'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 5,
+        codeLine: 4,
+        title: 'Part 4: NP-Complete Class & Correlation Between Classes',
+        explanation:
+          'NP-Complete & Correlation Between Classes:\n' +
+          'A decision problem D is NP-Complete if:\n' +
+          '  (1) D ∈ NP, and\n' +
+          '  (2) Every problem Y ∈ NP is polynomially reducible to D (Y ≤_p D).\n' +
+          'NP-Complete problems are the hardest problems in NP (e.g., 3-SAT, CLIQUE, Hamiltonian Cycle, Vertex Cover). A polynomial-time solution to ANY NP-Complete problem would prove P = NP (still an open question).\n' +
+          'Correlation Summary: P ⊆ NP  and  NP-Complete ⊆ NP.',
+        formula: 'P ⊆ NP   and   NP-Complete ⊆ NP   (NP-Hard: every Y ∈ NP reduces to it)',
+        tables: [
+          {
+            id: 'pnp-f25-q5-step4',
+            title: 'Complete Classification Summary: P, NP, and NP-Complete',
+            colHeaders: ['Class / Concept', 'Key Rule', 'Example'],
+            rows: [
+              [cell('P Class', 'default'), cell('Deterministic O(p(n)) Solver', 'default'), cell('Sorting, Shortest Path, Primality', 'default')],
+              [cell('NP Class', 'default'), cell('Polynomially Verifiable (P ⊆ NP)', 'default'), cell('TSP Decision, Knapsack, Partition', 'default')],
+              [cell('NP-Complete', 'path'), cell('In NP + every NP problem reduces ≤_p to it', 'path'), cell('3-SAT, Hamiltonian Cycle, CLIQUE, Vertex Cover', 'match')],
+            ],
+          },
+        ],
+        outputString: 'P ⊆ NP  and  NP-Complete ⊆ NP  (Poly-time solution to any NPC ⇒ P = NP)',
+      },
+    ];
+  }
+
+  if (cleanMode === 'exam-fall2025-cfe-q6') {
+    const items = [
+      { n: '1', stmt: 'Brute Force algorithm is ____ than Boyer-Moore algorithm.', ans: 'c. Slower' },
+      { n: '2', stmt: '____ is useful for large alphabets due to its efficiency.', ans: 'a. Boyer-Moore' },
+      { n: '3', stmt: '____ is a class of decision problems solvable in polynomial time by (deterministic) algorithms.', ans: 'd. P class' },
+      { n: '4', stmt: '____ is more preferable due to its simplicity compared to ____.', ans: 'e. Horspool, a. Boyer-Moore' },
+      { n: '5', stmt: '____ is the hardest class in NP.', ans: 'g. NP-Complete' },
+      { n: '6', stmt: '____ is a class of decision problems solved by nondeterministic polynomial algorithms.', ans: 'b. NP class' },
+      { n: '7', stmt: 'Some researchers believe that ____ is an improper (⊆) subset of ____.', ans: 'd. P class, b. NP class' },
+      { n: '8', stmt: 'A sorting algorithm is an example of ____ as it can be solved in polynomial time.', ans: 'd. P class' },
+    ];
+    const buildTbl = (revealed: number): VisualTable => ({
+      id: `pnp-cfe-q6-${revealed}`,
+      title: 'Fall 2025 CFE Final Q6 — Matching Sheet',
+      colHeaders: ['#', 'Statement', 'Selected Option'],
+      rows: items.map((it, idx) => [
+        cell(it.n, 'default'),
+        cell(it.stmt, 'default'),
+        cell(idx < revealed ? it.ans : '_____', idx < revealed ? 'match' : 'unvisited'),
+      ]),
+    });
+
+    const out: TraceStep[] = [
+      {
+        stepNumber: 1,
+        codeLine: 1,
+        title: 'Blank Matching Sheet (Click Next Step ▶ to Reveal Answers)',
+        explanation: 'All 8 blanks start empty. Click Next Step ▶ to fill in each matching statement and justification.',
+        formula: 'Options: a. Boyer-Moore | b. NP class | c. Slower | d. P class | e. Horspool | f. Faster | g. NP-Complete | h. None',
+        tables: [buildTbl(0)],
+      },
+    ];
+
+    items.forEach((it, idx) => {
+      out.push({
+        stepNumber: idx + 2,
+        codeLine: Math.min(4, Math.floor(idx / 2) + 1),
+        title: `Statement ${it.n}: ${it.ans}`,
+        explanation: `Statement ${it.n}: "${it.stmt}"\nAnswer: ${it.ans}`,
+        formula: `#${it.n} → ${it.ans}`,
+        tables: [buildTbl(idx + 1)],
+        outputString: idx === items.length - 1 ? items.map((x) => `${x.n}:${x.ans.split('.')[0]}`).join(' | ') : undefined,
+      });
+    });
+    return out;
+  }
+
+  if (cleanMode === 'assignment-3-q4') {
+    const emptyAssgnTbl: VisualTable = {
+      id: 'a3-q4-summary-0',
+      title: 'Assignment 3 · Q4 Answer Tracker',
+      colHeaders: ['Part', 'Topic', 'Status'],
+      rows: [
+        [cell('a', 'default'), cell('Define P, NP, NP-Complete', 'default'), cell('?', 'unvisited')],
+        [cell('b', 'default'), cell('2 Examples in P and 2 in NP / NP-Complete', 'default'), cell('?', 'unvisited')],
+        [cell('c', 'default'), cell('Hamiltonian Cycle: Why in NP & NP-Complete', 'default'), cell('?', 'unvisited')],
+        [cell('d', 'default'), cell('3-SAT & Reduction Proofs', 'default'), cell('?', 'unvisited')],
+      ],
+    };
+    return [
+      {
+        stepNumber: 1,
+        codeLine: 1,
+        title: 'Assignment 3 · Q4 Blank Sheet (Click Next Step ▶)',
+        explanation: 'Attempt parts (a)–(d) on your own first, then click Next Step ▶ to reveal each part of the official Assignment 3 Q4 solution.',
+        formula: 'Assignment 3 · Question 4 (P, NP, NP-Complete, Hamiltonian Cycle & 3-SAT)',
+        tables: [emptyAssgnTbl],
+      },
+      {
+        stepNumber: 2,
+        codeLine: 2,
+        title: 'Part (a): Definitions of P, NP, and NP-Complete',
+        explanation:
+          'a. Intuitive Definitions:\n' +
+          '• P: Decision problems that can be SOLVED in polynomial time by a deterministic algorithm.\n' +
+          '• NP: Decision problems for which a candidate "yes" solution can be VERIFIED in polynomial time (or solved by a nondeterministic polynomial algorithm).\n' +
+          '• NP-Complete: Decision problems that belong to NP AND are as hard as every problem in NP (every problem in NP reduces to them in polynomial time).',
+        formula: 'P = fast to solve  |  NP = fast to verify  |  NP-Complete = hardest in NP',
+        tables: [
+          {
+            id: 'a3-q4-part-a',
+            title: 'Assignment 3 · Q4 Answer Tracker',
+            colHeaders: ['Part', 'Topic', 'Answer'],
+            rows: [
+              [cell('a', 'path'), cell('P, NP, NP-Complete', 'default'), cell('P: poly solve | NP: poly verify | NPC: in NP & NP-hard', 'match')],
+              [cell('b', 'default'), cell('Examples', 'default'), cell('?', 'unvisited')],
+              [cell('c', 'default'), cell('Hamiltonian Cycle', 'default'), cell('?', 'unvisited')],
+              [cell('d', 'default'), cell('3-SAT', 'default'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 3,
+        codeLine: 3,
+        title: 'Part (b): Examples of Problems in P and NP / NP-Complete',
+        explanation:
+          'b. Concrete Examples:\n' +
+          '• Two problems in P: Sorting (MergeSort/QuickSort O(n log n)), Single-Source Shortest Path (Dijkstra), MST (Prim/Kruskal), Eulerian Circuit (O(n^2)).\n' +
+          '• Two problems in NP / NP-Complete: Traveling Salesperson Decision Problem (TSP), 0/1 Knapsack Decision Problem, Hamiltonian Cycle, 3-SAT, CLIQUE.',
+        formula: 'In P: Sorting, Shortest Path  |  In NP-Complete: Hamiltonian Cycle, 3-SAT, CLIQUE',
+        tables: [
+          {
+            id: 'a3-q4-part-b',
+            title: 'Assignment 3 · Q4 Answer Tracker',
+            colHeaders: ['Part', 'Topic', 'Answer'],
+            rows: [
+              [cell('a', 'default'), cell('P, NP, NP-Complete', 'default'), cell('Solved', 'default')],
+              [cell('b', 'path'), cell('Examples', 'default'), cell('P: Sorting, Shortest Path | NPC: TSP, Knapsack, 3-SAT', 'match')],
+              [cell('c', 'default'), cell('Hamiltonian Cycle', 'default'), cell('?', 'unvisited')],
+              [cell('d', 'default'), cell('3-SAT', 'default'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 4,
+        codeLine: 4,
+        title: 'Part (c): Hamiltonian Cycle — Why in NP & Why NP-Complete',
+        explanation:
+          'c. Hamiltonian Cycle:\n' +
+          '• Why in NP? Given a candidate cycle of n + 1 vertices, we verify in O(n) / O(n^2) polynomial time that the first n vertices are distinct, the last equals the first, and every consecutive pair shares an edge (Slide 14).\n' +
+          '• Why NP-Complete rather than in P? 3-SAT reduces to Hamiltonian Cycle in polynomial time, proving it is at least as hard as every NP problem, and no polynomial-time algorithm has ever been found (finding one implies P = NP).',
+        formula: 'Check (n+1) vertices, distinctness, and consecutive edges in O(n^2) ⇒ in NP',
+        tables: [
+          {
+            id: 'a3-q4-part-c',
+            title: 'Assignment 3 · Q4 Answer Tracker',
+            colHeaders: ['Part', 'Topic', 'Answer'],
+            rows: [
+              [cell('a', 'default'), cell('P, NP, NP-Complete', 'default'), cell('Solved', 'default')],
+              [cell('b', 'default'), cell('Examples', 'default'), cell('Solved', 'default')],
+              [cell('c', 'path'), cell('Hamiltonian Cycle', 'default'), cell('Verifies in O(n^2) ∈ NP; 3-SAT reduces to it ⇒ NPC', 'match')],
+              [cell('d', 'default'), cell('3-SAT', 'default'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+      },
+      {
+        stepNumber: 5,
+        codeLine: 5,
+        title: 'Part (d): 3-SAT Problem & Its Role in NP-Completeness Proofs',
+        explanation:
+          'd. 3-SAT (3-CNF Satisfiability):\n' +
+          '• What is 3-SAT? Determining whether a Boolean CNF formula in which each clause has 3 literals (ORed together) has a 0/1 truth assignment making all clauses true.\n' +
+          '• Why important? Because 3-SAT is a foundational NP-Complete problem: to prove a new problem X ∈ NP is NP-Complete, we simply construct a polynomial-time reduction 3-SAT ≤_p X (such as 3-SAT ≤_p CLIQUE in Slides 30–33).',
+        formula: '3-SAT (NP-Complete) ≤_p Candidate Problem X  ⇒  X is NP-Complete',
+        tables: [
+          {
+            id: 'a3-q4-part-d',
+            title: 'Assignment 3 · Q4 Complete Answers',
+            colHeaders: ['Part', 'Topic', 'Answer'],
+            rows: [
+              [cell('a', 'default'), cell('Definitions', 'default'), cell('P: poly solve | NP: poly verify | NPC: hardest in NP', 'default')],
+              [cell('b', 'default'), cell('Examples', 'default'), cell('P: Sorting, Dijkstra | NPC: TSP, Knapsack, 3-SAT', 'default')],
+              [cell('c', 'default'), cell('Hamiltonian Cycle', 'default'), cell('Verifiable cycle in O(n^2); no known poly solver', 'default')],
+              [cell('d', 'path'), cell('3-SAT & Reductions', 'default'), cell('3-literal CNF SAT; canonical base for Y ≤_p X proofs', 'match')],
+            ],
+          },
+        ],
+        outputString: 'Assignment 3 Q4 Complete (P ⊆ NP, Hamiltonian ∈ NPC via 3-SAT reduction)',
+      },
+    ];
+  }
+
+  if (cleanMode === '3sat-clique') {
+    // Slides 30–33 exact example: (x1 v !x2 v !x3) ^ (!x1 v x2 v x3) ^ (x1 v x2 v x3)
+    const nodes = [
+      'C1:x1', 'C1:¬x2', 'C1:¬x3',
+      'C2:¬x1', 'C2:x2', 'C2:x3',
+      'C3:x1', 'C3:x2', 'C3:x3',
+    ];
+    const nodePositions: Record<string, { x: number; y: number }> = {
+      'C1:x1': { x: 16, y: 18 },
+      'C1:¬x2': { x: 16, y: 50 },
+      'C1:¬x3': { x: 16, y: 82 },
+      'C2:¬x1': { x: 50, y: 18 },
+      'C2:x2': { x: 50, y: 50 },
+      'C2:x3': { x: 50, y: 82 },
+      'C3:x1': { x: 84, y: 18 },
+      'C3:x2': { x: 84, y: 50 },
+      'C3:x3': { x: 84, y: 82 },
+    };
+
+    const compatiblePairs: [string, string][] = [
+      ['C1:x1', 'C2:x2'], ['C1:x1', 'C2:x3'],
+      ['C1:x1', 'C3:x1'], ['C1:x1', 'C3:x2'], ['C1:x1', 'C3:x3'],
+      ['C1:¬x2', 'C2:¬x1'], ['C1:¬x2', 'C2:x3'],
+      ['C1:¬x2', 'C3:x1'], ['C1:¬x2', 'C3:x3'],
+      ['C1:¬x3', 'C2:¬x1'], ['C1:¬x3', 'C2:x2'],
+      ['C1:¬x3', 'C3:x1'], ['C1:¬x3', 'C3:x2'],
+      ['C2:¬x1', 'C3:x2'], ['C2:¬x1', 'C3:x3'],
+      ['C2:x2', 'C3:x1'], ['C2:x2', 'C3:x2'], ['C2:x2', 'C3:x3'],
+      ['C2:x3', 'C3:x1'], ['C2:x3', 'C3:x2'], ['C2:x3', 'C3:x3'],
+    ];
+
+    const cliqueSet = new Set(['C1:x1', 'C2:x2', 'C3:x1']);
+    const clauseTbl: VisualTable = {
+      id: '3sat-clauses',
+      title: '3-CNF SAT Clauses (k = 3 Clauses → Target Clique Size k = 3)',
+      colHeaders: ['Clause', 'Literals Created as Vertices', 'Selected for k=3 Clique'],
+      rows: [
+        [cell('C₁', 'default'), cell('x₁, ¬x₂, ¬x₃', 'default'), cell('C1:x₁ (Sets x₁ = 1)', 'path')],
+        [cell('C₂', 'default'), cell('¬x₁, x₂, x₃', 'default'), cell('C2:x₂ (Sets x₂ = 1)', 'path')],
+        [cell('C₃', 'default'), cell('x₁, x₂, x₃', 'default'), cell('C3:x₁ (Consistent: x₁ = 1)', 'path')],
+      ],
+    };
+
+    return [
+      {
+        stepNumber: 1,
+        codeLine: 1,
+        title: 'Step 1: Create 3 Vertices per Clause (9 Vertices Total for k = 3 Clauses)',
+        explanation:
+          'Given 3-CNF formula: (x₁ ∨ ¬x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃) ∧ (x₁ ∨ x₂ ∨ x₃).\nFor each of the k = 3 clauses, create one vertex per literal in 3 columns.',
+        formula: '3-CNF SAT (k = 3 clauses)  ≤_p  CLIQUE (G, k = 3)',
+        tables: [
+          {
+            ...clauseTbl,
+            rows: [
+              [cell('C₁', 'active'), cell('x₁, ¬x₂, ¬x₃', 'computed'), cell('?', 'unvisited')],
+              [cell('C₂', 'active'), cell('¬x₁, x₂, x₃', 'computed'), cell('?', 'unvisited')],
+              [cell('C₃', 'active'), cell('x₁, x₂, x₃', 'computed'), cell('?', 'unvisited')],
+            ],
+          },
+        ],
+        graphView: {
+          nodes,
+          edges: [],
+          directed: false,
+          weighted: false,
+          nodePositions,
+          caption: 'Step 1: 3 literal vertices per clause (no intra-clause edges allowed).',
+        },
+      },
+      {
+        stepNumber: 2,
+        codeLine: 2,
+        title: 'Step 2: Connect Compatible Cross-Clause Literal Pairs',
+        explanation:
+          'Connect two vertices (u, v) iff: (1) they come from DIFFERENT clauses, AND (2) they are NOT negations of the same variable (no x_i connected to ¬x_i, e.g., C1:x₁ does not connect to C2:¬x₁).',
+        formula: 'Edge Rule: clause(u) ≠ clause(v)  AND  u ≠ ¬v',
+        tables: [
+          {
+            id: '3sat-edge-rules',
+            title: 'Polynomial-Time Edge Construction Rules (Slide 33)',
+            colHeaders: ['Pair Type', 'Connected?', 'Reason'],
+            rows: [
+              [cell('Same clause (e.g. C1:x₁, C1:¬x₂)', 'default'), cell('NO', 'mismatch'), cell('One literal per clause is enough for satisfiability', 'default')],
+              [cell('Contradiction (e.g. C1:x₁, C2:¬x₁)', 'default'), cell('NO', 'mismatch'), cell('Variable cannot be simultaneously TRUE and FALSE', 'default')],
+              [cell('Compatible across clauses (e.g. C1:x₁, C2:x₂)', 'default'), cell('YES', 'match'), cell('Both can be TRUE at the same time', 'match')],
+            ],
+          },
+        ],
+        graphView: {
+          nodes,
+          edges: compatiblePairs.map(([from, to]) => ({ from, to, state: 'default' })),
+          directed: false,
+          weighted: false,
+          nodePositions,
+          caption: 'All compatible cross-clause literal pairs connected in polynomial time.',
+        },
+      },
+      {
+        stepNumber: 3,
+        codeLine: 4,
+        title: 'Step 3: 3-Vertex Clique Found ⇒ Formula is Satisfiable!',
+        explanation:
+          'Since the 3 vertices {C1:x₁, C2:x₂, C3:x₁} are pairwise connected (a Clique of size k = 3), setting x₁ = TRUE, x₂ = TRUE makes all 3 clauses TRUE regardless of x₃!',
+        formula: '3-Clique {C1:x₁, C2:x₂, C3:x₁}  ⇔  Truth Assignment (x₁ = 1, x₂ = 1)',
+        tables: [clauseTbl],
+        graphView: {
+          nodes,
+          edges: compatiblePairs.map(([from, to]) => {
+            const inClique = cliqueSet.has(from) && cliqueSet.has(to);
+            return { from, to, state: inClique ? 'selected' : 'default' };
+          }),
+          directed: false,
+          weighted: false,
+          nodePositions,
+          nodeStates: Object.fromEntries(nodes.map((nd) => [nd, cliqueSet.has(nd) ? 'in-tree' : 'default'])),
+          caption: 'Highlighted green triangle = Clique of size k = 3 ({C1:x₁, C2:x₂, C3:x₁}).',
+        },
+        outputString: 'Clique of size 3 = {C1:x1, C2:x2, C3:x1} ⇒ Satisfiable (x1 = TRUE, x2 = TRUE)',
+      },
+    ];
+  }
+
+  // Default: 2-CNF SAT Implication Graph (Slides 25–28)
+  const rawFormula = (formulaStr || '(!x | y) & (!y | z) & (x | !z) & (z | y)').trim();
+  const clauseStrings = rawFormula
+    .split(/&|∧/)
+    .map((s) => s.replace(/[()]/g, '').trim())
+    .filter(Boolean);
+
+  interface LitPair {
+    a: string;
+    b: string;
+    raw: string;
+    imp1From: string;
+    imp1To: string;
+    imp2From: string;
+    imp2To: string;
+  }
+
+  const normalizeLit = (lit: string) => lit.trim().replace(/^!/, '¬');
+  const negateLit = (lit: string) => (lit.startsWith('¬') ? lit.slice(1) : `¬${lit}`);
+
+  const parsedClauses: LitPair[] = [];
+  const varSet = new Set<string>();
+  clauseStrings.forEach((cs) => {
+    const parts = cs.split(/\||∨/).map((p) => normalizeLit(p)).filter(Boolean);
+    if (parts.length >= 2) {
+      const a = parts[0];
+      const b = parts[1];
+      const baseA = a.startsWith('¬') ? a.slice(1) : a;
+      const baseB = b.startsWith('¬') ? b.slice(1) : b;
+      varSet.add(baseA);
+      varSet.add(baseB);
+      parsedClauses.push({
+        a,
+        b,
+        raw: `(${a} ∨ ${b})`,
+        imp1From: negateLit(a),
+        imp1To: b,
+        imp2From: negateLit(b),
+        imp2To: a,
+      });
+    }
+  });
+
+  const vars = Array.from(varSet);
+  const graphNodes: string[] = [];
+  const nodePositions: Record<string, { x: number; y: number }> = {};
+  vars.forEach((v, idx) => {
+    const neg = `¬${v}`;
+    graphNodes.push(v, neg);
+    const xPct = vars.length === 2 ? (idx === 0 ? 25 : 75) : 18 + (idx * 64) / Math.max(1, vars.length - 1);
+    nodePositions[v] = { x: xPct, y: 28 };
+    nodePositions[neg] = { x: xPct, y: 74 };
+  });
+  // Exact tidy positions for the 3-var Slide 27 layout if vars are x, y, z
+  if (vars.length === 3 && vars.includes('x') && vars.includes('y') && vars.includes('z')) {
+    nodePositions['x'] = { x: 18, y: 55 };
+    nodePositions['¬x'] = { x: 46, y: 18 };
+    nodePositions['y'] = { x: 82, y: 32 };
+    nodePositions['¬y'] = { x: 84, y: 70 };
+    nodePositions['z'] = { x: 54, y: 84 };
+    nodePositions['¬z'] = { x: 22, y: 78 };
+  }
+
+  const allEdges: GraphEdgeView[] = [];
+  const adj: Record<string, string[]> = {};
+  graphNodes.forEach((nd) => {
+    adj[nd] = [];
+  });
+
+  const buildClauseProgressTable = (doneCount: number): VisualTable => ({
+    id: `2sat-clauses-${doneCount}`,
+    title: '2-CNF Clauses → Implication Edges (a ∨ b) ≡ (¬a ⇒ b) ∧ (¬b ⇒ a)',
+    colHeaders: ['#', 'Clause', 'Implication Edges Created', 'Status'],
+    rows: parsedClauses.map((cl, idx) => [
+      cell(idx + 1, 'default'),
+      cell(cl.raw, 'default'),
+      cell(`${cl.imp1From} ⇒ ${cl.imp1To} ,  ${cl.imp2From} ⇒ ${cl.imp2To}`, idx < doneCount ? 'match' : 'default'),
+      cell(idx < doneCount ? 'Added' : 'Pending', idx < doneCount ? 'path' : 'unvisited'),
+    ]),
+  });
+
+  const steps: TraceStep[] = [
+    {
+      stepNumber: 1,
+      codeLine: 1,
+      title: `Step 1: Create 2n Nodes ({${graphNodes.join(', ')}})`,
+      explanation:
+        `For 2-CNF formula ${rawFormula}: create one node for every literal and its negation (${graphNodes.length} nodes total). Click Next Step ▶ to convert each OR clause (a ∨ b) into two directed edges.`,
+      formula: 'For each (a ∨ b): add edges (¬a ⇒ b) and (¬b ⇒ a)',
+      tables: [buildClauseProgressTable(0)],
+      graphView: {
+        nodes: graphNodes,
+        edges: [],
+        directed: true,
+        weighted: false,
+        nodePositions,
+        caption: '2n literal nodes initialized in Implication Graph.',
+      },
+    },
+  ];
+
+  parsedClauses.forEach((cl, idx) => {
+    const newEdges: GraphEdgeView[] = [
+      { from: cl.imp1From, to: cl.imp1To, state: 'selected' },
+      { from: cl.imp2From, to: cl.imp2To, state: 'selected' },
+    ];
+    allEdges.push({ from: cl.imp1From, to: cl.imp1To, state: 'default' });
+    allEdges.push({ from: cl.imp2From, to: cl.imp2To, state: 'default' });
+    adj[cl.imp1From]?.push(cl.imp1To);
+    adj[cl.imp2From]?.push(cl.imp2To);
+
+    const priorEdges = allEdges.slice(0, allEdges.length - 2);
+    steps.push({
+      stepNumber: idx + 2,
+      codeLine: 2,
+      title: `Step ${idx + 2}: Convert Clause ${cl.raw} → Edges (${cl.imp1From} ⇒ ${cl.imp1To}) & (${cl.imp2From} ⇒ ${cl.imp2To})`,
+      explanation: `Clause ${cl.raw} is logically equivalent to both implications (${cl.imp1From} ⇒ ${cl.imp1To}) and (${cl.imp2From} ⇒ ${cl.imp2To}).`,
+      formula: `${cl.raw}:  ${cl.imp1From} ⇒ ${cl.imp1To},   ${cl.imp2From} ⇒ ${cl.imp2To}`,
+      tables: [buildClauseProgressTable(idx + 1)],
+      graphView: {
+        nodes: graphNodes,
+        edges: [...priorEdges, ...newEdges],
+        directed: true,
+        weighted: false,
+        nodePositions,
+        caption: `Added implication edges for ${cl.raw}.`,
+      },
+    });
+  });
+
+  // BFS reachability helper
+  const isReachable = (src: string, dst: string): boolean => {
+    const visited = new Set<string>([src]);
+    const queue = [src];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      if (cur === dst) return true;
+      for (const nxt of adj[cur] || []) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    return false;
+  };
+
+  let anyContradiction = false;
+  const reachRows = vars.map((v) => {
+    const neg = `¬${v}`;
+    const p1 = isReachable(v, neg);
+    const p2 = isReachable(neg, v);
+    const fail = p1 && p2;
+    if (fail) anyContradiction = true;
+    return [
+      cell(v, 'default'),
+      cell(p1 ? `Yes (${v} ⇝ ${neg})` : 'No', p1 ? 'compare' : 'default'),
+      cell(p2 ? `Yes (${neg} ⇝ ${v})` : 'No', p2 ? 'compare' : 'default'),
+      cell(fail ? 'FAIL (Both paths exist!)' : 'OK (No cycle)', fail ? 'mismatch' : 'path'),
+    ];
+  });
+
+  steps.push({
+    stepNumber: steps.length + 1,
+    codeLine: 4,
+    title: anyContradiction
+      ? 'Final Verdict: Contradiction Cycle Found ⇒ FAIL (UNSATISFIABLE)!'
+      : 'Final Verdict: No v ↔ ¬v Contradiction Cycle ⇒ SATISFIABLE (O(|V| + |E|) Time)!',
+    explanation: anyContradiction
+      ? 'DFS/BFS path finding detects both a path x ⇝ ¬x and a path ¬x ⇝ x for at least one variable! Hence setting x = 1 implies ¬x = 1 and vice versa — the formula is UNSATISFIABLE.'
+      : 'No variable v has BOTH a path (v ⇝ ¬v) AND a reverse path (¬v ⇝ v) in the implication graph! Therefore 2-CNF SAT is Satisfiable in polynomial time (Class P) via DFS/BFS.',
+    formula: anyContradiction
+      ? '∃ v with (v ⇝ ¬v) AND (¬v ⇝ v)  ⇒  UNSATISFIABLE'
+      : 'No v has BOTH (v ⇝ ¬v) and (¬v ⇝ v)  ⇒  SATISFIABLE (2-SAT ∈ P)',
+    tables: [
+      {
+        id: '2sat-reachability',
+        title: 'Reachability Check via DFS / BFS (Slide 28 Rule)',
+        colHeaders: ['Variable', 'Path v ⇝ ¬v?', 'Path ¬v ⇝ v?', 'Verdict'],
+        rows: reachRows,
+      },
+    ],
+    graphView: {
+      nodes: graphNodes,
+      edges: allEdges.map((e) => ({ ...e, state: anyContradiction ? 'rejected' : 'selected' })),
+      directed: true,
+      weighted: false,
+      nodePositions,
+      caption: anyContradiction
+        ? 'Contradiction cycle detected between literal and negation!'
+        : 'All paths checked via DFS/BFS — no contradiction cycle exists.',
+    },
+    outputString: anyContradiction
+      ? 'FAIL (UNSATISFIABLE: both x ⇝ ¬x and ¬x ⇝ x paths exist)'
+      : 'SATISFIABLE (No variable has both v ⇝ ¬v and ¬v ⇝ v paths)',
+  });
+
+  return steps;
+}

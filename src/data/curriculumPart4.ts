@@ -595,7 +595,7 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           examType: 'Final',
           marks: '16 Marks (Fall 2020) / 8 Marks (Spring 2021)',
           questionStatement:
-            'Apply the maximum-matching iterative improvement algorithm to the given bipartite graph (V₁ = {1, 2, 3}, V₂ = {4, 5, 6} with edges (1,5), (1,6), (2,5), (3,4), (3,5)) by taking the initial matching as M₁ = {(1, 5)}. At each step clearly mention the augmentation path and show the updated matching graph.',
+            'Apply the maximum-matching algorithm to the following bipartite graph by taking the initial matching as M₁ = {(1, 5)}. At each step clearly mention the augmentation path.',
           subQuestions: [
             'Step 1 (From M₁ = {(1,5)}): Free vertices in V₁ are {2, 3}. Find augmenting path 3 → 5 → 1 → 6 (where 6 ∈ V₂ is free). Flip edges: remove (1,5) and add (3,5) and (1,6) → M₂ = {(1,6), (3,5)}.',
             'Step 2 (From M₂ = {(1,6), (3,5)}): Remaining free vertex in V₁ is {2}. Find augmenting path 2 → 5 → 3 → 4 (where 4 ∈ V₂ is free). Flip edges: remove (3,5) and add (2,5) and (3,4) → M₃ = {(1,6), (2,5), (3,4)}.',
@@ -837,7 +837,7 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           examType: 'Final',
           marks: '10 Marks',
           questionStatement:
-            'Find a Stable Marriage matching for the instance defined by the following ranking matrix, using the iterative improvement approach:\n         Women:     A        B        C\nMen   X          1, 3     2, 3     3, 1\n      Y          3, 1     2, 2     1, 2\n      Z          2, 2     3, 1     1, 3\n(Note: In each cell "r_m, r_w", the first number is the man’s rank of that woman, and the second number is the woman’s rank of that man.)',
+            'Find a Stable Marriage matching for the instance defined by the following ranking matrix, using iterative improvement approach:\n         Women:     A        B        C\nMen   X          1, 3     2, 3     3, 1\n      Y          3, 1     2, 2     1, 2\n      Z          2, 2     3, 1     1, 3',
           subQuestions: [
             'Iteration 1 (Free Men: X, Y, Z): X proposes to his 1st choice A → A is free and accepts (X, A).',
             'Iteration 2 (Free Men: Y, Z): Y proposes to his 1st choice C → C is free and accepts (Y, C).',
@@ -1026,6 +1026,269 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           '3. Gender bias cannot be completely eliminated by any stable matching algorithm unless the stable matching is unique (man-optimal = woman-optimal).',
         ],
         finalAnswer: 'Not unique; man-proposing Gale-Shapley is uniquely Man-Optimal (Woman-Pessimal), so gender bias toward the proposing group cannot be avoided in general.',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // 27B. ALGORITHMS LIMITATIONS: P, NP, NP-COMPLETE & SAT REDUCTIONS (33 Slides)
+  // ============================================================================
+  {
+    id: 'p-np-complete',
+    title: 'Algorithms Limitations: P, NP & NP-Complete Classes',
+    shortTitle: 'P, NP & NP-Complete',
+    lectureFile: 'Lecture 26: Algorithms Limitations — P, NP & NP-Complete Classes (33 Slides)',
+    category: 'limitations-of-power',
+    categoryLabel: 'Module 6: Coping with Limitations',
+    indexingRule: 'P ⊆ NP   |   NP-Complete ⊆ NP   |   2-SAT ∈ P   |   3-SAT, CLIQUE, TSP ∈ NP-Complete',
+    summary:
+      'Classifies decision and optimization problems by tractability (polynomial O(n^c) vs. exponential), decidability (Halting Problem), P (deterministic polynomial), NP (polynomially verifiable), NP-Hard, and NP-Complete, plus polynomial-time reductions including 2-CNF SAT (via Implication Graph in O(|V|+|E|)) and 3-CNF SAT ≤_p CLIQUE.',
+    pseudocodeTitle: 'Complexity Classification & 2-SAT Implication Algorithm (Slides 14–28)',
+    pseudocodeLines: [
+      '// Classification Criteria:',
+      'P:           Decision problems solvable in O(n^c) by deterministic algorithms',
+      'NP:          Nondeterministic guessing stage + polynomial verification stage (P ⊆ NP)',
+      'NP-Complete: D ∈ NP AND every Y ∈ NP reduces to D in polynomial time (Y ≤_p D)',
+      '// 2-CNF SAT Solver in O(|V| + |E|) Time (Slides 26–28):',
+      'For each clause (a ∨ b): add directed edges (¬a ⇒ b) and (¬b ⇒ a)',
+      'Run DFS/BFS: if ∃ variable x with BOTH path (x ⇝ ¬x) and (¬x ⇝ x) → return FAIL else SAT',
+    ],
+    examples: [
+      {
+        id: 'pnp-slide-2sat',
+        name: 'Slide Example (S25–28): 2-CNF SAT Implication Graph',
+        badge: 'Slide Example',
+        description:
+          'Exact 2-CNF SAT example from Slides 25–28: (!x ∨ y) ∧ (!y ∨ z) ∧ (x ∨ !z) ∧ (z ∨ y). Builds the 6-node directed implication graph and runs DFS/BFS path checking.',
+        inputSummary: '(!x | y) & (!y | z) & (x | !z) & (z | y) → SATISFIABLE',
+        customInputDefaults: {
+          mode: '2sat',
+          formula: '(!x | y) & (!y | z) & (x | !z) & (z | y)',
+        },
+      },
+      {
+        id: 'pnp-slide-3sat-clique',
+        name: 'Slide Example (S30–33): Reduce 3-CNF SAT to CLIQUE',
+        badge: 'Slide Example',
+        description:
+          'Exact reduction example from Slides 30–33: (x₁ ∨ ¬x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃) ∧ (x₁ ∨ x₂ ∨ x₃) converted into a 9-vertex graph looking for a clique of size k = 3.',
+        inputSummary: '3-CNF SAT (k=3 clauses) ≤_p CLIQUE (k=3) → Green 3-Clique Found',
+        customInputDefaults: {
+          mode: '3sat-clique',
+          formula: '(x1 | !x2 | !x3) & (!x1 | x2 | x3) & (x1 | x2 | x3)',
+        },
+      },
+      {
+        id: 'pnp-2sat-unsat',
+        name: 'Unsatisfiable 2-SAT Contradiction Cycle Edge Case',
+        badge: 'Edge Case',
+        description:
+          'Shows Slide 28 failure condition: when BOTH paths x ⇝ ¬x and ¬x ⇝ x exist in the implication graph, 2-CNF SAT returns FAIL (Unsatisfiable).',
+        inputSummary: '(x | y) & (!x | y) & (x | !y) & (!x | !y) → FAIL (Both x ⇝ ¬x & ¬x ⇝ x)',
+        customInputDefaults: {
+          mode: '2sat',
+          formula: '(x | y) & (!x | y) & (x | !y) & (!x | !y)',
+        },
+      },
+      {
+        id: 'pnp-exam-fall2025-q5',
+        name: 'Fall 2025 Final Exam Q5 (P, NP & NP-Complete — 10 pts)',
+        badge: 'Past Exam',
+        description:
+          'Official 10-point Final Exam question from Fall 2025 Final Exam Q5 covering tractability, decidability, P, NP, NP-Complete, and their correlation.',
+        inputSummary: 'Explain problem classification, P, NP, and NP-Complete (10 pts)',
+        customInputDefaults: {
+          mode: 'exam-fall2025-q5',
+          formula: 'Fall 2025 Final Q5',
+        },
+        examSimulation: {
+          examPaper: 'Fall 2025 Final Exam — Question 05 (10 pts)',
+          examType: 'Final',
+          marks: '10 Marks',
+          cumulativeVerticalTrace: true,
+          questionText:
+            'Modern algorithm design faces fundamental limitations of computational power, which lead to the classification of problems into different complexity classes. Explain the concept of problem classification based on time complexity and decidability, and use it to describe the complexity classes P, NP, and NP-Complete.',
+        },
+      },
+      {
+        id: 'pnp-exam-fall2025-cfe-q6',
+        name: 'Fall 2025 CFE Final Exam Q6 (Algorithms Limitations / Comparisons — 2 pts)',
+        badge: 'Past Exam',
+        description:
+          'Official Final Exam matching question from Fall 2025 CFE Final Q6 comparing Boyer-Moore, Horspool, Brute Force, P, NP, and NP-Complete.',
+        inputSummary: '8 Matching Statements (P, NP, NP-Complete, String Matchers)',
+        customInputDefaults: {
+          mode: 'exam-fall2025-cfe-q6',
+          formula: 'Fall 2025 CFE Final Q6',
+        },
+        examSimulation: {
+          examPaper: 'Fall 2025 CFE Final Exam — Question 06 (2 pts)',
+          examType: 'Final',
+          marks: '2 Marks',
+          cumulativeVerticalTrace: true,
+          questionText:
+            'Match each statement with the correct option (a. Boyer-Moore, b. NP class, c. Slower, d. P class, e. Horspool, f. Faster, g. NP-Complete, h. None):\n1. Brute Force algorithm is ____ than Boyer-Moore algorithm.\n2. ____ is useful for large alphabets due to its efficiency.\n3. ____ is a class of decision problems that can be solved in polynomial time by (deterministic) algorithms.\n4. ____ is more preferable due to its simplicity compared to ____.\n5. ____ is the hardest class in NP.\n6. ____ is a class of decision problems that can be solved by nondeterministic polynomial algorithms.\n7. Some researchers believe that ____ is an improper (⊆) subset of ____.\n8. A sorting algorithm is an example of ____ as it can be solved in polynomial time by (deterministic) algorithms.',
+        },
+      },
+      {
+        id: 'pnp-assignment-3-q4',
+        name: 'Assignment 3 · Q4 (P, NP, NP-Complete, Hamiltonian Cycle & 3-SAT)',
+        badge: 'Assignment',
+        assignmentNumber: 3,
+        description:
+          'Lab Quiz / Assignment 3 Question 4 covering definitions of P, NP, NP-Complete, Hamiltonian Cycle verification/completeness, and 3-SAT reductions.',
+        inputSummary: 'Assignment 3 · Q4 (Parts a–d)',
+        customInputDefaults: {
+          mode: 'assignment-3-q4',
+          formula: 'Assignment 3 Q4',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 3 — Question 4 (P, NP, and NP-Complete Problems)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 3',
+          marks: 'Lab Quiz Source',
+          cumulativeVerticalTrace: true,
+          questionText:
+            'P, NP, and NP-Complete Problems\na. Define the classes P, NP, and NP-Complete in simple, intuitive terms.\nb. Give two examples of problems in P and two examples of problems in NP (or NP-Complete).\nc. Consider the Hamiltonian Cycle problem:\n   - Explain why it belongs to NP.\n   - Why is it considered NP-Complete rather than known to be in P?\nd. Consider the 3-SAT problem:\n   - Briefly explain what 3-SAT is.\n   - Why is 3-SAT important in proving other problems are NP-Complete?',
+        },
+      },
+    ],
+    customFields: [
+      {
+        key: 'mode',
+        label: 'Mode (2sat | 3sat-clique | exam-fall2025-q5 | exam-fall2025-cfe-q6 | assignment-3-q4)',
+        placeholder: '2sat',
+        helpText: 'Use "2sat" with any custom 2-CNF formula below or pick a mode.',
+      },
+      {
+        key: 'formula',
+        label: '2-CNF Formula (for 2sat mode)',
+        placeholder: '(!x | y) & (!y | z) & (x | !z) & (z | y)',
+        helpText: 'Clauses separated by & with literals joined by | (use ! for negation).',
+      },
+    ],
+    designParadigmName: 'Computational Complexity & Polynomial-Time Reductions',
+    designSteps: [
+      {
+        stepNumber: 1,
+        title: '1. Decision vs. Optimization & Tractability (Slides 2–6)',
+        subtitle: 'Why Decision Problems Frame P and NP',
+        content: [
+          'Optimization problem: "What is the optimal solution?" (e.g. min-weight TSP tour, min colors for graph coloring).',
+          'Decision problem: yes/no answer (e.g. "Is there a Hamiltonian cycle of weight ≤ k?").',
+          'Tractable = solvable in polynomial time O(n^c). Intractable = requires exponential time (O(2^n), O(n!)). Undecidable = NO algorithm exists (Halting Problem).',
+        ],
+        formulaBox: 'Polynomial: O(1), O(n log n), O(n²), O(n³)  |  Non-Poly: O(2^n), O(n^n), O(n!)',
+      },
+      {
+        stepNumber: 2,
+        title: '2. Proving NP Membership & NP-Completeness via Reductions (Slides 14–22)',
+        subtitle: '2-Stage Verification + Polynomial Transformation D₁ ≤_p D₂',
+        content: [
+          'To show X ∈ NP: show a candidate certificate S can be verified deterministically in polynomial time (e.g., check n+1 distinct vertices & edges for Hamiltonian Circuit in O(n²)).',
+          'Polynomial Reduction D₁ ≤_p D₂: construct polynomial-time f mapping x ∈ D₁ ⇔ f(x) ∈ D₂ (like Max Bipartite Matching ≤_p Max Flow, or 3-SAT ≤_p CLIQUE).',
+          'D is NP-Complete iff D ∈ NP AND every problem in NP reduces to D in polynomial time.',
+        ],
+        formulaBox: 'Known NP-Complete ≤_p Candidate D  (+ verify D ∈ NP)  ⇒  D is NP-Complete',
+      },
+    ],
+    designChallenge: {
+      scenarioTitle: 'Slide 33 Check: Reducing 3-CNF SAT to CLIQUE',
+      problemStatement:
+        'Suppose a 3-CNF SAT formula has k = 4 clauses. We build graph G by adding 3 vertices per clause and connecting pairs from different clauses unless x_i conflicts with ¬x_i.',
+      questions: [
+        {
+          prompt: 'Which two vertices CANNOT share an edge in the constructed graph G?',
+          options: [
+            'Vertices from the same clause OR contradictory literals (x₁ in C1 and ¬x₁ in C2)',
+            'Any two vertices containing the same positive literal x₁ in different clauses',
+            'Any two vertices containing different variables x₁ and ¬x₂',
+          ],
+          correctIndex: 0,
+          explanation:
+            'From Slide 33: connect vertices only if they come from different clauses AND do not conflict (no variable x_i may connect to ¬x_i). A satisfying assignment corresponds to a clique of size k = 4.',
+        },
+        {
+          prompt: 'What is the failure condition when checking a 2-CNF SAT Implication Graph via DFS/BFS (Slide 28)?',
+          options: [
+            'Both a path from x to ¬x AND a path from ¬x to x exist for some variable x',
+            'At least one directed edge points from x to ¬y',
+            'The implication graph has at least 4 nodes',
+          ],
+          correctIndex: 0,
+          explanation:
+            'If BOTH x ⇝ ¬x and ¬x ⇝ x exist, x cannot be assigned either TRUE or FALSE without contradiction (Slide 28).',
+        },
+      ],
+    },
+    analysis: {
+      bestTime: 'O(|V| + |E|) for 2-SAT  |  O(n^c) for Class P',
+      avgTime: 'P ⊆ NP (P = solvable fast; NP = verifiable fast)',
+      worstTime: 'Exponential O(2^n) / O(n!) known for NP-Complete problems',
+      extraSpace: 'Polynomial O(n^k) for verification & polynomial reductions',
+      tradeOffSummary:
+        '2-CNF SAT admits an O(|V| + |E|) implication-graph algorithm (Class P), whereas adding just a 3rd literal per clause (3-CNF SAT) crosses into NP-Complete with no known polynomial solver.',
+      basicOperation: 'DFS/BFS path check (2-SAT) or polynomial certificate verification (NP)',
+      inputSizeParam: 'n (input size / number of variables & clauses k)',
+      summationSteps: [
+        {
+          label: '1. Complexity Hierarchy (Slide 23)',
+          math: 'P ⊆ NP,   NP-Complete ⊆ NP,   Halting Problem ∉ NP',
+          note: 'Open question: P ≠ NP vs. P = NP (if P = NP, then P = NP = NP-Complete).',
+        },
+        {
+          label: '2. Contrast: 2-CNF SAT (Class P) vs. 3-CNF SAT (NP-Complete)',
+          math: 'T_{2-SAT} = O(|V| + |E|) ∈ P   vs.   T_{3-SAT} ≈ O(2^n) (NP-Complete)',
+          note: 'In general, Brute-Force Checking for CLIQUE inspects C(n, k) ∈ O(n^k) subsets, which grows exponentially in k.',
+        },
+      ],
+      comparisonTable: {
+        headers: ['Problem / Class', 'Complexity Class', 'Time / Criterion'],
+        rows: [
+          ['Sorting, Dijkstra, Eulerian Circuit (Slide 12–13)', 'P (Tractable)', 'Deterministic O(n²), O(n log n)'],
+          ['2-CNF SAT via Implication Graph (Slides 25–28)', 'P (Tractable)', 'O(|V| + |E|) via DFS/BFS'],
+          ['Hamiltonian Circuit, 3-SAT, CLIQUE, Partition, Knapsack, Graph Coloring', 'NP-Complete', 'In NP + poly-reducible from 3-SAT'],
+          ['TSP Optimization Problem (Slide 8)', 'NP-Hard', 'At least as hard as NP-Complete (not decision)'],
+          ['The Halting Problem (Slides 3, 9, 16)', 'Undecidable (∉ NP)', 'No algorithm exists at all'],
+        ],
+      },
+      examNote:
+        'Exam Favorite (Fall 2025 Final Q5 & Fall 2025 CFE Final Q6): Know P, NP (2-stage nondeterministic), NP-Complete, NP-Hard, Decidable vs Undecidable, Tractable vs Intractable, and the 3-SAT ≤_p CLIQUE reduction!',
+    },
+    slideTextExercises: [
+      {
+        id: 'pnp-slide-12-eulerian-vs-ham',
+        sourceLabel: 'Slide Exercise: P, NP & NP-Complete (Slide 12)',
+        question:
+          'Compare the Hamiltonian Circuit problem with the Eulerian Circuit problem from Slide 12. Which one is solvable in polynomial time and which has no known polynomial-time algorithm?',
+        answerSteps: [
+          '1. Eulerian Circuit (visits every EDGE of a graph exactly once): Solvable deterministically in O(n²) polynomial time → belongs to Class P!',
+          '2. Hamiltonian Circuit (visits every VERTEX of a graph once, returning to start): Belongs to NP-Complete — no polynomial-time algorithm is known.',
+        ],
+        finalAnswer: 'Eulerian Circuit ∈ P (O(n²)), whereas Hamiltonian Circuit ∈ NP-Complete (exponential best-known exact algorithms).',
+      },
+      {
+        id: 'pnp-slide-19-linear-to-quadratic',
+        sourceLabel: 'Slide Exercise: P, NP & NP-Complete (Slide 19)',
+        question:
+          'Slide 19 Question: Is a linear equation (ax + b = 0) polynomially reducible to a quadratic equation (Ax² + Bx + C = 0)?',
+        answerSteps: [
+          '1. Yes — set A = 0 (or multiply ax + b = 0 by x to get ax² + bx = 0) in O(1) polynomial time.',
+          '2. Because quadratic equations can be solved in polynomial time and the transformation takes O(1) time, linear equations are also solvable in polynomial time via reduction.',
+        ],
+        finalAnswer: 'Yes — transform ax + b = 0 into x(ax + b) = ax² + bx + 0 = 0 (or with A = 0, B = a, C = b) in O(1) time.',
+      },
+      {
+        id: 'pnp-slide-32-clique-k-subsets',
+        sourceLabel: 'Slide Exercise: P, NP & NP-Complete (Slide 32)',
+        question:
+          'Slide 32 Question: In the CLIQUE problem (Graph G with n vertices and positive integer k), why can\'t we efficiently just go through and pick all possible k-subsets?',
+        answerSteps: [
+          '1. The number of subsets of size k from n vertices is C(n, k) = n! / (k!(n - k)!).',
+          '2. When k is part of the input (e.g., k = n/2 or k = number of clauses in 3-SAT reduction), C(n, k) grows exponentially in n (≥ Ω(2^n / √n)), not polynomial in n.',
+          '3. Checking if a given k-subset is a clique takes O(k²) polynomial time (hence CLIQUE ∈ NP), but finding one over all k-subsets is intractable.',
+        ],
+        finalAnswer: 'When k grows with n (e.g. k = n/2 or 3-SAT clause count), enumerating all C(n, k) subsets takes exponential time, not polynomial time.',
       },
     ],
   },

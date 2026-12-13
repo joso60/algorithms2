@@ -38,6 +38,7 @@ import {
   generateMaxFlowSteps,
   generateBipartiteMatchingSteps,
   generateStableMarriageSteps,
+  generatePnpSteps,
   generateBacktrackingSteps,
   generateBranchAndBoundSteps,
 } from './traceGeneratorsPart4';
@@ -179,6 +180,10 @@ export const MIDTERM_EXAM_FREQUENCY: Record<
     papers: [],
   },
   'stable-marriage': {
+    count: 0,
+    papers: [],
+  },
+  'p-np-complete': {
     count: 0,
     papers: [],
   },
@@ -336,6 +341,10 @@ export const FINAL_EXAM_FREQUENCY: Record<
     count: 2,
     papers: ['Fall 2020 Final Q6', 'Spring 2021 Final Q6'],
   },
+  'p-np-complete': {
+    count: 2,
+    papers: ['Fall 2025 Final Q5 (10 pts)', 'Fall 2025 CFE Final Q6 (2 pts)'],
+  },
   backtracking: {
     count: 2,
     papers: ['Fall 2025 Final Q6', 'Fall 2025 CFE Final Q5(a)'],
@@ -375,6 +384,7 @@ export const ALGORITHM_CORE_PURPOSE: Record<AlgorithmId, string> = {
   'max-flow': 'Maximizes flow from source to sink using BFS shortest-augmenting-path labeling',
   'bipartite-matching': 'Finds maximum-cardinality matching in a bipartite graph via augmenting paths',
   'stable-marriage': 'Pairs n men and n women into a stable matching using Gale-Shapley proposals',
+  'p-np-complete': 'Classifies P, NP & NP-Complete problems and solves 2-SAT / 3-SAT ≤_p CLIQUE reductions',
   backtracking: 'Explores state-space trees depth-first, pruning non-promising branches (Subset-Sum / N-Queens)',
   'branch-and-bound': 'Solves optimization problems via best-first state-space tree bounds (0-1 Knapsack & Assignment)',
 };
@@ -522,6 +532,11 @@ export function generateTraceForAlgorithm(
         inputs.women || 'A, B, C',
         inputs.menPrefs || 'X: A, B, C; Y: C, B, A; Z: C, A, B',
         inputs.womenPrefs || 'A: Y, Z, X; B: Z, Y, X; C: X, Y, Z'
+      );
+    case 'p-np-complete':
+      return generatePnpSteps(
+        inputs.mode || '2sat',
+        inputs.formula || '(!x | y) & (!y | z) & (x | !z) & (z | y)'
       );
     case 'backtracking':
       return generateBacktrackingSteps(
@@ -1586,6 +1601,27 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
       return {
         inputs: chosen,
         summaryLabel: `Random Exam Stable Marriage (3×3 Gale-Shapley Instance: Men={${chosen.men}}, Women={${chosen.women}})`,
+      };
+    }
+
+    case 'p-np-complete': {
+      const presets = [
+        {
+          mode: '2sat',
+          formulaStr: '(x1 | ~x2) & (~x1 | x3) & (~x3 | ~x1) & (x2 | ~x3)',
+        },
+        {
+          mode: '3sat-clique',
+          formulaStr: '(x1 | ~x2 | x3) & (~x1 | x2 | ~x3) & (x1 | x2 | x3)',
+        },
+      ];
+      const chosen = presets[Math.floor(Math.random() * presets.length)];
+      return {
+        inputs: chosen,
+        summaryLabel:
+          chosen.mode === '2sat'
+            ? 'Random Exam P/NP Instance (2-SAT Implication Graph)'
+            : 'Random Exam P/NP Instance (3-SAT <=_p CLIQUE Reduction)',
       };
     }
 

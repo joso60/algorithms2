@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Play,
   Pause,
@@ -77,6 +77,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   const [examSheetTheme, setExamSheetTheme] = useState<'paper' | 'dark'>('paper');
   const [revealedConceptual, setRevealedConceptual] = useState<Record<string, boolean>>({});
   const [revealedTextExercises, setRevealedTextExercises] = useState<Record<string, boolean>>({});
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const isDarkSheet = examSheetTheme === 'dark';
 
   const safeStepIdx = Math.min(Math.max(0, currentStepIdx), Math.max(0, steps.length - 1));
@@ -1611,8 +1612,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
         >
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
-            className="mx-auto w-full max-w-[720px] select-none"
-            style={{ minWidth: '460px', height: paperMode ? '320px' : '360px' }}
+            className="mx-auto w-full h-auto max-w-[720px] select-none"
+            style={{ maxHeight: paperMode ? '320px' : '360px' }}
           >
             <defs>
               <marker
@@ -2006,8 +2007,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
         <div className="w-full overflow-x-auto">
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
-            className="mx-auto select-none"
-            style={{ width: `${svgW}px`, height: `${svgH}px` }}
+            className="mx-auto w-full h-auto select-none"
+            style={{ maxWidth: `${svgW}px` }}
           >
             {/* Edges with 0 (Left) / 1 (Right) Labels */}
             {positioned.map((p) => {
@@ -3809,6 +3810,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
           '(b) In each iteration, have a free man m propose to the next woman w on his preference list; w accepts if she is free or prefers m over her current partner.',
           '(c) Trace all proposals/rejections until no free man remains and state the final Stable Marriage matching set.',
         ];
+      case 'p-np-complete':
+        return [
+          '(a) Construct the directed implication graph (for 2-SAT) or the clause-compatibility graph G (for 3-SAT <=_p CLIQUE) step by step.',
+          '(b) Identify contradictory paths x_i ~> ~x_i ~> x_i or select compatible literals across k clauses to form a k-clique.',
+          '(c) Determine whether a valid satisfying truth assignment exists and state the complexity class classification (P, NP, or NP-Complete).',
+        ];
       case 'backtracking':
         return [
           '(a) Formulate the state-space tree and state the feasibility / pruning inequalities.',
@@ -3849,13 +3856,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
       buildRandomExamQuestionPrompt();
 
   const preserveVerbatimPrompt = Boolean(
-    !isRandomExam &&
-      (activeExample?.badge === 'Assignment' ||
-        activeExample?.badge === 'Slide Exercise' ||
-        activeExample?.examSimulation?.verbatimAlgorithmLines)
+    !isRandomExam && activeExample?.examSimulation
   );
 
-  // Strip any inline answer spoilers like "to reach Total MST Weight = 13" or "→ d = [...]" from legacy prompts only
+  // Strip any inline answer spoilers only for fallback non-examSimulation descriptions
   const cleanExamPrompt = preserveVerbatimPrompt
     ? rawPrompt.trim()
     : rawPrompt
@@ -3868,15 +3872,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
   const cleanSubQuestions = (): string[] => {
     if (activeExample?.examSimulation) {
-      const rawSubQuestions = activeExample.examSimulation.subQuestions;
-      if (!rawSubQuestions || rawSubQuestions.length === 0) {
-        return [];
-      }
-      return rawSubQuestions.filter((sq) =>
-        !/→\s*[a-zA-Z0-9(]|Total (?:MST )?Weight\s*=\s*\d+|Cost:\s*\d+|\bS\s*=\s*\[|\bd\s*=\s*\[|\bFrequencies\s*=\s*\[|\bCount\[0\.\.\d+\]\s*=\s*\[/i.test(
-          sq
-        )
-      );
+      // Exact exam/assignment wording already sits in questionText / questionStatement without synthetic hints or answer leaks
+      return [];
     }
     if (isRandomExam) {
       return examPaperRequirements;
@@ -4132,6 +4129,15 @@ export const TraceView: React.FC<TraceViewProps> = ({
             '    else w rejects m',
           ],
         };
+      case 'p-np-complete':
+        return {
+          header: 'REDUCTION & CLASSIFICATION (P, NP, NP-Complete)',
+          lines: [
+            '2-SAT ∈ P: clause (a ∨ b) becomes ¬a → b and ¬b → a in implication graph',
+            '3-SAT ≤_p CLIQUE: build vertices for each clause literal; link compatible pairs across clauses',
+            'NP-Complete = { X ∈ NP | ∀ Y ∈ NP, Y ≤_p X }',
+          ],
+        };
       case 'backtracking':
         return {
           header: 'Backtracking State-Space Tree Pruning Formula',
@@ -4202,12 +4208,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
         )}
 
         <div className="overflow-x-auto">
-          <table className={`border-collapse border-2 ${isDark ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-sans text-xs sm:text-sm`}>
+          <table className={`border-collapse border-2 ${isDark ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-sans text-[11px] sm:text-sm`}>
             {tbl.colHeaders && (
               <thead>
                 <tr className={isDark ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
                   {tbl.rowHeaders && (
-                    <th className={`border ${isDark ? 'border-slate-700' : 'border-slate-400 bg-black'} px-3 py-1.5 text-center font-bold text-white`}>
+                    <th className={`border ${isDark ? 'border-slate-700' : 'border-slate-400 bg-black'} px-1.5 sm:px-3 py-1.5 text-center font-bold text-white`}>
                       {cornerHeader || 'Ind'}
                     </th>
                   )}
@@ -4215,7 +4221,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     <th
                       key={cIdx}
                       className={`border ${isDark ? 'border-slate-700' : 'border-slate-400 bg-black'} ${
-                        compact ? 'px-2.5 py-1 min-w-[34px]' : 'px-3.5 py-1.5 min-w-[44px]'
+                        compact ? 'px-1 sm:px-2 py-1 min-w-[22px] sm:min-w-[26px]' : 'px-1.5 sm:px-3 py-1.5 min-w-[26px] sm:min-w-[32px]'
                       } text-center font-bold text-white`}
                     >
                       {ch}
@@ -4228,7 +4234,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
               {tbl.rows.map((row, rIdx) => (
                 <tr key={rIdx} className={isDark ? 'bg-slate-900' : 'bg-white'}>
                   {tbl.rowHeaders && tbl.rowHeaders[rIdx] !== undefined && (
-                    <td className={`whitespace-nowrap border ${isDark ? 'border-slate-700 bg-slate-950/70 text-slate-200' : 'border-black bg-white text-black'} px-3 py-1.5 text-center font-bold`}>
+                    <td className={`whitespace-nowrap border ${isDark ? 'border-slate-700 bg-slate-950/70 text-slate-200' : 'border-black bg-white text-black'} px-1.5 sm:px-3 py-1.5 text-center font-bold`}>
                       {tbl.rowHeaders[rIdx]}
                     </td>
                   )}
@@ -4454,7 +4460,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           {Array.from({ length: n + 1 }, (_, col) => (
                             <th
                               key={col}
-                              className="min-w-[44px] border border-slate-500 px-3.5 py-1.5 font-bold"
+                              className="min-w-[26px] sm:min-w-[34px] border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold"
                             >
                               {col}
                             </th>
@@ -4680,13 +4686,13 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   <table className={`mx-auto border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} text-center font-sans text-xs sm:text-sm`}>
                     <thead>
                       <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                        <th className="min-w-[42px] border border-slate-500 px-3 py-1 font-bold italic">
+                        <th className="min-w-[26px] sm:min-w-[32px] border border-slate-500 px-1.5 sm:px-2.5 py-1 font-bold italic">
                           i
                         </th>
                         {Array.from({ length: amountN + 1 }, (_, col) => (
                           <th
                             key={col}
-                            className="min-w-[42px] border border-slate-500 px-3 py-1 font-bold"
+                            className="min-w-[26px] sm:min-w-[32px] border border-slate-500 px-1.5 sm:px-2.5 py-1 font-bold"
                           >
                             {col}
                           </th>
@@ -4772,6 +4778,13 @@ export const TraceView: React.FC<TraceViewProps> = ({
       customInputs.text ||
       '';
     const textChars = textStr.split('');
+    const isVeryLongText = textChars.length >= 28;
+    const isLongText = textChars.length >= 18;
+    const charCellCls = isVeryLongText
+      ? 'min-w-[18px] px-0.5 py-1 text-[11px]'
+      : isLongText
+        ? 'min-w-[22px] px-1 py-1 text-xs'
+        : 'min-w-[26px] px-1.5 py-1.5 text-xs sm:text-sm';
 
     // Step 0 Solution Concealment:
     // Shift table is what the student must compute.
@@ -4810,6 +4823,9 @@ export const TraceView: React.FC<TraceViewProps> = ({
         }
       : undefined;
 
+    const isGoodSuffixGiven =
+      isBinaryBMExam || /good[- ]suffix table\s*\(which is given below\)/i.test(rawPrompt);
+
     const cleanGoodSuffixTbl = rawGoodSuffixTbl
       ? {
           ...rawGoodSuffixTbl,
@@ -4817,10 +4833,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
           subtitle: isBinaryBMExam ? undefined : rawGoodSuffixTbl.subtitle,
           colHeaders: isBinaryBMExam ? ['K', 'Pattern', 'd₂'] : rawGoodSuffixTbl.colHeaders,
           rows: rawGoodSuffixTbl.rows.map((row) =>
-            row.map((cell) => ({
-              ...cell,
-              state: 'default' as const, // black text, pre-given to student
-            }))
+            row.map((cell, cIdx) => {
+              const isAnswerCol = cIdx === row.length - 1;
+              if (!isGoodSuffixGiven && isAnswerCol) {
+                return {
+                  ...cell,
+                  value: isShiftSolved ? cell.value : '',
+                  state: (isShiftSolved ? 'computed' : 'unvisited') as CellState,
+                };
+              }
+              return {
+                ...cell,
+                state: 'default' as const, // black text, pre-given to student
+              };
+            })
           ),
         }
       : undefined;
@@ -4843,8 +4869,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
           {/* Reference Formula Box (Full Width, Centered) */}
           <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>
 
-          {/* Side-by-Side Shift Tables (Exact Replica of Dr. Umair's Exam Sheet) */}
-          <div className={`grid grid-cols-1 ${cleanGoodSuffixTbl ? 'md:grid-cols-2' : ''} gap-8 items-start`}>
+          {/* Shift Tables (Flexible Wrap instead of Forced 50% Grid Columns) */}
+          <div className="flex flex-wrap gap-6 items-start">
             {cleanShiftTbl && (
               <div className="space-y-1.5">
                 <div className={`font-serif text-sm font-bold ${isDarkSheet ? 'text-slate-100' : 'text-black'}`}>
@@ -4921,11 +4947,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     {/* Small 0-based index row */}
                     <tr className={isDarkSheet ? 'bg-slate-950 text-[10px] text-slate-400' : 'bg-slate-100 text-[10px] text-slate-600'}>
                       {textChars.map((_, cIdx) => (
-                        <th key={cIdx} className={`border ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} px-2 py-0.5`}>
+                        <th key={cIdx} className={`border ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} ${isVeryLongText ? 'px-0.5 py-0.5 text-[9px]' : 'px-1 py-0.5'}`}>
                           {cIdx}
                         </th>
                       ))}
-                      <th className={`border ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} px-3 py-0.5 text-left`}>
+                      <th className={`border ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} px-2.5 py-0.5 text-left min-w-[165px]`}>
                         Shift / Comparison Details
                       </th>
                     </tr>
@@ -4934,12 +4960,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
                       {textChars.map((ch, cIdx) => (
                         <th
                           key={cIdx}
-                          className={`min-w-[30px] border ${isDarkSheet ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-400 bg-black text-white'} px-2 py-1.5 font-bold`}
+                          className={`border ${isDarkSheet ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-400 bg-black text-white'} ${charCellCls} font-bold`}
                         >
                           {ch === ' ' ? '␣' : ch}
                         </th>
                       ))}
-                      <th className={`border ${isDarkSheet ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-400 bg-black text-white'} px-3 py-1.5 text-left font-sans text-xs font-bold`}>
+                      <th className={`border ${isDarkSheet ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-400 bg-black text-white'} px-2.5 py-1.5 text-left font-sans text-xs font-bold min-w-[165px]`}>
                         Text T (n = {textChars.length})
                       </th>
                     </tr>
@@ -4978,7 +5004,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                               return (
                                 <td
                                   key={colIdx}
-                                  className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 py-1.5 font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'} ${
+                                  className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} ${charCellCls} font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'} ${
                                     comp
                                       ? !comp.match
                                         ? isDarkSheet ? 'bg-rose-950/70 underline decoration-2' : 'bg-red-100 underline decoration-2'
@@ -4996,7 +5022,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                                 </td>
                               );
                             })}
-                            <td className={`whitespace-nowrap border ${isDarkSheet ? 'border-slate-800 text-rose-400 font-bold' : 'border-black text-[#dc2626] font-bold'} px-3 py-1.5 text-left font-mono text-xs`}>
+                            <td className={`whitespace-normal min-w-[165px] max-w-[260px] leading-snug border ${isDarkSheet ? 'border-slate-800 text-rose-400 font-bold' : 'border-black text-[#dc2626] font-bold'} px-2.5 py-1.5 text-left font-mono text-xs`}>
                               {hRow.shiftFormula || `Aligned at i = ${hRow.alignIndex}`}
                             </td>
                           </tr>
@@ -5015,6 +5041,37 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
   const renderFloydWarshallExamPaperSolution = () => {
     const maxStep = showAllExamSteps ? steps.length - 1 : safeStepIdx;
+
+    const handleMobileSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length === 1) {
+        touchStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+        };
+      }
+    };
+
+    const handleMobileSheetClick = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (typeof window === 'undefined') return;
+      const isMobileOrTouch =
+        window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+      if (!isMobileOrTouch || practiceMode || showAllExamSteps || safeStepIdx >= steps.length - 1) {
+        return;
+      }
+      if (window.getSelection()?.toString()) return;
+
+      const targetEl = e.target as HTMLElement | null;
+      if (
+        targetEl?.closest(
+          'button, a, input, select, textarea, summary, label, [role="button"], [data-no-tap-next]'
+        )
+      ) {
+        return;
+      }
+
+      setIsPlaying(false);
+      setCurrentStepIdx((p) => Math.min(steps.length - 1, p + 1));
+    };
     const revealedSteps = steps.slice(0, maxStep + 1);
 
     return (
@@ -5043,14 +5100,14 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   setIsPlaying(false);
                   setCurrentStepIdx(sIdx);
                 }}
-                className={`grid grid-cols-1 md:grid-cols-12 cursor-pointer transition ${
+                className={`grid grid-cols-1 lg:grid-cols-12 cursor-pointer transition ${
                   isLatest
                     ? isDarkSheet ? 'bg-rose-950/40' : 'bg-red-50/40'
                     : isDarkSheet ? 'bg-slate-900 hover:bg-slate-800/80' : 'bg-white hover:bg-slate-50'
                 }`}
               >
                 {/* Left Column: Step Header & Changed Cells Calculation in Red */}
-                <div className={`md:col-span-5 border-b md:border-b-0 md:border-r-2 ${isDarkSheet ? 'border-slate-800' : 'border-black'} p-4 space-y-2`}>
+                <div className={`lg:col-span-5 border-b lg:border-b-0 lg:border-r-2 ${isDarkSheet ? 'border-slate-800' : 'border-black'} p-3 sm:p-4 space-y-2`}>
                   <div className={`font-serif text-sm sm:text-base font-bold ${isDarkSheet ? 'text-slate-100' : 'text-black'}`}>
                     {st.title}
                   </div>
@@ -5065,7 +5122,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 </div>
 
                 {/* Right Column: Distance / Reachability Matrix */}
-                <div className="md:col-span-7 p-4 flex items-center justify-center">
+                <div className="lg:col-span-7 p-3 sm:p-4 flex items-center justify-center">
                   {mainMatrix && renderExamPaperTable(mainMatrix, false, isDarkSheet)}
                 </div>
               </div>
@@ -5245,9 +5302,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
       ? primCards.length
       : Math.min(primCards.length, Math.max(1, safeStepIdx + 1));
 
-    const maxK = showAllExamSteps
-      ? primRows.length
-      : Math.min(primRows.length, Math.max(1, safeStepIdx + 1));
+    const maxK =
+      showAllExamSteps || safeStepIdx >= steps.length - 1
+        ? primRows.length
+        : Math.min(primRows.length, Math.max(0, safeStepIdx));
 
     return (
       <div className="space-y-6">
@@ -5398,23 +5456,30 @@ export const TraceView: React.FC<TraceViewProps> = ({
             <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-sans text-xs sm:text-sm`}>
               <thead>
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                  <th className="border border-slate-500 px-4 py-2 text-left font-bold w-1/3">
+                  <th className="border border-slate-500 px-2.5 sm:px-4 py-2 text-left font-bold w-1/3">
                     Tree Vertices
                   </th>
-                  <th className="border border-slate-500 px-4 py-2 text-left font-bold w-2/3">
+                  <th className="border border-slate-500 px-2.5 sm:px-4 py-2 text-left font-bold w-2/3">
                     Priority Queue of Remaining Vertices
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {primRows.slice(0, maxK).map((row, rIdx) => {
+                {maxK === 0 ? (
+                  <tr>
+                    <td colSpan={2} className={`border ${isDarkSheet ? 'border-slate-700 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}>
+                      Step 1 prepares the empty Tree Vertices / Priority Queue sheet. Click <strong>Next Step ▶</strong> to start tracing Prim&apos;s algorithm!
+                    </td>
+                  </tr>
+                ) : (
+                primRows.slice(0, maxK).map((row, rIdx) => {
                   const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
                   return (
                     <tr
                       key={rIdx}
                       onClick={() => {
                         setIsPlaying(false);
-                        setCurrentStepIdx(Math.min(steps.length - 1, rIdx));
+                        setCurrentStepIdx(Math.min(steps.length - 1, rIdx + 1));
                       }}
                       className={`cursor-pointer transition ${
                         isLatest
@@ -5426,15 +5491,16 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-rose-400' : 'border-black text-[#dc2626]'} px-4 py-2 font-mono font-bold whitespace-nowrap`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-rose-400' : 'border-black text-[#dc2626]'} px-2.5 sm:px-4 py-2 font-mono font-bold break-words`}>
                         {row.treeVertex}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-slate-200' : 'border-black text-black'} px-4 py-2 font-mono text-xs sm:text-sm`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-slate-200' : 'border-black text-black'} px-2.5 sm:px-4 py-2 font-mono text-xs sm:text-sm break-words`}>
                         {row.queueText}
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
@@ -5641,9 +5707,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
       ? stepCards.length
       : Math.min(stepCards.length, Math.max(1, safeStepIdx + 1));
 
-    const maxK = showAllExamSteps
-      ? dijkstraRows.length
-      : Math.min(dijkstraRows.length, Math.max(1, safeStepIdx + 1));
+    const maxK =
+      showAllExamSteps || safeStepIdx >= steps.length - 1
+        ? dijkstraRows.length
+        : Math.min(dijkstraRows.length, Math.max(0, safeStepIdx));
 
     return (
       <div className="space-y-6">
@@ -5762,23 +5829,30 @@ export const TraceView: React.FC<TraceViewProps> = ({
             <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-sans text-xs sm:text-sm`}>
               <thead>
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                  <th className="border border-slate-500 px-4 py-2 text-left font-bold w-1/3">
+                  <th className="border border-slate-500 px-2.5 sm:px-4 py-2 text-left font-bold w-1/3">
                     VT
                   </th>
-                  <th className="border border-slate-500 px-4 py-2 text-left font-bold w-2/3">
+                  <th className="border border-slate-500 px-2.5 sm:px-4 py-2 text-left font-bold w-2/3">
                     Q
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {dijkstraRows.slice(0, maxK).map((row, rIdx) => {
+                {maxK === 0 ? (
+                  <tr>
+                    <td colSpan={2} className={`border ${isDarkSheet ? 'border-slate-700 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}>
+                      Step 1 shows the blank Tree Vertices (V_T) and Remaining Vertices (Q) exam table. Click <strong>Next Step ▶</strong> to start tracing Dijkstra!
+                    </td>
+                  </tr>
+                ) : (
+                dijkstraRows.slice(0, maxK).map((row, rIdx) => {
                   const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
                   return (
                     <tr
                       key={rIdx}
                       onClick={() => {
                         setIsPlaying(false);
-                        setCurrentStepIdx(Math.min(steps.length - 1, rIdx));
+                        setCurrentStepIdx(Math.min(steps.length - 1, rIdx + 1));
                       }}
                       className={`cursor-pointer transition ${
                         isLatest
@@ -5790,15 +5864,16 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-rose-400' : 'border-black text-[#dc2626]'} px-4 py-2 font-mono font-bold whitespace-nowrap`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-rose-400' : 'border-black text-[#dc2626]'} px-2.5 sm:px-4 py-2 font-mono font-bold break-words`}>
                         {row.vtText}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-slate-200' : 'border-black text-black'} px-4 py-2 font-mono text-xs sm:text-sm`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-700 text-slate-200' : 'border-black text-black'} px-2.5 sm:px-4 py-2 font-mono text-xs sm:text-sm break-words`}>
                         {row.queueText}
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
@@ -5955,11 +6030,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
             <table className={`mx-auto border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-sans text-xs sm:text-sm text-center`}>
               <thead>
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200' : 'bg-black text-white'}>
-                  <th className="border border-slate-500 px-3.5 py-1.5 font-bold whitespace-nowrap">
-                    Item / Weight
+                  <th className="border border-slate-500 px-2 sm:px-3 py-1.5 font-bold">
+                    i / w
                   </th>
                   {Array.from({ length: W + 1 }, (_, col) => (
-                    <th key={col} className="min-w-[40px] border border-slate-500 px-3 py-1.5 font-bold">
+                    <th key={col} className="min-w-[24px] sm:min-w-[32px] border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">
                       {col}
                     </th>
                   ))}
@@ -5980,13 +6055,13 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           : ''
                       }
                     >
-                      <td className={`border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-3.5 py-1.5 font-bold`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-2 sm:px-3 py-1.5 font-bold`}>
                         {rIdx}
                       </td>
                       {Array.from({ length: W + 1 }, (_, cIdx) => (
                         <td
                           key={cIdx}
-                          className={`border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-3 py-1.5 font-extrabold ${
+                          className={`border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-1.5 sm:px-2.5 py-1.5 font-extrabold ${
                             isRevealed
                               ? rIdx > 0
                                 ? isDarkSheet
@@ -6021,7 +6096,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200' : 'bg-black text-white'}>
                   <th className="border border-slate-500 px-3.5 py-1.5 font-bold">i</th>
                   {Array.from({ length: W }, (_, col) => (
-                    <th key={col} className="min-w-[40px] border border-slate-500 px-3 py-1.5 font-bold">
+                    <th key={col} className="min-w-[28px] sm:min-w-[34px] border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">
                       {col + 1}
                     </th>
                   ))}
@@ -6202,7 +6277,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                         Index
                       </th>
                       {nums.map((_, idx) => (
-                        <th key={idx} className={`min-w-[34px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-2.5 py-1 font-bold`}>
+                        <th key={idx} className={`min-w-[24px] sm:min-w-[30px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-1.5 sm:px-2 py-1 font-bold`}>
                           {idx + 1}
                         </th>
                       ))}
@@ -6233,11 +6308,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-xs sm:text-sm text-center`}>
                   <thead>
                     <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                      <th className="border border-slate-500 px-3 py-1.5 text-left font-sans font-bold w-64">
+                      <th className="border border-slate-500 px-2 py-1.5 text-left font-sans font-bold w-28 sm:w-44 whitespace-normal leading-snug">
                         Phase / Step Description
                       </th>
                       {domain.map((d) => (
-                        <th key={d} className="min-w-[36px] border border-slate-500 px-2.5 py-1.5 font-bold">
+                        <th key={d} className="min-w-[22px] sm:min-w-[30px] border border-slate-500 px-1 sm:px-2 py-1.5 font-bold">
                           {d}
                         </th>
                       ))}
@@ -6373,11 +6448,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-xs sm:text-sm text-center`}>
                   <thead>
                     <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                      <th className="border border-slate-500 px-3 py-1.5 text-left font-sans font-bold w-64">
-                        Step / Placement Details
+                      <th className="border border-slate-500 px-2 py-1.5 text-left font-sans font-bold w-28 sm:w-44 whitespace-normal leading-snug">
+                        Step / Placement
                       </th>
                       {Array.from({ length: n }, (_, idx) => (
-                        <th key={idx} className="min-w-[34px] border border-slate-500 px-2.5 py-1.5 font-bold">
+                        <th key={idx} className="min-w-[22px] sm:min-w-[28px] border border-slate-500 px-1 sm:px-1.5 py-1.5 font-bold">
                           {idx + 1}
                         </th>
                       ))}
@@ -6548,9 +6623,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
       });
     }
 
-    const maxK = showAllExamSteps
-      ? history.length
-      : Math.min(history.length, Math.max(1, safeStepIdx + 1));
+    const maxK =
+      showAllExamSteps || safeStepIdx >= steps.length - 1
+        ? history.length
+        : Math.min(history.length, Math.max(0, safeStepIdx));
 
     return (
       <div className="space-y-8">
@@ -6583,7 +6659,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                       Index i
                     </th>
                     {arr.map((_, idx) => (
-                      <th key={idx} className={`min-w-[34px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-3 py-1 font-bold`}>
+                      <th key={idx} className={`min-w-[26px] sm:min-w-[32px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold`}>
                         {idx}
                       </th>
                     ))}
@@ -6704,101 +6780,172 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </span>
           </div>
 
-          {/* Table 9 Execution Trace */}
-          <div className="space-y-2">
-            <div className={`font-serif text-sm sm:text-base font-bold italic ${isDarkSheet ? 'text-white' : 'text-black'}`}>
-              Table 9 — Distribution Counting Sort Execution Trace:
-            </div>
+          {/* Table 9 Split into Clean Stacked Tables (9A Distribution D + 9B Output Array S — No Horizontal Scroll!) */}
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <div className={`font-serif text-sm sm:text-base font-bold italic ${isDarkSheet ? 'text-white' : 'text-black'}`}>
+                Table 9A — Distribution Array D Updates (Right-to-Left Placement Trace):
+              </div>
 
-            <div className="overflow-x-auto">
-              <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-xs sm:text-sm text-center`}>
-                <thead>
-                  <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                    <th className="border border-slate-500 px-2 py-1.5 font-bold">Step</th>
-                    <th className="border border-slate-500 px-2.5 py-1.5 font-bold">i (A[i])</th>
-                    {domain.map((d, j) => (
-                      <th key={`d-${j}`} className="border border-slate-500 px-2 py-1.5 font-bold whitespace-nowrap">
-                        D[{d}]
+              <div className="overflow-x-auto">
+                <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-[11px] sm:text-sm text-center`}>
+                  <thead>
+                    <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
+                      <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">#</th>
+                      <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">i (A[i])</th>
+                      {domain.map((d, j) => (
+                        <th key={`d-${j}`} className="border border-slate-500 px-1.5 sm:px-2 py-1.5 font-bold">
+                          D[{d}]
+                        </th>
+                      ))}
+                      <th className="border border-slate-500 px-2 sm:px-3 py-1.5 text-left font-sans font-bold">
+                        Placement &amp; Decrement
                       </th>
-                    ))}
-                    {Array.from({ length: n }, (_, k) => (
-                      <th key={`s-${k}`} className="border border-slate-500 px-2 py-1.5 font-bold">
-                        S[{k}]
-                      </th>
-                    ))}
-                    <th className="border border-slate-500 px-3 py-1.5 text-left font-sans font-bold">
-                      Calculation &amp; Placement
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.slice(0, maxK).map((h, rIdx) => {
-                    const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
-                    return (
-                      <tr
-                        key={rIdx}
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setCurrentStepIdx(Math.min(steps.length - 1, rIdx + 2));
-                        }}
-                        className={`cursor-pointer transition ${
-                          isLatest
-                            ? isDarkSheet
-                              ? 'bg-rose-950/40 ring-1 ring-rose-500'
-                              : 'bg-red-50/70 ring-1 ring-red-400'
-                            : isDarkSheet
-                            ? 'hover:bg-slate-800'
-                            : 'hover:bg-slate-50'
-                        }`}
-                      >
-                        <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 py-1 font-bold`}>
-                          {h.stepNum}
-                        </td>
-                        <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2.5 py-1 font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
-                          i={h.i} ('{h.val}')
-                        </td>
-                        {h.dSnap.map((dVal, dIdx) => (
-                          <td
-                            key={dIdx}
-                            className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 py-1 font-bold ${
-                              dIdx === h.j
-                                ? isDarkSheet
-                                  ? 'text-rose-400 font-extrabold bg-rose-950/30'
-                                  : 'text-[#dc2626] font-extrabold bg-red-100/50'
-                                : isDarkSheet
-                                ? 'text-slate-300'
-                                : 'text-slate-700'
-                            }`}
-                          >
-                            {dVal}
-                          </td>
-                        ))}
-                        {h.sSnap.map((sVal, sIdx) => (
-                          <td
-                            key={sIdx}
-                            className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 py-1 font-extrabold ${
-                              sIdx === h.pos
-                                ? isDarkSheet
-                                  ? 'text-rose-400 bg-rose-950/40 underline'
-                                  : 'text-[#dc2626] bg-red-100/70 underline'
-                                : sVal !== ''
-                                ? isDarkSheet
-                                  ? 'text-slate-200'
-                                  : 'text-black'
-                                : 'text-transparent'
-                            }`}
-                          >
-                            {sVal || '·'}
-                          </td>
-                        ))}
-                        <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1 text-left font-mono text-xs ${isDarkSheet ? 'text-rose-400 font-bold' : 'text-[#dc2626] font-bold'}`}>
-                          j={h.j} → S[{h.pos}] ← '{h.val}'; D[{h.val}] ← {h.dSnap[h.j]}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {maxK === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={domain.length + 3}
+                          className={`border ${isDarkSheet ? 'border-slate-800 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}
+                        >
+                          Step 1 computes Frequencies &amp; Cumulative D on Page 1. Click <strong>Next Step ▶</strong> to trace placements right-to-left!
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    ) : (
+                      history.slice(0, maxK).map((h, rIdx) => {
+                        const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
+                        return (
+                          <tr
+                            key={`9a-${rIdx}`}
+                            onClick={() => {
+                              setIsPlaying(false);
+                              setCurrentStepIdx(Math.min(steps.length - 1, rIdx + 1));
+                            }}
+                            className={`cursor-pointer transition ${
+                              isLatest
+                                ? isDarkSheet
+                                  ? 'bg-rose-950/40 ring-1 ring-rose-500'
+                                  : 'bg-red-50/70 ring-1 ring-red-400'
+                                : isDarkSheet
+                                ? 'hover:bg-slate-800'
+                                : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold`}>
+                              {h.stepNum}
+                            </td>
+                            <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
+                              i={h.i} (&apos;{h.val}&apos;)
+                            </td>
+                            {h.dSnap.map((dVal, dIdx) => (
+                              <td
+                                key={dIdx}
+                                className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2 py-1 font-bold ${
+                                  dIdx === h.j
+                                    ? isDarkSheet
+                                      ? 'text-rose-400 font-extrabold bg-rose-950/30'
+                                      : 'text-[#dc2626] font-extrabold bg-red-100/50'
+                                    : isDarkSheet
+                                    ? 'text-slate-300'
+                                    : 'text-slate-700'
+                                }`}
+                              >
+                                {dVal}
+                              </td>
+                            ))}
+                            <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 sm:px-3 py-1 text-left font-mono text-[11px] sm:text-xs ${isDarkSheet ? 'text-rose-400 font-bold' : 'text-[#dc2626] font-bold'}`}>
+                              j={h.j} → S[{h.pos}] ← &apos;{h.val}&apos;; D[{h.val}] ← {h.dSnap[h.j]}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className={`font-serif text-sm sm:text-base font-bold italic ${isDarkSheet ? 'text-white' : 'text-black'}`}>
+                Table 9B — Sorted Output Array S[0..{n - 1}] Progress:
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-[11px] sm:text-sm text-center`}>
+                  <thead>
+                    <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
+                      <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">#</th>
+                      <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">Placed</th>
+                      {Array.from({ length: n }, (_, k) => (
+                        <th key={`s-${k}`} className="min-w-[22px] sm:min-w-[28px] border border-slate-500 px-1 sm:px-2 py-1.5 font-bold">
+                          S[{k}]
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {maxK === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={n + 2}
+                          className={`border ${isDarkSheet ? 'border-slate-800 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}
+                        >
+                          S[0..{n - 1}] slots fill right-to-left as you step forward.
+                        </td>
+                      </tr>
+                    ) : (
+                      history.slice(0, maxK).map((h, rIdx) => {
+                        const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
+                        return (
+                          <tr
+                            key={`9b-${rIdx}`}
+                            onClick={() => {
+                              setIsPlaying(false);
+                              setCurrentStepIdx(Math.min(steps.length - 1, rIdx + 1));
+                            }}
+                            className={`cursor-pointer transition ${
+                              isLatest
+                                ? isDarkSheet
+                                  ? 'bg-rose-950/40 ring-1 ring-rose-500'
+                                  : 'bg-red-50/70 ring-1 ring-red-400'
+                                : isDarkSheet
+                                ? 'hover:bg-slate-800'
+                                : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold`}>
+                              {h.stepNum}
+                            </td>
+                            <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
+                              S[{h.pos}]←{h.val}
+                            </td>
+                            {h.sSnap.map((sVal, sIdx) => (
+                              <td
+                                key={sIdx}
+                                className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1 sm:px-2 py-1 font-extrabold ${
+                                  sIdx === h.pos
+                                    ? isDarkSheet
+                                      ? 'text-rose-400 bg-rose-950/40 underline'
+                                      : 'text-[#dc2626] bg-red-100/70 underline'
+                                    : sVal !== ''
+                                    ? isDarkSheet
+                                      ? 'text-slate-200'
+                                      : 'text-black'
+                                    : 'text-transparent'
+                                }`}
+                              >
+                                {sVal || '·'}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -6915,7 +7062,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     <tr className={isDarkSheet ? 'bg-slate-950 text-slate-300' : 'bg-black text-white'}>
                       <th className="border border-slate-500 px-3.5 py-1 font-bold">Key Index i</th>
                       {keys.map((_, idx) => (
-                        <th key={idx} className="min-w-[48px] border border-slate-500 px-3 py-1 font-bold">
+                        <th key={idx} className="min-w-[32px] sm:min-w-[38px] border border-slate-500 px-2 py-1 font-bold">
                           {idx + 1}
                         </th>
                       ))}
@@ -6951,8 +7098,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
           <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>
         </div>
 
-        {/* Doctor's Dual Triangular Tables (Side-by-Side: Table C & Table R) */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        {/* Doctor's Dual Triangular Tables Stacked Vertically (C above R — Zero Squeeze / Zero Horizontal Scroll) */}
+        <div className="space-y-6">
           {/* Main Cost Table C[1..n+1, 0..n] */}
           <div className="space-y-2">
             <div className={`font-serif text-sm font-bold italic ${isDarkSheet ? 'text-white' : 'text-black'}`}>
@@ -6964,7 +7111,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
                     <th className="border border-slate-500 px-3 py-1.5 font-bold">i \ j</th>
                     {Array.from({ length: n + 1 }, (_, col) => (
-                      <th key={col} className="min-w-[42px] border border-slate-500 px-2 py-1.5 font-bold">
+                      <th key={col} className="min-w-[30px] sm:min-w-[36px] border border-slate-500 px-1.5 py-1.5 font-bold">
                         {col}
                       </th>
                     ))}
@@ -7028,7 +7175,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
                     <th className="border border-slate-500 px-3 py-1.5 font-bold">i \ j</th>
                     {Array.from({ length: n }, (_, col) => (
-                      <th key={col + 1} className="min-w-[42px] border border-slate-500 px-2 py-1.5 font-bold">
+                      <th key={col + 1} className="min-w-[30px] sm:min-w-[36px] border border-slate-500 px-1.5 py-1.5 font-bold">
                         {col + 1}
                       </th>
                     ))}
@@ -7251,7 +7398,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     <tr className={isDarkSheet ? 'bg-slate-950 text-slate-300' : 'bg-black text-white'}>
                       <th className="border border-slate-500 px-3 py-1 font-bold">Row \ Col</th>
                       {Array.from({ length: m }, (_, c) => (
-                        <th key={c + 1} className="min-w-[40px] border border-slate-500 px-3 py-1 font-bold">
+                        <th key={c + 1} className="min-w-[28px] sm:min-w-[34px] border border-slate-500 px-2 py-1 font-bold">
                           {c + 1}
                         </th>
                       ))}
@@ -7302,7 +7449,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
                   <th className="border border-slate-500 px-3.5 py-1.5 font-bold">Row \ Col</th>
                   {Array.from({ length: m }, (_, c) => (
-                    <th key={c + 1} className="min-w-[44px] border border-slate-500 px-3 py-1.5 font-bold">
+                    <th key={c + 1} className="min-w-[28px] sm:min-w-[36px] border border-slate-500 px-2 py-1.5 font-bold">
                       {c + 1}
                     </th>
                   ))}
@@ -7482,9 +7629,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
     }
 
     const totalWeight = ET.reduce((acc, e) => acc + e.w, 0);
-    const maxK = showAllExamSteps
-      ? kruskalRows.length
-      : Math.min(kruskalRows.length, Math.max(1, safeStepIdx + 1));
+    const maxK =
+      showAllExamSteps || safeStepIdx >= steps.length - 1
+        ? kruskalRows.length
+        : Math.min(kruskalRows.length, Math.max(0, safeStepIdx));
 
     return (
       <div className="space-y-6">
@@ -7507,20 +7655,27 @@ export const TraceView: React.FC<TraceViewProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-xs sm:text-sm text-center`}>
+            <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-[11px] sm:text-sm text-center`}>
               <thead>
                 <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                  <th className="border border-slate-500 px-3 py-1.5 font-bold">k</th>
-                  <th className="border border-slate-500 px-3 py-1.5 font-bold">Edge e</th>
-                  <th className="border border-slate-500 px-3 py-1.5 font-bold">Weight w</th>
-                  <th className="border border-slate-500 px-4 py-1.5 font-bold text-left">Comp(u)</th>
-                  <th className="border border-slate-500 px-4 py-1.5 font-bold text-left">Comp(v)</th>
-                  <th className="border border-slate-500 px-4 py-1.5 font-bold text-left font-sans">Action / Decision</th>
-                  <th className="border border-slate-500 px-3 py-1.5 font-bold">Running MST Weight</th>
+                  <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">#</th>
+                  <th className="border border-slate-500 px-1.5 sm:px-3 py-1.5 font-bold">Edge</th>
+                  <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">w</th>
+                  <th className="border border-slate-500 px-2 sm:px-3 py-1.5 font-bold text-left">Comp(u)</th>
+                  <th className="border border-slate-500 px-2 sm:px-3 py-1.5 font-bold text-left">Comp(v)</th>
+                  <th className="border border-slate-500 px-2 sm:px-3 py-1.5 font-bold text-left font-sans">Decision</th>
+                  <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">Total</th>
                 </tr>
               </thead>
               <tbody>
-                {kruskalRows.slice(0, maxK).map((row, rIdx) => {
+                {maxK === 0 ? (
+                  <tr>
+                    <td colSpan={7} className={`border ${isDarkSheet ? 'border-slate-800 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}>
+                      Step 1 sorts all edges in nondecreasing order. Click <strong>Next Step ▶</strong> to evaluate the first edge!
+                    </td>
+                  </tr>
+                ) : (
+                kruskalRows.slice(0, maxK).map((row, rIdx) => {
                   const isLatest = rIdx === maxK - 1 && !showAllExamSteps;
                   return (
                     <tr
@@ -7539,30 +7694,31 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1.5 font-bold`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1.5 font-bold`}>
                         {row.k}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1.5 font-extrabold ${row.isAccepted ? (isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]') : isDarkSheet ? 'text-slate-400' : 'text-slate-600'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-3 py-1.5 font-extrabold ${row.isAccepted ? (isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]') : isDarkSheet ? 'text-slate-400' : 'text-slate-600'}`}>
                         {row.edgeStr}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1.5 font-bold`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1.5 font-bold`}>
                         {row.weight}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left' : 'border-black text-left'} px-4 py-1.5 font-bold ${isDarkSheet ? 'text-slate-300' : 'text-slate-700'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left' : 'border-black text-left'} px-2 sm:px-3 py-1.5 font-bold ${isDarkSheet ? 'text-slate-300' : 'text-slate-700'}`}>
                         {row.compU}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left' : 'border-black text-left'} px-4 py-1.5 font-bold ${isDarkSheet ? 'text-slate-300' : 'text-slate-700'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left' : 'border-black text-left'} px-2 sm:px-3 py-1.5 font-bold ${isDarkSheet ? 'text-slate-300' : 'text-slate-700'}`}>
                         {row.compV}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left font-sans' : 'border-black text-left font-sans'} px-4 py-1.5 font-bold ${row.isAccepted ? (isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]') : isDarkSheet ? 'text-slate-500 line-through' : 'text-slate-400 line-through'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left font-sans' : 'border-black text-left font-sans'} px-2 sm:px-3 py-1.5 font-bold ${row.isAccepted ? (isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]') : isDarkSheet ? 'text-slate-500 line-through' : 'text-slate-400 line-through'}`}>
                         {row.decision}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1.5 font-extrabold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1.5 font-extrabold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
                         {row.runningWeight}
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
@@ -7627,9 +7783,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
       S[Count[i]] = arr[i];
     }
 
-    const maxC = showAllExamSteps
-      ? comps.length
-      : Math.min(comps.length, Math.max(1, safeStepIdx + 1));
+    const maxC =
+      showAllExamSteps || safeStepIdx >= steps.length - 1
+        ? comps.length
+        : Math.min(comps.length, Math.max(0, safeStepIdx));
 
     return (
       <div className="space-y-8">
@@ -7662,7 +7819,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                       Index i
                     </th>
                     {arr.map((_, idx) => (
-                      <th key={idx} className={`min-w-[42px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-3 py-1 font-bold`}>
+                      <th key={idx} className={`min-w-[28px] sm:min-w-[34px] border ${isDarkSheet ? 'border-slate-700' : 'border-black'} px-2 py-1 font-bold`}>
                         {idx}
                       </th>
                     ))}
@@ -7691,21 +7848,29 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </div>
 
             <div className="overflow-x-auto">
-              <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-xs sm:text-sm text-center`}>
+              <table className={`w-full border-collapse border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-black bg-white text-black'} font-mono text-[11px] sm:text-sm text-center`}>
                 <thead>
                   <tr className={isDarkSheet ? 'bg-slate-950 text-slate-200 border-b border-slate-700' : 'bg-black text-white'}>
-                    <th className="border border-slate-500 px-3 py-1.5 font-bold">Step</th>
-                    <th className="border border-slate-500 px-3 py-1.5 font-bold">Comparison</th>
-                    <th className="border border-slate-500 px-4 py-1.5 text-left font-sans font-bold">Outcome</th>
+                    <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">#</th>
+                    <th className="border border-slate-500 px-1.5 sm:px-2.5 py-1.5 font-bold">Pair</th>
+                    <th className="border border-slate-500 px-2 sm:px-3 py-1.5 text-left font-sans font-bold">Outcome</th>
                     {arr.map((v, k) => (
-                      <th key={k} className="border border-slate-500 px-2 py-1.5 font-bold">
-                        Count[{k}] ({v})
+                      <th key={k} className="border border-slate-500 px-1 sm:px-2 py-1 font-bold leading-tight">
+                        <div>C[{k}]</div>
+                        <div className="text-[10px] opacity-80">({v})</div>
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {comps.slice(0, maxC).map((c, idx) => (
+                  {maxC === 0 ? (
+                    <tr>
+                      <td colSpan={arr.length + 3} className={`border ${isDarkSheet ? 'border-slate-800 text-slate-400' : 'border-black text-slate-600'} px-3 py-5 text-center font-sans text-xs italic`}>
+                        Step 1 initializes Count[0..{n - 1}] = 0. Click <strong>Next Step ▶</strong> to start pairwise comparisons!
+                      </td>
+                    </tr>
+                  ) : (
+                  comps.slice(0, maxC).map((c, idx) => (
                     <tr
                       key={idx}
                       className={`transition ${
@@ -7718,22 +7883,23 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1 font-bold`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold`}>
                         {idx + 1}
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-3 py-1 font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
-                        A[{c.i}] vs A[{c.j}]
+                      <td className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1.5 sm:px-2.5 py-1 font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
+                        A[{c.i}],A[{c.j}]
                       </td>
-                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left font-sans' : 'border-black text-left font-sans'} px-4 py-1 font-bold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
+                      <td className={`border ${isDarkSheet ? 'border-slate-800 text-left font-sans' : 'border-black text-left font-sans'} px-2 sm:px-3 py-1 font-bold whitespace-normal leading-snug ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
                         {c.winner}
                       </td>
                       {c.cSnap.map((cnt, k) => (
-                        <td key={k} className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-2 py-1 font-extrabold ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
+                        <td key={k} className={`border ${isDarkSheet ? 'border-slate-800' : 'border-black'} px-1 sm:px-2 py-1 font-extrabold ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
                           {cnt}
                         </td>
                       ))}
                     </tr>
-                  ))}
+                  ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -7833,6 +7999,37 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
     const maxStep = showAllExamSteps ? steps.length - 1 : safeStepIdx;
 
+    const handleMobileSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length === 1) {
+        touchStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+        };
+      }
+    };
+
+    const handleMobileSheetClick = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (typeof window === 'undefined') return;
+      const isMobileOrTouch =
+        window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+      if (!isMobileOrTouch || practiceMode || showAllExamSteps || safeStepIdx >= steps.length - 1) {
+        return;
+      }
+      if (window.getSelection()?.toString()) return;
+
+      const targetEl = e.target as HTMLElement | null;
+      if (
+        targetEl?.closest(
+          'button, a, input, select, textarea, summary, label, [role="button"], [data-no-tap-next]'
+        )
+      ) {
+        return;
+      }
+
+      setIsPlaying(false);
+      setCurrentStepIdx((p) => Math.min(steps.length - 1, p + 1));
+    };
+
     return (
       <div className={`rounded-2xl border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-slate-400 bg-white text-black'} shadow-2xl overflow-hidden`}>
         {/* Top Exam Sheet Control Ribbon */}
@@ -7902,7 +8099,26 @@ export const TraceView: React.FC<TraceViewProps> = ({
         </div>
 
         {/* Main Exam Sheet Body */}
-        <div className="p-5 sm:p-8 space-y-6">
+        <div
+          className="p-3 sm:p-5 lg:p-6 space-y-6"
+          onTouchStart={handleMobileSheetTouchStart}
+          onTouchEnd={(e) => {
+            if (touchStartRef.current && e.changedTouches.length === 1) {
+              const dx = Math.abs(e.changedTouches[0].clientX - touchStartRef.current.x);
+              const dy = Math.abs(e.changedTouches[0].clientY - touchStartRef.current.y);
+              if (dx > 12 || dy > 12) {
+                touchStartRef.current = null;
+              }
+            }
+          }}
+          onClick={(e) => {
+            if (touchStartRef.current === null && window.matchMedia?.('(pointer: coarse)').matches) {
+              return;
+            }
+            touchStartRef.current = null;
+            handleMobileSheetClick(e);
+          }}
+        >
           {/* 1. Official KAU Question Header & Problem Statement */}
           <div className={`space-y-3 border-b-2 ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} pb-5`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -7995,7 +8211,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="w-full sm:w-auto flex items-center gap-2">
                 <button
                   type="button"
                   disabled={safeStepIdx <= 0}
@@ -8003,7 +8219,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     setIsPlaying(false);
                     setCurrentStepIdx((p) => Math.max(0, p - 1));
                   }}
-                  className={`rounded border px-3 py-1 font-mono text-xs font-bold transition disabled:opacity-40 cursor-pointer ${
+                  className={`flex-1 sm:flex-none rounded border px-3 py-1.5 sm:py-1 font-mono text-xs font-bold transition disabled:opacity-40 cursor-pointer ${
                     isDarkSheet
                       ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                       : 'border-slate-400 bg-white text-black hover:bg-slate-100'
@@ -8018,11 +8234,16 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     setIsPlaying(false);
                     setCurrentStepIdx((p) => Math.min(steps.length - 1, p + 1));
                   }}
-                  className="rounded bg-[#dc2626] px-3.5 py-1 font-mono text-xs font-bold text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
+                  className="flex-1 sm:flex-none rounded bg-[#dc2626] px-3.5 py-1.5 sm:py-1 font-mono text-xs font-bold text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
                 >
                   Next Step ▶
                 </button>
               </div>
+              {safeStepIdx < steps.length - 1 && !showAllExamSteps && (
+                <div className="w-full sm:hidden text-center font-mono text-[10px] font-semibold opacity-75">
+                  Tip: Tap anywhere on the exam sheet for Next Step ▶
+                </div>
+              )}
             </div>
           </div>
 
@@ -8094,7 +8315,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 <div className={`font-serif text-sm font-bold underline ${isDarkSheet ? 'text-white' : 'text-black'}`}>
                   Calculations &amp; Step-by-Step Trace (Steps 1 to {maxStep + 1}):
                 </div>
-                <div className="space-y-2.5 font-mono text-xs sm:text-sm">
+                <div className="space-y-2.5 font-mono text-xs sm:text-sm" data-no-tap-next="true">
                   {steps.slice(0, maxStep + 1).map((st, idx) => {
                     const isCurr = idx === safeStepIdx && !showAllExamSteps;
                     const useVerticalInstructorTrace = Boolean(
@@ -8140,7 +8361,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
           {/* Conceptual / Analytical Sub-Questions on Exam/Assignment Sheet (Click-to-Reveal) */}
           {activeExample?.examSimulation?.conceptualSubQuestions &&
             activeExample.examSimulation.conceptualSubQuestions.length > 0 && (
-              <div className={`mt-4 rounded-xl border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-950/70' : 'border-slate-300 bg-slate-50'} p-4 space-y-3`}>
+              <div
+                data-no-tap-next="true"
+                className={`mt-4 rounded-xl border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-950/70' : 'border-slate-300 bg-slate-50'} p-4 space-y-3`}
+              >
                 <div className={`font-serif text-sm font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
                   Additional Conceptual / Comparison Questions (Click to Reveal):
                 </div>

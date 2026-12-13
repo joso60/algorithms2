@@ -987,7 +987,7 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           examTitle: 'Winter 2023 Make-Up Final Exam — Question 3(b)',
           marks: '8 Marks',
           questionText:
-            'Apply Dijkstra’s algorithm to find the shortest path from source vertex a to all other vertices in the 9-vertex undirected graph (a..i). Notice how Dijkstra’s Shortest-Path Tree differs from Prim’s MST on the exact same graph!',
+            'Apply Dijkstra’s algorithm to find the shortest path from source vertex a to all other vertices in the 9-vertex undirected graph (a..i).',
           subQuestions: [
             '(a) Trace all 9 extractions from Q and compare cumulative distances d_{u*} + w(u*, u) < d_u.',
           ],

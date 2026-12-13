@@ -702,7 +702,7 @@ export function generateHorspoolSteps(text: string, pattern: string): TraceStep[
   if (n === 0 || m === 0 || m > n) return [];
 
   const shiftMap = computeHorspoolShiftTable(P);
-  const uniqueChars = Array.from(new Set((P + T).split(''))).sort();
+  const uniqueChars = Array.from(new Set(P.split(''))).sort();
   const displayCols = [...uniqueChars, 'Other (*)'];
 
   const buildShiftVisualTable = (highlightChar?: string): VisualTable => ({
@@ -921,7 +921,7 @@ export function generateBoyerMooreSteps(text: string, pattern: string): TraceSte
 
   const t1Map = computeHorspoolShiftTable(P);
   const d2Rows = computeGoodSuffixTable(P);
-  const uniqueChars = Array.from(new Set((P + T).split(''))).sort();
+  const uniqueChars = Array.from(new Set(P.split(''))).sort();
   const displayCols = [...uniqueChars, 'Other (*)'];
 
   const buildBMPreTables = (highlightChar?: string, highlightK?: number): VisualTable[] => [

@@ -390,7 +390,7 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
           examTitle: 'Spring 2021 MidTerm Q1 & Fall 2025 MidTerm Q1',
           marks: '10 Marks',
           questionText:
-            'Sort the character array A = [b, c, d, c, b, a, a, b] from the bounded alphabet {a, b, c, d} using Distribution Counting Sort. Show the Frequency row, Distribution array D[0..3], and every step of the right-to-left placement loop (i = 7 downto 0).',
+            'Sort the elements b, c, d, c, b, a, a, b using distribution counting sort algorithm. Also show the frequency and distribution arrays as well as the sorted array after each iteration.',
           subQuestions: [
             '(a) Compute frequencies for {a, b, c, d}: [2, 3, 2, 1] and cumulative distribution D = [2, 5, 7, 8].',
             '(b) Trace each iteration i = 7 downto 0 showing the updated D array and S[0..7] placement.',
@@ -779,7 +779,7 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
           examTitle: 'Fall 2025 Final Exam — Question 1(b)',
           marks: '6 Marks',
           questionText:
-            'Apply Horspool’s algorithm to search for the pattern P = "BAOBAB" in the text T = "BARD_LOVED_BAOBAB_BANANAS". Construct the Shift Table t(c) and show all pattern alignments, character comparisons, and shift distances.',
+            "Given:\nPattern: BAOBAB\nText: BARD LOVED BAOBAB BANANAS\n(a) Construct the shift table for the pattern using Horspool's algorithm. (2 pts)\n(b) Demonstrate step-by-step how Horspool's algorithm searches for the pattern in the given text, clearly showing shift decisions. (6 pts)\n(c) Briefly analyze why input enhancement improves efficiency compared to the brute-force string matching algorithm. (1 pt)",
         },
       },
       {
@@ -885,7 +885,7 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
           examType: 'Slide Exercise',
           slideExerciseSource: 'Lecture 04, Slide 66',
           marks: 'Slide Exercise',
-          questionText: 'Apply Horspool\'s algorithm to construct the shift table for P = "HAPPY" (H:4, A:3, P:1, Y:5, _:5) and search in T = "HAPPY_HAPPIEST_HAPPY".',
+          questionText: 'Apply Horspool\'s algorithm to construct the shift table for P = "HAPPY" and search in T = "HAPPY_HAPPIEST_HAPPY".',
         },
       },
       {

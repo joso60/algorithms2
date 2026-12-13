@@ -37,6 +37,7 @@ export type AlgorithmId =
   | 'max-flow'
   | 'bipartite-matching'
   | 'stable-marriage'
+  | 'p-np-complete'
   | 'backtracking'
   | 'branch-and-bound';
 
