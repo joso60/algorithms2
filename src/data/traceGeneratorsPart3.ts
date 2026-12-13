@@ -53,6 +53,24 @@ function getGraphNodePositions(
     return res;
   }
 
+  // 2b. Spring 2021 Final Exam Q2: 7-vertex graph (a, b, c, d, e, f, g) with g in the center
+  if (lowerKey === 'a,b,c,d,e,f,g') {
+    const map: Record<string, { x: number; y: number }> = {
+      a: { x: 10, y: 50 },
+      b: { x: 32, y: 16 },
+      c: { x: 68, y: 16 },
+      d: { x: 90, y: 50 },
+      e: { x: 68, y: 84 },
+      f: { x: 32, y: 84 },
+      g: { x: 50, y: 50 },
+    };
+    const res: Record<string, { x: number; y: number }> = {};
+    nodes.forEach((v) => {
+      res[v] = map[v.toLowerCase()] || { x: 50, y: 50 };
+    });
+    return res;
+  }
+
   // 3. 5-vertex Graph (a, b, c, d, e):
   //    - If 'e' is connected to 'a' or has degree >= 3 (Fall 2025 CFE Final Q3a center-e square graph),
   //      place a,b,c,d at the 4 corners and e in the exact center (50, 50)!
@@ -2279,6 +2297,147 @@ export function generateHuffmanSteps(
       },
       tables,
     });
+  }
+
+  return steps;
+}
+
+// ============================================================================
+// 24. ACTIVITY SELECTION (GREEDY: Recursive-Activity-Selector) — Fall 2020 Final Q5
+// ============================================================================
+export function generateActivitySelectionSteps(
+  sStr: string,
+  fStr: string
+): TraceStep[] {
+  const sArr = sStr
+    .split(/[\s,]+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => (x === '-' || x === '—' ? 0 : Number(x)));
+  const fArr = fStr
+    .split(/[\s,]+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => Number(x));
+
+  const len = Math.min(sArr.length, fArr.length);
+  if (len < 2) return [];
+  const jInit = len;
+
+  const steps: TraceStep[] = [];
+  const selectedIndices: number[] = [];
+
+  const makeActivityTable = (curI: number, curM: number, activeId: string): VisualTable => ({
+    id: `act-${activeId}`,
+    title: 'Activities Table (Sorted by Finish Time fᵢ)',
+    colHeaders: Array.from({ length: len }, (_, k) => `i = ${k}`),
+    rowHeaders: ['sᵢ', 'fᵢ'],
+    rows: [
+      Array.from({ length: len }, (_, k) => ({
+        value: k === 0 ? '-' : sArr[k],
+        state: selectedIndices.includes(k)
+          ? 'path'
+          : k === curM
+            ? 'compare'
+            : k === curI
+              ? 'active'
+              : 'default',
+      })),
+      Array.from({ length: len }, (_, k) => ({
+        value: fArr[k],
+        state: selectedIndices.includes(k)
+          ? 'path'
+          : k === curM
+            ? 'compare'
+            : k === curI
+              ? 'active'
+              : 'default',
+      })),
+    ],
+  });
+
+  // Step 0: Initial blank state (nothing solved yet)
+  steps.push({
+    stepNumber: 1,
+    codeLine: 1,
+    title: `Initial Call: Recursive-Activity-Selector(s, f, 0, ${jInit})`,
+    explanation: `Set up initial parameters: i = 0, j = ${len - 1} + 1 = ${jInit}. Click Next Step to execute each recursive call and while-loop check.`,
+    formula: `i = 0,  j = n + 1 = ${jInit}   |   Click Next Step to start tracing`,
+    variables: { i: 0, j: jInit, Selected: '∅' },
+    tables: [makeActivityTable(-1, -1, 'init')],
+  });
+
+  let i = 0;
+  let callNum = 1;
+  while (i < jInit) {
+    let m = i + 1;
+    const callLines: string[] = [
+      `i = ${i},`,
+      `j = ${callNum === 1 ? `n + 1 = ${jInit}` : `${jInit}`}`,
+      `m ← i + 1 ← ${i} + 1 = ${m}`,
+    ];
+
+    while (m < jInit && sArr[m] < fArr[i]) {
+      callLines.push(
+        `m < j (${m} < ${jInit}) and s_${m} < f_${i} (Yes ${sArr[m]} < ${fArr[i]})`
+      );
+      m = m + 1;
+      callLines.push(`m ← m + 1 ← ${m - 1} + 1 = ${m}   //We are still inside while loop`);
+    }
+
+    if (m < jInit) {
+      const rel = sArr[m] === fArr[i] ? `${sArr[m]}=${fArr[i]}` : `${sArr[m]}>${fArr[i]}`;
+      callLines.push(
+        `m < j (${m} < ${jInit}) and s_${m} < f_${i} (But ${rel})   //We come out of while loop`
+      );
+      callLines.push(`if m < j (${m} < ${jInit})`);
+      callLines.push(`return {a_${m}} U Recursive-Activity-Selector (s, f, ${m}, ${jInit})`);
+      selectedIndices.push(m);
+      steps.push({
+        stepNumber: steps.length + 1,
+        codeLine: 5,
+        title: `Call #${callNum}: (i = ${i}, j = ${jInit}) → Select a${m} (s_${m}=${sArr[m]} ≥ f_${i}=${fArr[i]})`,
+        explanation: callLines.join('\n'),
+        formula: `return {a_${m}} ∪ Recursive-Activity-Selector(s, f, ${m}, ${jInit})`,
+        variables: {
+          i,
+          j: jInit,
+          m,
+          's_m vs f_i': `${sArr[m]} ≥ ${fArr[i]}`,
+          Selected: `{ ${selectedIndices.map((idx) => `a_${idx}`).join(', ')} }`,
+        },
+        tables: [makeActivityTable(i, m, `call-${callNum}`)],
+      });
+      i = m;
+      callNum++;
+    } else {
+      callLines.push(`m < j (${jInit} < ${jInit})   //False, we cannot run while loop`);
+      callLines.push(`if m < j (${jInit} < ${jInit})   //False`);
+      callLines.push(`return Ø`);
+      callLines.push(`So, recursion finishes.`);
+      callLines.push(
+        `Hence, the largest set of mutually compatible activities = { ${selectedIndices
+          .map((idx) => `a_${idx}`)
+          .join(' , ')} }`
+      );
+      steps.push({
+        stepNumber: steps.length + 1,
+        codeLine: 7,
+        title: `Call #${callNum} (Base Case): (i = ${i}, j = ${jInit}) → m = ${m} ⇒ return Ø`,
+        explanation: callLines.join('\n'),
+        formula: `Largest compatible set = { ${selectedIndices.map((idx) => `a_${idx}`).join(', ')} }`,
+        variables: {
+          i,
+          j: jInit,
+          m,
+          Status: 'Recursion Finishes',
+          FinalSet: `{ ${selectedIndices.map((idx) => `a_${idx}`).join(', ')} }`,
+        },
+        tables: [makeActivityTable(i, -1, `done`)],
+        outputString: `{ ${selectedIndices.map((idx) => `a_${idx}`).join(', ')} }`,
+      });
+      break;
+    }
   }
 
   return steps;

@@ -90,8 +90,9 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
       },
       {
         id: 'simplex-student-ex1',
-        name: 'Lecture 21 Slide 132 Student Exercise 01: Maximize P = 2x + 3y',
-        badge: 'Slide Example',
+        name: 'Slide Exercise: Lecture 21 (Slide 132) — Maximize P = 2x + 3y',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 21 (Slide 132)',
         description:
           'Student Exercise 01 from Lecture 21 Slide 132: Maximize P = 2x + 3y subject to 2x + y ≤ 4, x + 2y ≤ 5, x, y ≥ 0. Optimal solution: x = 1, y = 2, P = 8.',
         inputSummary: 'Max P = 2x + 3y | s.t. 2x + y ≤ 4, x + 2y ≤ 5',
@@ -102,11 +103,19 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           varNames: 'x, y',
           slackNames: 'u, v',
         },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 21 (Slide 132) — Exercise 01',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 21, Slide 132',
+          marks: 'Slide Exercise',
+          questionText: 'Maximize P = 2x + 3y subject to 2x + y <= 4, x + 2y <= 5, x >= 0, y >= 0 using the Simplex Method.',
+        },
       },
       {
         id: 'simplex-student-ex2',
-        name: 'Lecture 21 Slide 133 Student Exercise 02: Minimize Z = 3x + 2y (Dual Transpose)',
-        badge: 'Slide Example',
+        name: 'Slide Exercise: Lecture 21 (Slide 133) — Minimize Z = 3x + 2y',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 21 (Slide 133)',
         description:
           'Student Exercise 02 from Lecture 21 Slide 133: Minimize Z = 3x + 2y subject to 2x + y ≥ 6, x + y ≥ 4, x, y ≥ 0. Solved via Dual Transpose to find Z = 10 at x = 2, y = 2.',
         inputSummary: 'Min Z = 3x + 2y | s.t. 2x + y ≥ 6, x + y ≥ 4 (Answer: Z=10 at x=2, y=2)',
@@ -116,6 +125,13 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           constraints: '2, 1 >= 6; 1, 1 >= 4',
           varNames: 'x, y',
           slackNames: 's, t',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 21 (Slide 133) — Exercise 02',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 21, Slide 133',
+          marks: 'Slide Exercise',
+          questionText: 'Minimize Z = 3x + 2y subject to 2x + y >= 6, x + y >= 4, x >= 0, y >= 0 using the Dual Simplex Transpose Method.',
         },
       },
       {
@@ -293,6 +309,32 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
       examNote:
         'Exam Favorite (Fall 2025 Final Q4 & Winter 2023 Final Q4): Remember that Simplex "inspects only a small fraction of extreme points" in practice, and know the 3 requirements of Standard Form + 5 Steps (Step 0 to Step 4).',
     },
+    slideTextExercises: [
+      {
+        id: 'lp-slide-56-unbounded',
+        sourceLabel: 'Slide Exercise: Lecture 19 (Slides 56–57)',
+        question:
+          'Exercise (Geometric LP): What does an UNBOUNDED feasible region mean in Linear Programming? Does it guarantee that a maximization objective has no finite optimal solution?',
+        answerSteps: [
+          '1. An unbounded feasible region extends infinitely in at least one direction.',
+          '2. If the objective function can increase indefinitely along an unbounded ray inside the feasible region, the problem is Unbounded (no finite maximum exists).',
+          '3. However, if we are minimizing (or if the objective contour moves opposite to the unbounded direction), a bounded optimal extreme point can still exist!',
+        ],
+        finalAnswer: 'Unbounded feasible region means infinitely many points satisfy constraints; optimal value is unbounded iff the objective improves indefinitely along that ray.',
+      },
+      {
+        id: 'lp-slide-71-infeasible',
+        sourceLabel: 'Slide Exercise: Lecture 19 (Slides 71–72)',
+        question:
+          'Exercise: What are the three possible outcomes when solving any Linear Programming (LP) problem geometrically or by Simplex?',
+        answerSteps: [
+          '1. Unique (or Alternative Multiple) Optimal Solution(s) at an extreme point / edge of the convex feasible polygon.',
+          '2. Infeasible: No point satisfies all constraints simultaneously (empty feasible region).',
+          '3. Unbounded: The feasible region allows arbitrarily good objective values (∞ for max, −∞ for min).',
+        ],
+        finalAnswer: 'Unique / Multiple Finite Optimal Solution(s), Infeasible (empty region), or Unbounded objective.',
+      },
+    ],
   },
 
   // ============================================================================
@@ -328,11 +370,11 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     examples: [
       {
         id: 'maxflow-fall2025-cfe-q4',
-        name: 'Fall 2025 Final Exam (CFE Q4): 6-Vertex Network (Loops 1–19, Max Flow = 10)',
+        name: 'Fall 2025 Final Exam (CFE Q4): 6-Vertex Network (Informal Max Flow = 10)',
         badge: 'Past Exam',
         description:
-          'Exact 6-point question from Fall 2025 Final Exam (CFE Q4): Apply the Shortest-Augmenting-Path algorithm on the 6-vertex network (source = 1, sink = 6) with capacities (1,2):5, (1,3):6, (2,4):4, (2,5):2, (3,4):7, (4,6):8, (5,6):4. Traces all 4 augmentations (+4, +1, +4, +1) including backward edge (2,4) with label 4⁻ to reach Maximum Flow = 10!',
-        inputSummary: 'Fall 2025 Final Q4: 6 vertices (1..6), 4 Augmenting Paths → Max Flow = 10',
+          'Exact 6-point question from Fall 2025 Final Exam (CFE Q4) solved via the Informal Augmenting-Path Method: Apply augmenting paths from source 1 to sink 6 with capacities (1,2):5, (1,3):6, (2,4):4, (2,5):2, (3,4):7, (4,6):8, (5,6):4 (+4, +1, +4, +1 using backward edge 4<-2) to reach Maximum Flow = 10.',
+        inputSummary: 'Fall 2025 Final Q4: 6 vertices (1..6), 4 Informal Augmenting Paths → Max Flow = 10',
         customInputDefaults: {
           edges: '1-2:5, 1-3:6, 2-4:4, 2-5:2, 3-4:7, 4-6:8, 5-6:4',
           source: '1',
@@ -344,19 +386,19 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           examType: 'Final',
           marks: '6 Marks',
           questionStatement:
-            'Apply the max-flow algorithm (shortest-augmenting path) on the following graph to find the maximum flow value, where the source vertex is 1 and the sink vertex is 6.\nEdges & Capacities: (1→2): 5, (1→3): 6, (2→4): 4, (2→5): 2, (3→4): 7, (4→6): 8, (5→6): 4.\nHint: The algorithm is provided and the solution is partially given across 10 steps (Loops 1 to 19). Fill in the gaps in each step to determine the flow x_{ij}/u_{ij} on each edge, the labels (l_j, i±) on each vertex, the Queue Q, and the final maximum flow value.',
+            'Apply the informal augmenting-path max-flow method on the following flow network to find the maximum flow value, where the source vertex is 1 and the sink vertex is 6.\nEdges & Capacities: (1->2): 5, (1->3): 6, (2->4): 4, (2->5): 2, (3->4): 7, (4->6): 8, (5->6): 4.\nAt each step, pick an augmenting path from 1 to 6, compute its bottleneck capacity, update edge flows (+ on forward edges, - on backward edges), and verify optimality with the Min-Cut.',
           subQuestions: [
-            'Box 1–3 (Loops 1–4): Initialize Q = {1}, label 2:(5,1⁺), 3:(6,1⁺), 4:(4,2⁺), 5:(2,2⁺), 6:(4,4⁺). Augment path 1→2→4→6 by l₆ = 4.',
-            'Box 4–5 (Loops 5–8): Reinitialize Q = {1}, label 2:(1,1⁺), 3:(6,1⁺), 5:(1,2⁺), 4:(6,3⁺), 6:(1,5⁺). Augment path 1→2→5→6 by l₆ = 1.',
-            'Box 6–7 (Loops 9–11): Reinitialize Q = {1}, label 3:(6,1⁺), 4:(6,3⁺), 6:(4,4⁺) and 2:(4,4⁻). Augment path 1→3→4→6 by l₆ = 4.',
-            'Box 8–9 (Loops 12–16): Reinitialize Q = {1}, label 3:(2,1⁺), 4:(2,3⁺), backward edge 2:(2,4⁻), 5:(1,2⁺), 6:(1,5⁺). Augment path 1→3→4←2→5→6 by l₆ = 1 (reducing x_{24} from 4 to 3!).',
-            'Box 10 (Loops 17–19): Reinitialize Q = {1}, label 3:(1,1⁺), 4:(1,3⁺), 2:(1,4⁻), then Q = {} → Stop! Maximum Flow = 10.',
+            'Step 1: Path 1 -> 2 -> 4 -> 6 with bottleneck delta = min(5, 4, 8) = 4. Total Flow = 4.',
+            'Step 2: Path 1 -> 2 -> 5 -> 6 with bottleneck delta = min(1, 2, 4) = 1. Total Flow = 5.',
+            'Step 3: Path 1 -> 3 -> 4 -> 6 with bottleneck delta = min(6, 7, 4) = 4. Total Flow = 9.',
+            'Step 4: Path 1 -> 3 -> 4 <- 2 -> 5 -> 6 (backward edge on 2->4 reduces flow from 4 to 3) with bottleneck delta = min(2, 3, 4, 1, 3) = 1. Total Flow = 10.',
+            'Step 5: No more augmenting paths from 1 to 6! Verify Min-Cut ({1, 2, 3, 4}, {5, 6}) or capacity cut = 10 = Max Flow.',
           ],
           requiredStepsGuide: [
-            '1. At each BFS wave, start with source 1 labeled (∞, −) and Q = {1}.',
-            '2. Dequeue i = Front(Q): scan forward edges (i→j) with r_{ij} = u_{ij} − x_{ij} > 0 and label j with (min(l_i, r_{ij}), i⁺); scan backward edges (j→i) with x_{ji} > 0 and label j with (min(l_i, x_{ji}), i⁻).',
-            '3. As soon as sink 6 is labeled, trace parent labels backward from 6 to 1: add l₆ on forward edges (+) and subtract l₆ on backward edges (−).',
-            '4. Erase all labels except source (∞, −), reset Q = {1}, and repeat until Q becomes empty without labeling sink 6.',
+            '1. Initialize all edge flows x_{ij} = 0 / u_{ij}.',
+            '2. Repeatedly find any valid augmenting path from source 1 to sink 6 using unsaturated forward edges (r = cap - flow > 0) or backward edges carrying flow (flow > 0).',
+            '3. Compute the bottleneck delta = min residual capacity along the path and update every edge along the path (+delta forward, -delta backward).',
+            '4. Stop when no path from 1 to 6 exists and confirm Max Flow = 10 equals Min-Cut capacity.',
           ],
         },
       },
@@ -372,6 +414,29 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           source: '1',
           sink: '6',
           preset: 'slide-ex1',
+        },
+      },
+      {
+        id: 'maxflow-assignment-3-q1',
+        name: 'Assignment 3 · Q1 (Max Flow = 10, Min-Cut Verification)',
+        badge: 'Assignment',
+        assignmentNumber: 3,
+        description:
+          'Lab Quiz / Assignment 3 Question 1: Apply the augmenting path method to find the maximum flow from source 1 to sink 6 (flow/capacity notation) and verify via Min-Cut.',
+        inputSummary: 'V={1..6}, Edges: 1-2:5, 1-3:6, 2-4:4, 2-5:2, 3-4:7, 4-6:8, 5-6:4 → Max Flow = 10',
+        customInputDefaults: {
+          edges: '1-2:5, 1-3:6, 2-4:4, 2-5:2, 3-4:7, 4-6:8, 5-6:4',
+          source: '1',
+          sink: '6',
+          preset: 'fall2025-q4',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 3 — Question 1 (Maximum Flow Problem)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 3',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'The Maximum-Flow Problem\nApply the augmenting path method to find the maximum flow from source (vertex 1) to sink (vertex 6) in the network below:\nDirected Edges & Capacities: (1->2): 5, (1->3): 6, (2->4): 4, (2->5): 2, (3->4): 7, (4->6): 8, (5->6): 4.\n1. Show all augmenting paths found in order (using flow/capacity notation on edges).\n2. Clearly indicate residual graph updates (including backward edges if needed).\n3. Verify optimality by identifying the minimum cut and its capacity.',
         },
       },
     ],
@@ -572,6 +637,38 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           edges: 'v1-u1, v1-u2, v2-u1, v3-u2, v3-u3',
           initialM: 'v1-u1, v3-u2',
           preset: 'slide-6v',
+        },
+      },
+      {
+        id: 'matching-assignment-3-q3',
+        name: 'Assignment 3 · Q3 (TA1..TA5 & Lab L1..L4 Bipartite Matching)',
+        badge: 'Assignment',
+        assignmentNumber: 3,
+        description:
+          'Lab Quiz / Assignment 3 Question 3: Model TA-to-Lab assignment as Maximum Bipartite Matching and trace augmenting paths to assign all 4 labs (|M| = 4).',
+        inputSummary: 'V1={TA1..TA5}, V2={L1..L4}, 9 Edges → Maximum Matching |M| = 4',
+        customInputDefaults: {
+          v1: 'TA1, TA2, TA3, TA4, TA5',
+          v2: 'L1, L2, L3, L4',
+          edges: 'TA1-L1, TA1-L2, TA2-L1, TA2-L3, TA3-L2, TA3-L4, TA4-L3, TA5-L3, TA5-L4',
+          initialM: '',
+          preset: 'custom',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 3 — Question 3 (Maximum Bipartite Matching)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 3',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'Maximum Matching in Bipartite Graphs\nA university department needs to assign 5 teaching assistants (TA1..TA5) to 4 lab sessions (L1..L4), based on the following qualifications:\n- TA1 can teach L1, L2\n- TA2 can teach L1, L3\n- TA3 can teach L2, L4\n- TA4 can teach L3\n- TA5 can teach L3, L4\n\n1. Model this problem as a bipartite graph.\n2. Using augmenting paths, find the maximum matching (assigning each lab to a unique TA).\n3. Is this matching complete (assigning all labs)? If yes, present the final assignment.',
+          conceptualSubQuestions: [
+            {
+              label: '3. Complete Assignment Answer',
+              prompt: 'Is this matching complete (assigning all 4 labs)? Present the final assignment.',
+              answer:
+                'Yes! Maximum matching size |M| = 4 assigns all 4 labs to unique TAs (e.g., M = {(TA1, L2), (TA2, L1), (TA4, L3), (TA3, L4)} or {(TA1, L1), (TA3, L2), (TA4, L3), (TA5, L4)}; one TA remains unassigned since |V1| = 5 > |V2| = 4).',
+            },
+          ],
         },
       },
     ],
@@ -917,6 +1014,20 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
       examNote:
         'Exam Tip (Fall 2020 Final Q6 & Spring 2021 Final Q6): Remember that Gale-Shapley is Man-Optimal, gender bias cannot be removed, and checking whether a given matching is stable takes Θ(n²) time.',
     },
+    slideTextExercises: [
+      {
+        id: 'marriage-slide-35-uniqueness',
+        sourceLabel: 'Slide Exercise: Lecture 24 (Slide 35)',
+        question:
+          'Exercise: Are stable matchings always unique for a given preference instance? When Men propose (Gale-Shapley), which group gets its best possible stable partners, and can gender bias be avoided?',
+        answerSteps: [
+          '1. NO — a preference instance can have multiple distinct stable matchings.',
+          '2. When men propose, Gale-Shapley ALWAYS outputs the unique Man-Optimal (and simultaneously Woman-Pessimal) stable matching regardless of proposal order.',
+          '3. Gender bias cannot be completely eliminated by any stable matching algorithm unless the stable matching is unique (man-optimal = woman-optimal).',
+        ],
+        finalAnswer: 'Not unique; man-proposing Gale-Shapley is uniquely Man-Optimal (Woman-Pessimal), so gender bias toward the proposing group cannot be avoided in general.',
+      },
+    ],
   },
 
   // ============================================================================
@@ -1025,8 +1136,9 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
       },
       {
         id: 'bt-slide-subset-ex2',
-        name: 'Lecture 25 Slide 91 Student Exercise: Subset-Sum S = {3, 5, 6, 7}, d = 15',
-        badge: 'Slide Example',
+        name: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum S = {3, 5, 6, 7}, d = 15',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 25 (Slide 91)',
         description:
           'Complete trace of Lecture 25 Slide 91 Exercise: S = {3, 5, 6, 7}, d = 15. Shows pruning at {3,5,6} (14+7 > 15), {3,6} (9+7 > 15), and Without 3 (0+18 > 15 → branch, then < 15 pruned), finding {3, 5, 7} = 15.',
         inputSummary: 'Lecture 25 Slide 91: S = {3, 5, 6, 7}, d = 15 → {3, 5, 7}',
@@ -1035,6 +1147,13 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           setS: '3, 5, 6, 7',
           targetD: '15',
           stopAtFirst: 'false',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 25, Slide 91',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Backtracking to solve the Subset-Sum problem for set S = {3, 5, 6, 7} and target d = 15. Draw the state-space tree showing pruning conditions and solutions.',
         },
       },
       {
@@ -1397,5 +1516,21 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
       examNote:
         'Exam Favorite (Fall 2025 CFE Q5b): Always sort items by ratio vᵢ/wᵢ in decreasing order FIRST, and remember to use the NEXT item’s ratio (v_{i+1}/w_{i+1}) when calculating ub at level i!',
     },
+    slideTextExercises: [
+      {
+        id: 'bb-slide-p-np-npc',
+        sourceLabel: 'Slide Exercise: Lecture 26 (P, NP & NP-Complete Review)',
+        question:
+          'Exercise: Distinguish among Decision Problems, Class P, Class NP, and NP-Complete problems. Why do Backtracking and Branch-and-Bound exist for NP-hard / NP-Complete problems?',
+        answerSteps: [
+          '1. Decision Problem: A problem with a yes/no answer (used to define complexity classes P, NP, NPC).',
+          '2. Class P: Decision problems solvable by a deterministic algorithm in polynomial time O(n^k).',
+          '3. Class NP: Decision problems whose "yes" certificates can be VERIFIED in polynomial time (nondeterministically solvable in polynomial time). Clearly P ⊆ NP.',
+          '4. NP-Complete: Problems in NP to which every other problem in NP can be reduced in polynomial time (e.g., SAT/3-SAT, Hamiltonian Circuit, Subset-Sum decision, Knapsack decision).',
+          '5. Since no polynomial-time exact algorithm is known for NP-Complete problems, Backtracking & Branch-and-Bound prune the exponential state space to make practical instances solvable.',
+        ],
+        finalAnswer: 'P = deterministic polynomial time; NP = polynomial-time verifiable; NPC = hardest problems in NP (every NP problem reduces to them in polynomial time).',
+      },
+    ],
   },
 ];

@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import type { AlgorithmMeta, ModuleCategory } from '../types/algorithm';
 import {
+  EXTRA_DESIGN_QUESTIONS,
+  type ArchiveDesignQuestion,
+} from '../data/assignmentsAndSlidesData';
+import {
   Compass,
   Layers,
   Database,
@@ -1023,18 +1027,7 @@ const PARADIGM_MASTER_DATA: Record<ModuleCategory, ParadigmMasterData> = {
   },
 };
 
-interface PastExamDesignQuestion {
-  id: string;
-  examType: 'M' | 'F';
-  examPaper: string;
-  marks: string;
-  paradigm: ModuleCategory;
-  title: string;
-  questionPrompt: string;
-  howToSolveSteps: string[];
-  officialSolution: string;
-  codeOrFormula: string;
-}
+interface PastExamDesignQuestion extends ArchiveDesignQuestion {}
 
 const PAST_EXAM_DESIGN_QUESTIONS: PastExamDesignQuestion[] = [
   {
@@ -1393,23 +1386,34 @@ while mid ≤ high do
   },
 ];
 
+const ALL_DESIGN_QUESTIONS: PastExamDesignQuestion[] = [
+  ...EXTRA_DESIGN_QUESTIONS.filter((q) => q.examType === 'A'),
+  ...PAST_EXAM_DESIGN_QUESTIONS,
+  ...EXTRA_DESIGN_QUESTIONS.filter((q) => q.examType !== 'A'),
+];
+
 export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
   // Default to the paradigm category of the currently selected sidebar algorithm,
   // but allow the user to freely switch between the 6 Core Course Paradigms!
   const [selectedParadigm, setSelectedParadigm] = useState<ModuleCategory>(algorithm.category);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
-  const [examFilter, setExamFilter] = useState<'all' | 'M' | 'F' | 'paradigm'>('all');
+  const [examFilter, setExamFilter] = useState<'all' | 'A' | 'M' | 'F' | 'S' | 'paradigm'>('all');
+  const [revealedStepsById, setRevealedStepsById] = useState<Record<string, number>>({});
 
   useEffect(() => {
     setSelectedParadigm(algorithm.category);
   }, [algorithm.category]);
 
   const activeData = PARADIGM_MASTER_DATA[selectedParadigm];
-  const midtermDesignCount = PAST_EXAM_DESIGN_QUESTIONS.filter((q) => q.examType === 'M').length;
-  const finalDesignCount = PAST_EXAM_DESIGN_QUESTIONS.filter((q) => q.examType === 'F').length;
-  const filteredExamQuestions = PAST_EXAM_DESIGN_QUESTIONS.filter((q) => {
+  const assignmentDesignCount = ALL_DESIGN_QUESTIONS.filter((q) => q.examType === 'A').length;
+  const midtermDesignCount = ALL_DESIGN_QUESTIONS.filter((q) => q.examType === 'M').length;
+  const finalDesignCount = ALL_DESIGN_QUESTIONS.filter((q) => q.examType === 'F').length;
+  const slideDesignCount = ALL_DESIGN_QUESTIONS.filter((q) => q.examType === 'S').length;
+  const filteredExamQuestions = ALL_DESIGN_QUESTIONS.filter((q) => {
+    if (examFilter === 'A') return q.examType === 'A';
     if (examFilter === 'M') return q.examType === 'M';
     if (examFilter === 'F') return q.examType === 'F';
+    if (examFilter === 'S') return q.examType === 'S';
     if (examFilter === 'paradigm') return q.paradigm === selectedParadigm;
     return true;
   });
@@ -1903,7 +1907,13 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-indigo-300">
-                Past Exam Design Archive
+                Design Questions Archive
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F5C542]/15 border border-[#F5C542]/60 px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#F5C542]">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                  A
+                </span>
+                Assignment ({assignmentDesignCount}) · Lab Quiz Source
               </span>
               <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 font-mono text-xs font-extrabold text-amber-300">
                 M: {midtermDesignCount} Midterm
@@ -1911,12 +1921,15 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               <span className="rounded-md bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 font-mono text-xs font-extrabold text-rose-300">
                 F: {finalDesignCount} Final
               </span>
+              <span className="rounded-md bg-cyan-500/20 border border-cyan-500/40 px-2.5 py-0.5 font-mono text-xs font-extrabold text-cyan-300">
+                S: {slideDesignCount} Slide Exercises
+              </span>
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white mt-2">
-              Past Exam Design Questions
+              Assignments, Past Exam &amp; Slide Design Questions
             </h3>
             <p className="text-xs text-slate-300 mt-1">
-              Each question comes with a solving method and the full solution.
+              Step-by-step solutions start hidden so you can solve first, then reveal step by step.
             </p>
           </div>
 
@@ -1931,7 +1944,21 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                   : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
               }`}
             >
-              All Exam Qs ({PAST_EXAM_DESIGN_QUESTIONS.length})
+              All ({ALL_DESIGN_QUESTIONS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setExamFilter('A')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+                examFilter === 'A'
+                  ? 'border-[#F5C542] bg-[#F5C542]/20 text-[#F5C542]'
+                  : 'border-slate-800 bg-slate-950 text-[#F5C542]/90 hover:border-[#F5C542]/50'
+              }`}
+            >
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                A
+              </span>
+              Assignments ({assignmentDesignCount})
             </button>
             <button
               type="button"
@@ -1957,6 +1984,17 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
             </button>
             <button
               type="button"
+              onClick={() => setExamFilter('S')}
+              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+                examFilter === 'S'
+                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
+                  : 'border-slate-800 bg-slate-950 text-cyan-300/80 hover:border-slate-700'
+              }`}
+            >
+              Slide Exercises ({slideDesignCount})
+            </button>
+            <button
+              type="button"
               onClick={() => setExamFilter('paradigm')}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'paradigm'
@@ -1970,23 +2008,49 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
         </div>
 
         <div className="space-y-4">
-          {filteredExamQuestions.map((eq, idx) => (
+          {filteredExamQuestions.map((eq, idx) => {
+            const totalSteps = eq.howToSolveSteps.length;
+            const revealedCount = revealedStepsById[eq.id] ?? 0;
+            const allRevealed = revealedCount >= totalSteps;
+            const isAssignment = eq.examType === 'A';
+            const isSlideEx = eq.examType === 'S';
+
+            return (
             <div
               key={eq.id}
-              className="rounded-xl border border-slate-800 bg-slate-950/80 p-5 space-y-4 hover:border-slate-700 transition"
+              className={`rounded-xl border p-5 space-y-4 transition ${
+                isAssignment
+                  ? 'border-[#F5C542]/45 bg-slate-950/90 hover:border-[#F5C542]/70'
+                  : isSlideEx
+                  ? 'border-cyan-500/35 bg-slate-950/85 hover:border-cyan-400/60'
+                  : 'border-slate-800 bg-slate-950/80 hover:border-slate-700'
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/80 pb-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded px-2 py-0.5 font-mono text-xs font-extrabold ${
-                        eq.examType === 'F'
-                          ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
-                          : 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
-                      }`}
-                    >
-                      {eq.examType === 'F' ? `F #${idx + 1}: Final Exam` : `M #${idx + 1}: Midterm Exam`}
-                    </span>
+                    {isAssignment ? (
+                      <span className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-xs font-extrabold bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/60">
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                          A
+                        </span>
+                        Assignment {eq.assignmentNumber ?? ''} · Lab Quiz Source
+                      </span>
+                    ) : isSlideEx ? (
+                      <span className="rounded px-2 py-0.5 font-mono text-xs font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50">
+                        Slide Exercise
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded px-2 py-0.5 font-mono text-xs font-extrabold ${
+                          eq.examType === 'F'
+                            ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
+                            : 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
+                        }`}
+                      >
+                        {eq.examType === 'F' ? `F #${idx + 1}: Final Exam` : `M #${idx + 1}: Midterm Exam`}
+                      </span>
+                    )}
                     <span className="rounded border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-300">
                       {eq.examPaper}
                     </span>
@@ -2003,19 +2067,68 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                 <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
                   Question
                 </div>
-                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium whitespace-pre-line">
                   {eq.questionPrompt}
                 </p>
               </div>
 
-              {/* Two-column layout: Step-by-step How-to-Solve + Official Solution & Pseudocode */}
+              {/* Step-by-Step Reveal Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
+                <span className="font-mono text-xs text-slate-300">
+                  Solution Progress:{' '}
+                  <strong className="text-indigo-300">
+                    {revealedCount} / {totalSteps}
+                  </strong>{' '}
+                  steps revealed
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {!allRevealed && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedStepsById((prev) => ({
+                          ...prev,
+                          [eq.id]: Math.min(totalSteps, (prev[eq.id] ?? 0) + 1),
+                        }))
+                      }
+                      className="rounded-md bg-indigo-600 hover:bg-indigo-500 px-3 py-1 font-mono text-xs font-bold text-white transition cursor-pointer"
+                    >
+                      Next Step ▶
+                    </button>
+                  )}
+                  {!allRevealed && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedStepsById((prev) => ({ ...prev, [eq.id]: totalSteps }))
+                      }
+                      className="rounded-md border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1 font-mono text-xs font-bold text-emerald-300 transition cursor-pointer"
+                    >
+                      Show Full Solution
+                    </button>
+                  )}
+                  {revealedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedStepsById((prev) => ({ ...prev, [eq.id]: 0 }))
+                      }
+                      className="rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 font-mono text-xs font-semibold text-slate-300 transition cursor-pointer"
+                    >
+                      Hide
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {revealedCount > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-6 rounded-lg border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
                   <div className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-300">
                     How to Solve
                   </div>
                   <ul className="space-y-2 text-xs text-slate-200 leading-relaxed">
-                    {eq.howToSolveSteps.map((stepStr, sIdx) => {
+                    {eq.howToSolveSteps.slice(0, revealedCount).map((stepStr, sIdx) => {
                       const colonIdx = stepStr.indexOf(': ');
                       const hasLeadIn = colonIdx > 0 && colonIdx <= 42;
                       return (
@@ -2037,26 +2150,39 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
                       );
                     })}
                   </ul>
-                  <div className="pt-2 border-t border-slate-800 text-xs text-emerald-200 leading-relaxed">
-                    <strong className="text-emerald-400 font-mono uppercase mr-1">Key Point:</strong>
-                    {eq.officialSolution}
-                  </div>
+                  {allRevealed && (
+                    <div className="pt-2 border-t border-slate-800 text-xs text-emerald-200 leading-relaxed">
+                      <strong className="text-emerald-400 font-mono uppercase mr-1">Key Point:</strong>
+                      {eq.officialSolution}
+                    </div>
+                  )}
                 </div>
 
-                <div className="lg:col-span-6 rounded-lg border border-emerald-500/30 bg-slate-950 p-4 flex flex-col justify-between">
-                  <div>
-                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
-                      <Code2 className="h-4 w-4" />
-                      Solution
+                {allRevealed ? (
+                  <div className="lg:col-span-6 rounded-lg border border-emerald-500/30 bg-slate-950 p-4 flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+                        <Code2 className="h-4 w-4" />
+                        Solution
+                      </div>
+                      <pre className="font-mono text-xs text-emerald-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
+                        {eq.codeOrFormula}
+                      </pre>
                     </div>
-                    <pre className="font-mono text-xs text-emerald-200 whitespace-pre-wrap leading-relaxed overflow-x-auto">
-                      {eq.codeOrFormula}
-                    </pre>
                   </div>
-                </div>
+                ) : (
+                  <div className="lg:col-span-6 rounded-lg border border-dashed border-slate-800 bg-slate-950/50 p-4 flex items-center justify-center text-center">
+                    <span className="font-mono text-xs text-slate-400">
+                      Click <strong>Next Step ▶</strong> ({totalSteps - revealedCount} remaining) or{' '}
+                      <strong>Show Full Solution</strong> to reveal the complete pseudocode / answer.
+                    </span>
+                  </div>
+                )}
               </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

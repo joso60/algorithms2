@@ -27,6 +27,7 @@ import {
 } from './traceGeneratorsPart2';
 import {
   generateGreedyChangeMakingSteps,
+  generateActivitySelectionSteps,
   generatePrimSteps,
   generateKruskalSteps,
   generateDijkstraSteps,
@@ -142,6 +143,10 @@ export const MIDTERM_EXAM_FREQUENCY: Record<
     ],
   },
   'greedy-change-making': {
+    count: 0,
+    papers: [],
+  },
+  'activity-selection': {
     count: 0,
     papers: [],
   },
@@ -276,6 +281,10 @@ export const FINAL_EXAM_FREQUENCY: Record<
     count: 1,
     papers: ['Winter 2023 Final Q3(a)'],
   },
+  'activity-selection': {
+    count: 1,
+    papers: ['Fall 2020 Final Q5'],
+  },
   prim: {
     count: 4,
     papers: [
@@ -357,6 +366,7 @@ export const ALGORITHM_CORE_PURPOSE: Record<AlgorithmId, string> = {
   warshall: 'Computes the transitive closure (reachability matrix) of a directed graph',
   floyd: 'Finds all-pairs shortest path distances between every vertex in a weighted graph',
   'greedy-change-making': 'Repeatedly picks the largest coin dᵢ ≤ remaining amount N (fast, locally optimal)',
+  'activity-selection': 'Greedily selects the next compatible activity with earliest finish time f_m',
   prim: 'Builds a Minimum Spanning Tree by expanding a single tree V_T via the lightest cut edge',
   kruskal: 'Builds a Minimum Spanning Tree by sorting edges and adding lightest acyclic edges',
   dijkstra: 'Finds single-source shortest paths by extracting min-distance u* and relaxing edges',
@@ -455,6 +465,11 @@ export function generateTraceForAlgorithm(
       return generateGreedyChangeMakingSteps(
         inputs.amount || '6',
         inputs.denoms || '1, 3, 4'
+      );
+    case 'activity-selection':
+      return generateActivitySelectionSteps(
+        inputs.starts || '1, 3, 2, 0, 5, 8, 11',
+        inputs.finishes || '3, 4, 5, 7, 9, 10, 12'
       );
     case 'prim':
       return generatePrimSteps(
@@ -704,31 +719,87 @@ export const EXAM_LOOP_SUMMATION_PROBLEMS: ExamLoopAnalysisProblem[] = [
   },
   {
     id: 'spring2021-final-q3',
-    title: 'Spring 2021 Final Exam Q3: Greedy Change-Making Loop Summation Analysis',
-    examSource: 'Final Exam (Spring 2021 Final Q3 — 5 Marks)',
+    title: 'Spring 2021 Final Exam Q3: Algorithm SimpleDijkstra(W[0..n-1, 0..n-1], s)',
+    examSource: 'Final Exam (Spring 2021 Final Q3 — 15 Marks)',
     examType: 'Final',
     pseudocode: [
-      'GreedyChange(D[1..m], n)   // D sorted: d₁ > d₂ > ... > dₘ',
-      '    for i ← 1 to m do',
-      '        count[i] ← ⌊ n / D[i] ⌋',
-      '        n ← n mod D[i]',
-      '    return count',
+      'Algorithm SimpleDijkstra(W[0..n - 1, 0..n - 1], s)',
+      '// Input: A matrix of nonnegative edge weights W and integer s between 0 and n - 1',
+      '// Output: An array D[0..n - 1] of shortest path lengths from s to all vertices',
+      '    for i ← 0 to n - 1 do',
+      '        D[i] ← ∞;  treeflag[i] ← false',
+      '    D[s] ← 0',
+      '    for i ← 0 to n - 1 do',
+      '        dmin ← ∞',
+      '        for j ← 0 to n - 1 do',
+      '            if not treeflag[j] and D[j] < dmin',
+      '                jmin ← j;  dmin ← D[jmin]',
+      '        treeflag[jmin] ← true',
+      '        for j ← 0 to n - 1 do',
+      '            if not treeflag[j] and dmin + W[jmin, j] < ∞',
+      '                D[j] ← dmin + W[jmin, j]',
+      '    return D',
     ],
-    basicOp: 'Division & modulo inside loop',
-    inputParam: 'm (denominations), n (amount)',
+    basicOp: 'Comparison inside inner j-loops',
+    inputParam: 'n (number of vertices)',
     steps: [
       {
-        lineTitle: 'Step 1: Write single-loop summation',
-        equation: 'T(m) = ∑_{i=1}^{m} 1',
-        explanation: 'Div/mod replaces inner while-loop ⇒ 1 step per denomination.',
+        lineTitle: 'Step 1: Convert loops into summations',
+        equation: 'T(n) = ∑_{i=0}^{n-1} 1  +  ∑_{i=0}^{n-1} ( ∑_{j=0}^{n-1} 1  +  ∑_{j=0}^{n-1} 1 )',
+        explanation: 'First initialization loop runs 0..n-1. Outer i loop (0..n-1) contains two separate inner j loops (each 0..n-1).',
       },
       {
-        lineTitle: 'Step 2: Evaluate summation',
-        equation: '= m - 1 + 1  =  m  ∈  Θ(m)',
-        explanation: 'Θ(m) if D is sorted; O(m log m) if sorting is needed first.',
+        lineTitle: 'Step 2: Solve initialization & both inner j-summations',
+        equation: '= n  +  ∑_{i=0}^{n-1} ( n + n )  =  n  +  ∑_{i=0}^{n-1} 2n',
+        explanation: 'Each inner loop from 0 to n - 1 executes (n - 1) - 0 + 1 = n times.',
+      },
+      {
+        lineTitle: 'Step 3: Solve outer i-summation',
+        equation: '= n + 2n · n  =  2n² + n  ∈  O(n²)',
+        explanation: 'Matrix-based Dijkstra runs in O(n²) without a heap.',
       },
     ],
-    finalResult: 'T(m) = m ∈ Θ(m) (or O(m log m) with sorting)',
+    finalResult: 'T(n) = 2n² + n ∈ O(n²)',
+  },
+  {
+    id: 'spring2021-midterm-q4-riddle',
+    title: 'Spring 2021 MidTerm Exam Q4: Algorithm Riddle(C, a, n)',
+    examSource: 'Midterm Exam (Spring 2021 MidTerm Q4 — 6 Marks)',
+    examType: 'Midterm',
+    pseudocode: [
+      'Algorithm: Riddle(C, a, n)   (Here C is any constant number)',
+      '    array a[1..n][0..C]',
+      '    array b[1..n]',
+      '    for i ← 0 to C do',
+      '        a[10][i] ← i',
+      '    for i ← n - 1 to 1 step -1 do',
+      '        for j ← 0 to C do',
+      '            if (b[i] > j || a[i+1][j] < 1 + a[i][j - b[i]]) then',
+      '                a[i][j] ← a[i + 1][j]',
+      '            else',
+      '                a[i][j] ← 1 + a[i][j - b[i]]',
+      '    return a',
+    ],
+    basicOp: 'Comparison & array assignment inside inner loop',
+    inputParam: 'n (array rows), C (constant bound)',
+    steps: [
+      {
+        lineTitle: 'Step 1: Convert loops into summations',
+        equation: 'T(n) = ∑_{i=0}^{C} 1  +  ∑_{i=1}^{n-1} ∑_{j=0}^{C} 1',
+        explanation: 'Init loop i = 0..C; decrementing outer loop i = n-1 down to 1 has n - 1 iterations.',
+      },
+      {
+        lineTitle: 'Step 2: Solve init & inner loop',
+        equation: '= (C + 1) + ∑_{i=1}^{n-1} (C + 1)  =  (C + 1) + (C + 1)(n - 1)',
+        explanation: 'Apply b - a + 1 = C - 0 + 1 = C + 1.',
+      },
+      {
+        lineTitle: 'Step 3: Expand & simplify',
+        equation: '= C + 1 + Cn - C + n - 1  =  (C + 1)n  ∈  O(n)',
+        explanation: 'Since C is constant, running time is O(n) / Θ(n).',
+      },
+    ],
+    finalResult: 'T(n) = (C + 1)n ∈ O(n)',
   },
   {
     id: 'ccs-formal',
@@ -1305,6 +1376,18 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
       return {
         inputs: chosen,
         summaryLabel: `Random Exam Greedy vs. DP Change-Making: N = ${chosen.amount}, Coins = [${chosen.denoms}]`,
+      };
+    }
+
+    case 'activity-selection': {
+      const presets = [
+        { starts: '1, 3, 2, 0, 5, 8, 11', finishes: '3, 4, 5, 7, 9, 10, 12' },
+        { starts: '1, 3, 0, 5, 3, 5, 6, 8, 8, 2, 12', finishes: '4, 5, 6, 7, 9, 9, 10, 11, 12, 14, 16' },
+      ];
+      const chosen = pickRandom(presets);
+      return {
+        inputs: chosen,
+        summaryLabel: `Random Exam Activity Selection: s = [${chosen.starts}], f = [${chosen.finishes}]`,
       };
     }
 

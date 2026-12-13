@@ -75,6 +75,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
   const [showAllExamSteps, setShowAllExamSteps] = useState(false);
   const [examPaperViewMode, setExamPaperViewMode] = useState(true);
   const [examSheetTheme, setExamSheetTheme] = useState<'paper' | 'dark'>('paper');
+  const [revealedConceptual, setRevealedConceptual] = useState<Record<string, boolean>>({});
+  const [revealedTextExercises, setRevealedTextExercises] = useState<Record<string, boolean>>({});
   const isDarkSheet = examSheetTheme === 'dark';
 
   const safeStepIdx = Math.min(Math.max(0, currentStepIdx), Math.max(0, steps.length - 1));
@@ -109,6 +111,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
     setGoodSuffixK(1);
     setShowAllExamSteps(false);
     setExamPaperViewMode(true);
+    setRevealedConceptual({});
+    setRevealedTextExercises({});
   }, [algorithm.id, selectedExampleId, randomExamSummary]);
 
   useEffect(() => {
@@ -3752,6 +3756,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
           '(b) Greedily select the largest feasible coin dᵢ such that Change + dᵢ ≤ N at each step.',
           '(c) State the greedy coin set S and compare with the globally optimal Dynamic Programming solution.',
         ];
+      case 'activity-selection':
+        return [
+          '(a) Trace every recursive call (i, j) showing m ← i + 1, while-condition checks (s_m < f_i), m increments, and the return expression.',
+          '(b) List the final mutually compatible activity set S.',
+        ];
       case 'prim':
         return [
           '(a) Initialize Tree Vertices V_T = {v₀} and show initial fringe labels u(p_u, d_u) in Priority Queue Q.',
@@ -3839,14 +3848,23 @@ export const TraceView: React.FC<TraceViewProps> = ({
       activeExample?.description ||
       buildRandomExamQuestionPrompt();
 
-  // Strip any inline answer spoilers like "to reach Total MST Weight = 13" or "→ d = [...]" from prompt
-  const cleanExamPrompt = rawPrompt
-    .replace(/\s*→\s*[^.]+/g, '')
-    .replace(/\s*to reach Total MST Weight\s*=\s*\d+/gi, '')
-    .replace(/\s*to obtain Total MST Weight\s*=\s*\d+/gi, '')
-    .replace(/\s*with edges:.*?(?=\.\s*Show|\.\s*Trace|\.\s*$|$)/gi, '')
-    .replace(/\s*Show Tree Vertices V_T, Remaining Vertices Q, and all shortest paths\.?/gi, '')
-    .trim();
+  const preserveVerbatimPrompt = Boolean(
+    !isRandomExam &&
+      (activeExample?.badge === 'Assignment' ||
+        activeExample?.badge === 'Slide Exercise' ||
+        activeExample?.examSimulation?.verbatimAlgorithmLines)
+  );
+
+  // Strip any inline answer spoilers like "to reach Total MST Weight = 13" or "→ d = [...]" from legacy prompts only
+  const cleanExamPrompt = preserveVerbatimPrompt
+    ? rawPrompt.trim()
+    : rawPrompt
+        .replace(/\s*→\s*[^.]+/g, '')
+        .replace(/\s*to reach Total MST Weight\s*=\s*\d+/gi, '')
+        .replace(/\s*to obtain Total MST Weight\s*=\s*\d+/gi, '')
+        .replace(/\s*with edges:.*?(?=\.\s*Show|\.\s*Trace|\.\s*$|$)/gi, '')
+        .replace(/\s*Show Tree Vertices V_T, Remaining Vertices Q, and all shortest paths\.?/gi, '')
+        .trim();
 
   const cleanSubQuestions = (): string[] => {
     if (activeExample?.examSimulation) {
@@ -4049,6 +4067,30 @@ export const TraceView: React.FC<TraceViewProps> = ({
             't(c) = m          if c is not among the first m - 1 characters of P',
             't(c) = m - 1 - j  otherwise (j = rightmost index of c in P[0..m - 2])',
             'Compare right-to-left; on mismatch at text char c aligned with P[m - 1], shift by t(c).',
+          ],
+        };
+      case 'greedy-change-making':
+        return {
+          header: 'ALGORITHM GreedyChange(D[1..k], N)',
+          lines: [
+            'Sort denominations descending: d₁ > d₂ > ... > dₖ',
+            'Change ← 0;  i ← 1',
+            'while Change < N and i ≤ k do',
+            '    if Change + dᵢ ≤ N then pick dᵢ; Change ← Change + dᵢ',
+            '    else i ← i + 1',
+          ],
+        };
+      case 'activity-selection':
+        return {
+          header: 'Algorithm: Recursive-Activity-Selector (s, f, i, j )',
+          lines: [
+            'm ← i + 1',
+            'while m < j and s_m < f_i',
+            '    do m ← m + 1',
+            'if m < j then',
+            '    return {a_m} U Recursive-Activity-Selector (s, f, m, j)',
+            'else',
+            '    return Ø',
           ],
         };
       case 'boyer-moore':
@@ -7863,20 +7905,49 @@ export const TraceView: React.FC<TraceViewProps> = ({
         <div className="p-5 sm:p-8 space-y-6">
           {/* 1. Official KAU Question Header & Problem Statement */}
           <div className={`space-y-3 border-b-2 ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} pb-5`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className={`font-serif text-lg sm:text-xl font-bold ${isDarkSheet ? 'text-white' : 'text-black'}`}>
-                {examPaperTitle.includes('Question') || examPaperTitle.includes('Q')
-                  ? examPaperTitle
-                  : `Question: ${examPaperTitle}`}
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeExample?.badge === 'Assignment' && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F5C542] bg-[#F5C542]/20 px-2.5 py-0.5 font-mono text-xs font-extrabold" style={{ color: isDarkSheet ? '#F5C542' : '#92400e' }}>
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                      A
+                    </span>
+                    Assignment {activeExample.assignmentNumber ?? ''} · Lab Quiz Source
+                  </span>
+                )}
+                {activeExample?.badge === 'Slide Exercise' && (
+                  <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-mono text-xs font-extrabold ${
+                    isDarkSheet
+                      ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
+                      : 'border-cyan-700 bg-cyan-50 text-cyan-800'
+                  }`}>
+                    {activeExample.slideExerciseLabel || 'Slide Exercise'}
+                  </span>
+                )}
+                <h2 className={`font-serif text-lg sm:text-xl font-bold ${isDarkSheet ? 'text-white' : 'text-black'}`}>
+                  {examPaperTitle.includes('Question') || examPaperTitle.includes('Q') || examPaperTitle.includes('Assignment') || examPaperTitle.includes('Slide Exercise')
+                    ? examPaperTitle
+                    : `Question: ${examPaperTitle}`}
+                </h2>
+              </div>
               <span className="font-serif text-base sm:text-lg font-bold text-[#3b82f6]">
                 ({examPaperMarks.replace(/Marks/i, 'pts')})
               </span>
             </div>
 
-            <p className={`font-serif text-sm sm:text-base leading-relaxed ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
+            <p className={`font-serif text-sm sm:text-base leading-relaxed whitespace-pre-line ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
               {cleanExamPrompt}
             </p>
+
+            {/* Verbatim Exam Pseudocode Listing when provided */}
+            {activeExample?.examSimulation?.verbatimAlgorithmLines &&
+              activeExample.examSimulation.verbatimAlgorithmLines.length > 0 && (
+                <div className={`rounded-lg border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-700 bg-slate-50 text-black'} p-4`}>
+                  <pre className="font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                    {activeExample.examSimulation.verbatimAlgorithmLines.join('\n')}
+                  </pre>
+                </div>
+              )}
 
             {/* Compact Given Data on Exam Sheet (Only for generated random exams) */}
             {isRandomExam && givenExamParameters.length > 0 && (
@@ -8018,14 +8089,17 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 </div>
               )}
 
-              {/* Progressive Step-by-Step Calculations Written on the Exam Paper */}
-              <div className={`border-t-2 ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} pt-4 space-y-2`}>
+              {/* Progressive Step-by-Step Calculations Written on the Exam Paper (Vertical Page-by-Page Stack) */}
+              <div className={`border-t-2 ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} pt-4 space-y-2.5`}>
                 <div className={`font-serif text-sm font-bold underline ${isDarkSheet ? 'text-white' : 'text-black'}`}>
                   Calculations &amp; Step-by-Step Trace (Steps 1 to {maxStep + 1}):
                 </div>
-                <div className="space-y-1.5 font-mono text-xs sm:text-sm">
+                <div className="space-y-2.5 font-mono text-xs sm:text-sm">
                   {steps.slice(0, maxStep + 1).map((st, idx) => {
                     const isCurr = idx === safeStepIdx && !showAllExamSteps;
+                    const useVerticalInstructorTrace = Boolean(
+                      activeExample?.examSimulation?.cumulativeVerticalTrace
+                    );
                     return (
                       <div
                         key={idx}
@@ -8033,22 +8107,28 @@ export const TraceView: React.FC<TraceViewProps> = ({
                           setIsPlaying(false);
                           setCurrentStepIdx(idx);
                         }}
-                        className={`rounded border px-3 py-1.5 cursor-pointer transition ${
+                        className={`rounded border px-3.5 py-2.5 cursor-pointer transition ${
                           isCurr
                             ? isDarkSheet
-                              ? 'border-rose-500 bg-rose-950/40 font-bold'
-                              : 'border-red-500 bg-red-50/80 font-bold'
+                              ? 'border-rose-500 bg-rose-950/40'
+                              : 'border-red-500 bg-red-50/80'
                             : isDarkSheet
                             ? 'border-slate-800 bg-slate-950 hover:bg-slate-800'
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
-                        <span className={`font-bold mr-2 ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
+                        <div className={`font-bold mb-1 ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
                           Step {idx + 1} ({st.title}):
-                        </span>
-                        <span className={`font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
-                          {st.formula || st.outputString || st.explanation}
-                        </span>
+                        </div>
+                        {useVerticalInstructorTrace ? (
+                          <pre className={`whitespace-pre-wrap font-mono text-xs sm:text-sm font-bold leading-relaxed ${isDarkSheet ? 'text-rose-300' : 'text-[#b91c1c]'}`}>
+                            {st.explanation}
+                          </pre>
+                        ) : (
+                          <span className={`font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
+                            {st.formula || st.outputString || st.explanation}
+                          </span>
+                        )}
                       </div>
                     );
                   })}
@@ -8056,6 +8136,52 @@ export const TraceView: React.FC<TraceViewProps> = ({
               </div>
             </div>
           )}
+
+          {/* Conceptual / Analytical Sub-Questions on Exam/Assignment Sheet (Click-to-Reveal) */}
+          {activeExample?.examSimulation?.conceptualSubQuestions &&
+            activeExample.examSimulation.conceptualSubQuestions.length > 0 && (
+              <div className={`mt-4 rounded-xl border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-950/70' : 'border-slate-300 bg-slate-50'} p-4 space-y-3`}>
+                <div className={`font-serif text-sm font-bold ${isDarkSheet ? 'text-amber-300' : 'text-slate-900'}`}>
+                  Additional Conceptual / Comparison Questions (Click to Reveal):
+                </div>
+                {activeExample.examSimulation.conceptualSubQuestions.map((cq, cqIdx) => {
+                  const key = `${activeExample.id}-${cqIdx}`;
+                  const isOpen = Boolean(revealedConceptual[key] || showAllExamSteps);
+                  return (
+                    <div
+                      key={key}
+                      className={`rounded-lg border ${isDarkSheet ? 'border-slate-800 bg-slate-900' : 'border-slate-300 bg-white'} p-3.5 space-y-2`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="space-y-0.5">
+                          <div className={`font-mono text-xs font-bold ${isDarkSheet ? 'text-indigo-300' : 'text-indigo-700'}`}>
+                            {cq.label}
+                          </div>
+                          <p className={`font-serif text-xs sm:text-sm ${isDarkSheet ? 'text-slate-200' : 'text-black'}`}>
+                            {cq.prompt}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedConceptual((prev) => ({ ...prev, [key]: !isOpen }))
+                          }
+                          className="shrink-0 rounded border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-bold hover:bg-indigo-500/25 cursor-pointer"
+                          style={{ color: isDarkSheet ? '#a5b4fc' : '#3730a3' }}
+                        >
+                          {isOpen ? 'Hide Answer' : 'Reveal Answer'}
+                        </button>
+                      </div>
+                      {isOpen && (
+                        <div className={`rounded border ${isDarkSheet ? 'border-rose-600/50 bg-rose-950/25 text-rose-200' : 'border-red-300 bg-red-50/70 text-[#b91c1c]'} p-3 font-mono text-xs whitespace-pre-line font-semibold leading-relaxed`}>
+                          {cq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
           {/* Final Boxed Exam Answer at the Bottom of the Sheet */}
           {(safeStepIdx === steps.length - 1 || showAllExamSteps) && (
@@ -8091,14 +8217,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </span>
             {algorithm.examples.map((ex) => {
               const isSelected = selectedExampleId === ex.id && !showCustomSandbox;
+              const isAssignment = ex.badge === 'Assignment';
+              const isSlideEx = ex.badge === 'Slide Exercise';
               const badgeColor =
-                ex.badge === 'Past Exam'
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : ex.badge === 'Slide Example'
-                    ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                    : ex.badge === 'Edge Case'
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                isAssignment
+                  ? 'bg-[#F5C542]/20 text-[#F5C542] border-[#F5C542]/60'
+                  : isSlideEx
+                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : ex.badge === 'Past Exam'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : ex.badge === 'Slide Example'
+                        ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                        : ex.badge === 'Edge Case'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
 
               return (
                 <button
@@ -8110,12 +8242,21 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   }}
                   className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     isSelected
-                      ? 'border-indigo-500 bg-indigo-500/20 text-white shadow-xs'
-                      : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
+                      ? isAssignment
+                        ? 'border-[#F5C542] bg-[#F5C542]/15 text-white shadow-xs'
+                        : 'border-indigo-500 bg-indigo-500/20 text-white shadow-xs'
+                      : isAssignment
+                        ? 'border-[#F5C542]/45 bg-slate-950/80 text-slate-200 hover:border-[#F5C542]'
+                        : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
                   }`}
                 >
+                  {isAssignment && (
+                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                      A
+                    </span>
+                  )}
                   <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
-                    {ex.badge}
+                    {isAssignment ? `Assignment ${ex.assignmentNumber ?? ''}` : ex.badge}
                   </span>
                   <span>{ex.name}</span>
                 </button>
@@ -8627,6 +8768,77 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </div>
           )}
         </>
+      )}
+
+      {/* Lecture Slide Conceptual & Code Exercises (Click-to-Reveal) */}
+      {algorithm.slideTextExercises && algorithm.slideTextExercises.length > 0 && (
+        <div className="rounded-xl border border-cyan-500/35 bg-slate-900/90 p-5 space-y-4 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-cyan-500/20 border border-cyan-500/40 px-2.5 py-0.5 font-mono text-xs font-bold text-cyan-300">
+                Lecture Slide Exercises
+              </span>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                Conceptual &amp; Code Modification Exercises
+              </h3>
+            </div>
+            <span className="font-mono text-xs text-slate-400">
+              Click to reveal slide solution
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {algorithm.slideTextExercises.map((ex) => {
+              const isOpen = Boolean(revealedTextExercises[ex.id]);
+              return (
+                <div
+                  key={ex.id}
+                  className="rounded-xl border border-slate-800 bg-slate-950/85 p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <span className="inline-block rounded border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-cyan-300">
+                        {ex.sourceLabel}
+                      </span>
+                      <p className="text-xs sm:text-sm font-medium text-slate-100 leading-relaxed pt-1 whitespace-pre-line">
+                        {ex.question}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedTextExercises((prev) => ({ ...prev, [ex.id]: !isOpen }))
+                      }
+                      className="shrink-0 rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition cursor-pointer"
+                    >
+                      {isOpen ? 'Hide Answer' : 'Reveal Answer'}
+                    </button>
+                  </div>
+
+                  {isOpen && (
+                    <div className="space-y-2.5 pt-2 border-t border-slate-800">
+                      {ex.codeBlock && (
+                        <pre className="rounded-lg border border-slate-800 bg-slate-900 p-3 font-mono text-xs text-emerald-200 whitespace-pre-wrap overflow-x-auto leading-relaxed">
+                          {ex.codeBlock}
+                        </pre>
+                      )}
+                      <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed">
+                        {ex.answerSteps.map((stepLine, sIdx) => (
+                          <li key={sIdx} className="font-mono">
+                            {stepLine}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 px-3 py-2 font-mono text-xs font-bold text-emerald-200">
+                        Answer: {ex.finalAnswer}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
     </div>
   );

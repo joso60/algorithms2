@@ -88,6 +88,27 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           denoms: '1, 5, 10, 25',
         },
       },
+      {
+        id: 'greedy-cm-assignment-3-q5a',
+        name: 'Assignment 3 · Q5(a) (n = 18, D = {1, 3, 4, 7} Greedy)',
+        badge: 'Assignment',
+        assignmentNumber: 3,
+        description:
+          'Lab Quiz / Assignment 3 Question 5(a): Solve the Change-Making Problem (n = 18, D = {1, 3, 4, 7}) using the Greedy Algorithm. Trace step-by-step and state total coins used.',
+        inputSummary: 'n = 18, D = [1, 3, 4, 7] → Greedy: {7, 7, 4} (3 coins)',
+        customInputDefaults: {
+          amount: '18',
+          denoms: '1, 3, 4, 7',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 3 — Question 5(a) (Greedy Change-Making)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 3',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'The Change-Making Problem\nProblem Statement: Given unlimited coins of denominations D = {1, 3, 4, 7} and a target amount n = 18, find the minimum number of coins required to make change for 18.\n\na. Greedy Algorithm Approach:\n• Trace the greedy algorithm step by step.\n• State the coins selected and the total number of coins.',
+        },
+      },
     ],
     customFields: [
       {
@@ -214,6 +235,141 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
   },
 
   // ==========================================================================
+  // 19B. GREEDY ACTIVITY SELECTION (CLRS / Fall 2020 Final Q5)
+  // ==========================================================================
+  {
+    id: 'activity-selection',
+    title: 'Activity-Selection Problem (Recursive-Activity-Selector)',
+    shortTitle: 'Activity Selection',
+    lectureFile: 'Fall 2020 Final Exam Q5 (Recursive-Activity-Selector)',
+    category: 'greedy',
+    categoryLabel: 'Module 4: Greedy Techniques',
+    indexingRule: 'Dummy activity f₀ = 0, sorted by finish time f₁ ≤ f₂ ≤ ... ≤ fₙ, j = n + 1',
+    summary:
+      'Selects a maximum-size subset of mutually compatible activities competing for a single shared resource by greedily picking the compatible activity with the earliest finish time.',
+    pseudocodeTitle: 'Algorithm: Recursive-Activity-Selector (s, f, i, j)',
+    pseudocodeLines: [
+      'm ← i + 1',
+      'while m < j and s_m < f_i',
+      '    do m ← m + 1',
+      'if m < j then',
+      '    return {a_m} ∪ Recursive-Activity-Selector (s, f, m, j)',
+      'else',
+      '    return Ø',
+    ],
+    examples: [
+      {
+        id: 'activity-clrs-textbook',
+        name: 'CLRS Textbook Example (11 Activities)',
+        badge: 'Slide Example',
+        description: 'Classic 11-activity CLRS example sorted by finish times f = [4..16]. Selects {a1, a4, a8, a11}.',
+        inputSummary: 's = [1, 3, 0, 5, 3, 5, 6, 8, 8, 2, 12], f = [4, 5, 6, 7, 9, 9, 10, 11, 12, 14, 16]',
+        customInputDefaults: {
+          starts: '1, 3, 0, 5, 3, 5, 6, 8, 8, 2, 12',
+          finishes: '4, 5, 6, 7, 9, 9, 10, 11, 12, 14, 16',
+        },
+      },
+      {
+        id: 'activity-exam-fall2020-q5',
+        name: 'Fall 2020 Final Exam Q5 (7 Activities, Trace Recursive-Activity-Selector)',
+        badge: 'Past Exam',
+        description:
+          'Exact 16-point Final Exam problem from Fall 2020 Final Exam Q5! Traces Recursive-Activity-Selector(s, f, 0, 8) step-by-step using the instructor\'s exact vertical call trace.',
+        inputSummary: '7 Activities: s = [-, 1, 3, 2, 0, 5, 8, 11], f = [0, 3, 4, 5, 7, 9, 10, 12] → {a1, a2, a5, a7}',
+        customInputDefaults: {
+          starts: '1, 3, 2, 0, 5, 8, 11',
+          finishes: '3, 4, 5, 7, 9, 10, 12',
+        },
+        examSimulation: {
+          examTitle: 'Fall 2020 Final Exam — Question 5',
+          examType: 'Final',
+          marks: '16 Marks',
+          cumulativeVerticalTrace: true,
+          questionText:
+            "Consider the following Activity-Selection algorithm using Greedy approach:\nHere 's' is the array of start times and 'f' is the array of finish times of the activities. Initially 'i' is 0 and 'j' is 8 (number of activities+1).\nRun this algorithm on the following set of activities to get the largest subset of mutually compatible activities. (Show step-by-step tracing of the above algorithm on this instance).",
+          verbatimAlgorithmLines: [
+            'Algorithm: Recursive-Activity-Selector (s, f, i, j )',
+            '    m ← i + 1',
+            '    while m < j and s_m < f_i',
+            '        do m ← m + 1',
+            '    if m < j then',
+            '        return {a_m} U Recursive-Activity-Selector (s, f, m, j)',
+            '    else',
+            '        return Ø',
+          ],
+          subQuestions: [
+            '(a) Trace every recursive call (i = 0, 1, 2, 5, 7 with j = 8), showing m ← i + 1, each while-loop condition check (s_m < f_i), m updates, and the return line.',
+            '(b) State the final largest subset of mutually compatible activities: { a1, a2, a5, a7 }.',
+          ],
+        },
+      },
+    ],
+    customFields: [
+      {
+        key: 'starts',
+        label: 'Start Times s[1..n] (comma-separated)',
+        placeholder: '1, 3, 2, 0, 5, 8, 11',
+        helpText: 'Enter start times for activities a_1 .. a_n (dummy a_0 has f_0 = 0).',
+      },
+      {
+        key: 'finishes',
+        label: 'Finish Times f[1..n] (monotonically increasing)',
+        placeholder: '3, 4, 5, 7, 9, 10, 12',
+        helpText: 'Enter finish times sorted in non-decreasing order f_1 ≤ f_2 ≤ ... ≤ f_n.',
+      },
+    ],
+    designParadigmName: 'Greedy Earliest-Finish-Time Selection',
+    designSteps: [
+      {
+        stepNumber: 1,
+        title: 'Greedy Choice Property (Earliest Finish Time)',
+        subtitle: 'Maximize Remaining Compatible Resource Time',
+        content: [
+          'Sort all activities in non-decreasing order of finish time f_1 ≤ f_2 ≤ ... ≤ f_n, with dummy activity a_0 having f_0 = 0.',
+          'At each recursive call (s, f, i, j), skip incompatible activities whose start time satisfies s_m < f_i.',
+          'The first compatible activity a_m found (s_m ≥ f_i) automatically has the earliest finish time among remaining compatible tasks.',
+        ],
+        formulaBox: 'Compatible iff s_m ≥ f_i  |  Keep advancing m ← m + 1 while m < j and s_m < f_i',
+      },
+    ],
+    designChallenge: {
+      scenarioTitle: 'Fall 2020 Final Q5 Check: Stopping Condition of the While Loop',
+      problemStatement:
+        'Inside Recursive-Activity-Selector(s, f, i, j), when does the while loop `while m < j and s_m < f_i do m ← m + 1` terminate?',
+      questions: [
+        {
+          prompt: 'When we start from i = 2 (f_2 = 4) with s_3 = 2, s_4 = 0, s_5 = 5, which activity m is selected next?',
+          options: [
+            'a_5 (because s_3=2 < 4, s_4=0 < 4 skip inside the loop, and s_5=5 >= 4 exits the while loop)',
+            'a_3 (because 3 is immediately after 2)',
+            'a_4 (because s_4 = 0 < 4)',
+          ],
+          correctIndex: 0,
+          explanation:
+            'The loop skips every overlapping activity (s_m < f_i) and exits on the first compatible activity s_m >= f_i, which is a_5 (s_5 = 5 >= f_2 = 4).',
+        },
+      ],
+    },
+    analysis: {
+      bestTime: 'Θ(n) [Already sorted by finish time]',
+      avgTime: 'Θ(n log n) [Including sorting]  |  Θ(n) [Presorted]',
+      worstTime: 'Θ(n log n) [If sorting needed]  |  Θ(n) [Presorted]',
+      extraSpace: 'Θ(n) recursion stack (Recursive) / Θ(1) extra (Iterative)',
+      tradeOffSummary:
+        'Each activity is inspected at most once across all recursive calls since m increases monotonically from 1 to n + 1.',
+      basicOperation: 'Start-vs-finish time comparison (s_m < f_i)',
+      inputSizeParam: 'n (number of activities)',
+      summationSteps: [
+        {
+          label: '1. Total while-loop comparisons',
+          math: 'm advances monotonically from 1 to n + 1 → O(n) comparisons total (once sorted by f_i).',
+          note: 'Tail-recursive structure avoids overlapping subproblems entirely (unlike DP O(n^3)).',
+        },
+      ],
+    },
+  },
+
+  // ==========================================================================
   // 20. PRIM'S ALGORITHM FOR MINIMUM SPANNING TREE (Lecture 16)
   // ==========================================================================
   {
@@ -325,6 +481,27 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         customInputDefaults: {
           edges: 'a-b:3, a-f:5, a-e:6, b-c:1, b-f:4, c-f:4, c-d:6, f-d:5, f-e:2, e-d:8',
           startNode: 'a',
+        },
+      },
+      {
+        id: 'prim-assignment-2-q4a',
+        name: 'Assignment 2 · Q4(a) (Prim MST: a..e, Start = a)',
+        badge: 'Assignment',
+        assignmentNumber: 2,
+        description:
+          'Lab Quiz / Assignment 2 Question 4(a): Apply Prim\'s algorithm to find a minimum spanning tree of the 5-vertex graph starting from vertex a.',
+        inputSummary: '5 Vertices (a..e, center e), Start = a → MST Weight = 13',
+        customInputDefaults: {
+          edges: 'a-b:5, a-c:7, b-d:6, c-d:4, a-e:2, b-e:3, c-e:4, d-e:5',
+          startNode: 'a',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 2 — Question 4(a) (Prim\'s MST Algorithm)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 2',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'Question 4 (a): Apply Prim\'s algorithm to the following graph (starting from vertex a). Include in the priority queue only those vertices that are adjacent to the vertices currently in the tree.',
         },
       },
     ],
@@ -715,10 +892,11 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     examples: [
       {
         id: 'dijkstra-slide-ex2',
-        name: 'Fall 2025 Final Exam Q3 & Slide 36 (Directed 5 Vertices s, t, x, y, z)',
+        name: 'Fall 2025 Final Exam Q3 & Slide 36 Exercise (Directed 5 Vertices s, t, x, y, z)',
         badge: 'Past Exam',
+        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 36)',
         description:
-          'Official 10-point Final Exam problem from Fall 2025 Final Exam Q3 (and Lecture 18 Slides 36–37)! 5-vertex directed graph (s, t, x, y, z) starting from source s → d = [s:0, y:5, z:7, t:8, x:9].',
+          'Official 10-point Final Exam problem from Fall 2025 Final Exam Q3 (and Lecture 18 Slides 36–37 Student Exercise)! 5-vertex directed graph (s, t, x, y, z) starting from source s → d = [s:0, y:5, z:7, t:8, x:9].',
         inputSummary: '5 Vertices (s, t, x, y, z), Directed, Source = s → d = [s:0, y:5, z:7, t:8, x:9]',
         customInputDefaults: {
           edges: 's-t:10, s-y:5, t-x:1, t-y:2, y-t:3, y-x:9, y-z:2, x-z:4, z-s:7, z-x:6',
@@ -726,7 +904,8 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           directed: 'true',
         },
         examSimulation: {
-          examTitle: 'Fall 2025 Final Exam — Question 3',
+          examTitle: 'Fall 2025 Final Exam — Question 3 (Also Lecture 18, Slide 36 Student Exercise)',
+          slideExerciseSource: 'Lecture 18, Slide 36',
           marks: '10 Marks',
           questionText:
             'Apply Dijkstra’s algorithm to find the shortest paths from source vertex s to all other vertices in the directed weighted graph with edges: (s,t)=10, (s,y)=5, (t,x)=1, (t,y)=2, (y,t)=3, (y,x)=9, (y,z)=2, (x,z)=4, (z,s)=7, (z,x)=6. Show Tree Vertices V_T, Remaining Vertices Q, and all shortest paths.',
@@ -765,21 +944,29 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         name: 'Fall 2020 Final Exam Q7 (Directed 5 Vertices a..e, Source = a)',
         badge: 'Past Exam',
         description:
-          'Official Final Exam problem from Fall 2020 Final Exam Q7! 5-vertex directed graph (a, b, c, d, e) with edges a→b:3, a→d:7, b→c:4, b→d:2, c→d:5, c→e:6, d→c:2, d→e:4 → d = [a:0, b:3, d:5, c:7, e:9].',
-        inputSummary: '5 Vertices (a..e), Directed, Source = a → d = [a:0, b:3, d:5, c:7, e:9]',
+          'Official Final Exam problem from Fall 2020 Final Exam Q7! 5-vertex directed graph (a..e) with edges a->b:10, a->d:30, a->e:100, b->c:50, d->c:20, d->e:60, c->e:10 → d = [a:0, b:10, d:30, c:50, e:60].',
+        inputSummary: '5 Vertices (a..e), Directed, Source = a → d = [a:0, b:10, d:30, c:50, e:60]',
         customInputDefaults: {
-          edges: 'a-b:3, a-d:7, b-c:4, b-d:2, c-e:6, d-c:2, d-e:4',
+          edges: 'a-b:10, a-d:30, a-e:100, b-c:50, d-c:20, d-e:60, c-e:10',
           source: 'a',
           directed: 'true',
         },
         examSimulation: {
           examTitle: 'Fall 2020 Final Exam — Question 7',
-          marks: '8 Marks',
+          marks: '10 Marks',
+          cumulativeVerticalTrace: true,
           questionText:
-            'Solve the Single-Source Shortest-Paths problem using Dijkstra’s algorithm for the directed graph with vertices {a, b, c, d, e} starting from source a. Show the Tree Vertices V_T and Remaining Vertices table.',
+            "Consider the following positive weighted directed graph:\nApply Dijkstra's algorithm (Greedy approach) to find the shortest path from source vertex 'a' to all other vertices, using min-priority queue.\nIf min-priority queue is used as min-heap, what is the total running time of Dijkstra's algorithm, provided the number of vertices is V and number of edges is E?",
           subQuestions: [
-            '(a) Trace each iteration as vertices a(0), b(a,3), d(b,5), c(b,7), and e(d,9) are moved into V_T.',
-            '(b) List all shortest paths from source a: a→b (3), a→b→d (5), a→b→c (7), a→b→d→e (9).',
+            '(i) Show Tree Vertices V_T and Remaining Vertices at each step starting from a(-, 0).',
+            '(ii) Running Time with min-heap: O(E lg V).',
+          ],
+          conceptualSubQuestions: [
+            {
+              label: '(ii) Running Time with Min-Heap',
+              prompt: "If min-priority queue is used as min-heap, what is the total running time of Dijkstra's algorithm, provided the number of vertices is V and number of edges is E?",
+              answer: 'Running Time = O(E lg V) (using Decrease-Key at most |E| times and DeleteMin |V| times on a binary min-heap).',
+            },
           ],
         },
       },
@@ -830,6 +1017,57 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           edges: 'A-B:5, A-C:10, B-D:15, C-D:1',
           source: 'A',
           directed: 'true',
+        },
+      },
+      {
+        id: 'dijkstra-assignment-2-q4b',
+        name: 'Assignment 2 · Q4(b) (Directed 5 Vertices a..e, Source = a)',
+        badge: 'Assignment',
+        assignmentNumber: 2,
+        description:
+          'Lab Quiz / Assignment 2 Question 4(b): Apply Dijkstra\'s algorithm to find the shortest paths from source vertex a in the 5-vertex directed graph.',
+        inputSummary: '5 Vertices (a..e), Directed, Source = a → d = [a:0, d:7, b:9, c:12, e:18]',
+        customInputDefaults: {
+          edges: 'a-d:7, b-a:3, b-c:4, c-e:6, d-b:2, d-c:5, e-d:4',
+          source: 'a',
+          directed: 'true',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 2 — Question 4(b) (Dijkstra\'s Shortest Paths)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 2',
+          marks: 'Lab Quiz Source',
+          cumulativeVerticalTrace: true,
+          questionText:
+            "Question 4 (b): Apply Dijkstra's algorithm to the following directed graph (starting from vertex a):",
+        },
+      },
+      {
+        id: 'dijkstra-exam-spring2021-q2',
+        name: 'Spring 2021 Final Exam Q2 (Directed 7 Vertices a..g, Source = b)',
+        badge: 'Past Exam',
+        description:
+          'Official 20-point Final Exam problem from Spring 2021 Final Q2! Directed 7-vertex graph (a..g) starting from source vertex b.',
+        inputSummary: '7 Vertices (a..g), Directed, Source = b → d = [b:0, g:1, c:2, a:3, d:3, e:5, f:6]',
+        customInputDefaults: {
+          edges: 'a-b:4, a-f:5, b-c:2, b-g:1, c-d:10, c-g:3, d-e:6, e-f:1, g-a:2, g-d:2, g-e:4, g-f:8',
+          source: 'b',
+          directed: 'true',
+        },
+        examSimulation: {
+          examTitle: 'Spring 2021 Final Exam — Question 2',
+          examType: 'Final',
+          marks: '20 Marks',
+          cumulativeVerticalTrace: true,
+          questionText:
+            "Consider the following positive weighted directed graph:\nApply Dijkstra's algorithm (Greedy approach) to find the shortest path from source vertex 'b' to all other vertices, using min-priority queue. Write only those vertices in the column \"Remaining Vertices\" which are connected with the vertices in the solution set as shown in the solution below.\nIf linked list is used as min-priority queue, what is the total running time of Dijkstra's algorithm, provided the number of vertices is V and number of edges is E?",
+          conceptualSubQuestions: [
+            {
+              label: 'Time Complexity with Linked List Priority Queue',
+              prompt: "If linked list is used as min-priority queue, what is the total running time of Dijkstra's algorithm, provided the number of vertices is V and number of edges is E?",
+              answer: 'Running Time: O(V^2 + E) = O(V^2) (each DeleteMin scans the unsorted linked list in O(V), while Decrease-Key updates in O(1)).',
+            },
+          ],
         },
       },
     ],
@@ -1010,10 +1248,11 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
       },
       {
         id: 'huffman-slide-ex2-summer2018',
-        name: 'Slide Ex 02 & Summer 2018 Final Q3 (a:45, b:13, c:12, d:16, e:9, f:5)',
+        name: 'Slide Ex 02 (S113) & Summer 2018 Final Q3 (a:45, b:13, c:12, d:16, e:9, f:5)',
         badge: 'Past Exam',
+        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 113)',
         description:
-          'Lecture 18 Slides 76–83, 94–103 & Summer 2018 Final Exam Q3: 6 characters {a..f} with frequencies 45, 13, 12, 16, 9, 5. Computes codes, avg length (2.24 vs 3 bits = 25.33% compression), encodes "BADFACE", and decodes "1100110111011111010100" → "FEEDBAC".',
+          'Lecture 18 Slides 76–83, 113 & Summer 2018 Final Exam Q3: 6 characters {a..f} with frequencies 45, 13, 12, 16, 9, 5. Computes codes, avg length (2.24 vs 3 bits = 25.33% compression), encodes "BADFACE", and decodes "1100110111011111010100" → "FEEDBAC".',
         inputSummary: 'a:45, b:13, c:12, d:16, e:9, f:5 → Encode "BADFACE" & Decode "FEEDBAC"',
         customInputDefaults: {
           symbols: 'a:45, b:13, c:12, d:16, e:9, f:5',
@@ -1021,7 +1260,8 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           decodeBits: '1100110111011111010100',
         },
         examSimulation: {
-          examTitle: 'Summer 2018 Final Exam — Question 3',
+          examTitle: 'Summer 2018 Final Exam — Question 3 (Also Lecture 18, Slide 113 Exercise 01)',
+          slideExerciseSource: 'Lecture 18, Slide 113',
           marks: '6 Marks',
           questionText:
             'Construct the Huffman Tree and prefix-free binary codes for the 6 characters {a, b, c, d, e, f} with frequencies {45, 13, 12, 16, 9, 5}. Compute the average codeword length, compression ratio against fixed-length encoding, encode "BADFACE", and decode "1100110111011111010100".',
@@ -1033,8 +1273,9 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
       },
       {
         id: 'huffman-exercise-02',
-        name: 'Student Exercise 02 (A:0.4, B:0.1, C:0.2, D:0.15, _:0.15)',
-        badge: 'Slide Example',
+        name: 'Slide Exercise: Lecture 18 (Slide 114) — Exercise 02 (A:0.4.._:0.15)',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 114)',
         description:
           'Lecture 18 Slide 114: 5-symbol alphabet with probabilities A:0.4, B:0.1, C:0.2, D:0.15, _:0.15. Includes encoding "ABACABAD" and decoding "100010111001010".',
         inputSummary: 'A:0.4, B:0.1, C:0.2, D:0.15, _:0.15 → Encode "ABACABAD" & Decode "100010111001010"',
@@ -1043,11 +1284,20 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           encodeText: 'ABACABAD',
           decodeBits: '100010111001010',
         },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 18 (Slide 114) — Exercise 02',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 18, Slide 114',
+          marks: 'Slide Exercise',
+          questionText:
+            'Construct the Huffman Tree for alphabet {A:0.4, B:0.1, C:0.2, D:0.15, _:0.15}, compute average codeword length & compression ratio, encode "ABACABAD", and decode "100010111001010".',
+        },
       },
       {
         id: 'huffman-exercise-03',
-        name: 'Student Exercise 03 (A:0.1, B:0.1, C:0.2, D:0.2, E:0.4)',
-        badge: 'Slide Example',
+        name: 'Slide Exercise: Lecture 18 (Slide 115) — Exercise 03 (A:0.1..E:0.4)',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 115)',
         description:
           'Lecture 18 Slide 115: 5-symbol alphabet with probabilities A:0.1, B:0.1, C:0.2, D:0.2, E:0.4.',
         inputSummary: 'A:0.1, B:0.1, C:0.2, D:0.2, E:0.4 → Complete Huffman Tree & Compression Ratio',
@@ -1055,6 +1305,14 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           symbols: 'A:0.1, B:0.1, C:0.2, D:0.2, E:0.4',
           encodeText: 'DECADE',
           decodeBits: '01101110',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 18 (Slide 115) — Exercise 03',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 18, Slide 115',
+          marks: 'Slide Exercise',
+          questionText:
+            'Construct the Huffman Tree and prefix-free codes for {A:0.1, B:0.1, C:0.2, D:0.2, E:0.4}, compute average length & compression ratio.',
         },
       },
     ],

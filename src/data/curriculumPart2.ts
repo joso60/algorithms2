@@ -263,11 +263,19 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
       },
       {
         id: 'mcm-slide-162',
-        name: 'Slide 162 Student Exercise (p = [30, 35, 15, 5, 10, 20, 25])',
-        badge: 'Slide Example',
-        description: 'Classic CLRS & Slide 162 exercise (Min cost = 15125, ((A1(A2A3))((A4A5)A6))).',
+        name: 'Slide Exercise: Lecture 09 (Slide 162) — (p = [30, 35, 15, 5, 10, 20, 25])',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 09 (Slide 162)',
+        description: 'Student exercise from Lecture 09 Slide 162 / CLRS (Min cost = 15125, ((A1(A2A3))((A4A5)A6))).',
         inputSummary: 'p = [30, 35, 15, 5, 10, 20, 25] (n = 6)',
         customInputDefaults: { p: '30, 35, 15, 5, 10, 20, 25' },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 09 (Slide 162)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 09, Slide 162',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Matrix-Chain-Order to compute the minimum scalar multiplications and optimal parenthesization for 6 matrices with dimensions p = [30, 35, 15, 5, 10, 20, 25].',
+        },
       },
       {
         id: 'mcm-slide-34',
@@ -760,6 +768,24 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         inputSummary: 'n = 10, D = [1, 5, 7]',
         customInputDefaults: { amount: '10', denoms: '1, 5, 7' },
       },
+      {
+        id: 'cm-assignment-3-q5b',
+        name: 'Assignment 3 · Q5(b) (n = 18, D = {1, 3, 4, 7} DP)',
+        badge: 'Assignment',
+        assignmentNumber: 3,
+        description:
+          'Lab Quiz / Assignment 3 Question 5(b): Solve the Change-Making Problem (Minimum number of coins for amount n = 18, denominations D = {1, 3, 4, 7}) using Dynamic Programming.',
+        inputSummary: 'n = 18, D = [1, 3, 4, 7]',
+        customInputDefaults: { amount: '18', denoms: '1, 3, 4, 7' },
+        examSimulation: {
+          examTitle: 'Assignment 3 — Question 5(b) (Dynamic Programming Change-Making)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 3',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'The Change-Making Problem\nProblem Statement: Given unlimited coins of denominations D = {1, 3, 4, 7} and a target amount n = 18, find the minimum number of coins required to make change for 18.\n\nb. Dynamic Programming Approach:\n• Formulate the dynamic programming recurrence relation.\n• Compute the optimal values bottom-up for amounts 0 through 18 in a table.\n• Reconstruct the optimal coin selection.',
+        },
+      },
     ],
     customFields: [
       {
@@ -1139,6 +1165,48 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
           capacity: '4',
         },
       },
+      {
+        id: 'ks-assignment-2-q1b',
+        name: 'Assignment 2 · Q1(b) (5 Items, W = 6)',
+        badge: 'Assignment',
+        assignmentNumber: 2,
+        description:
+          'Lab Quiz / Assignment 2 Question 1(b): Apply the dynamic programming algorithm (Bottom-up or Memory Function) to the 0/1 Knapsack problem with capacity W = 6.',
+        inputSummary: 'w = [3, 2, 1, 4, 5], v = [$25, $20, $15, $40, $50], W = 6',
+        customInputDefaults: {
+          weights: '3, 2, 1, 4, 5',
+          values: '25, 20, 15, 40, 50',
+          capacity: '6',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 2 — Question 1(b) (0/1 Knapsack)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 2',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'Question 1 (b): Apply the dynamic programming algorithm (Bottom-up or Memory Function) to the following instance of the knapsack problem:\nItem | Weight | Value\n1 | 3 | $25\n2 | 2 | $20\n3 | 1 | $15\n4 | 4 | $40\n5 | 5 | $50\nwith the knapsack capacity W = 6.',
+        },
+      },
+      {
+        id: 'ks-slide-ex-198',
+        name: 'Slide Exercise: Lecture 12 (Slide 198) — (5 Items, W = 6)',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 12 (Slide 198)',
+        description: 'Student exercise from Lecture 12 Slide 198: Apply Dynamic Programming (Bottom-Up or MFKnapsack) to 5 items with W = 6.',
+        inputSummary: 'w = [3, 2, 1, 4, 5], v = [$25, $20, $15, $40, $50], W = 6',
+        customInputDefaults: {
+          weights: '3, 2, 1, 4, 5',
+          values: '25, 20, 15, 40, 50',
+          capacity: '6',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 12 (Slide 198)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 12, Slide 198',
+          marks: 'Slide Exercise',
+          questionText: 'Student Exercise (Lecture 12 Slide 198): Apply Bottom-Up DP or Memory Function (MFKnapsack) to items 1..5 (weights = [3, 2, 1, 4, 5], values = [$25, $20, $15, $40, $50]) with capacity W = 6.',
+        },
+      },
     ],
     customFields: [
       {
@@ -1245,6 +1313,27 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         ],
       },
     },
+    slideTextExercises: [
+      {
+        id: 'ks-slide-112-construct',
+        sourceLabel: 'Slide Exercise: Lecture 12 (Slide 112)',
+        question:
+          'Exercise: How do we reconstruct the actual chosen subset of items (not just the maximum value F[n, W]) in the 0/1 Knapsack algorithm using the `keep[i, K]` table?',
+        codeBlock:
+          'Construct Knapsack (keep, w, W)\n' +
+          'K = W\n' +
+          'for (i = n down to 1)\n' +
+          '    if (keep[i, K] = 1)\n' +
+          '        output "i"\n' +
+          '        K = K - w_i',
+        answerSteps: [
+          '1. During bottom-up DP, store keep[i, j] = 1 whenever choosing item i strictly improves or ties the exclude branch (v_i + F[i-1, j - w_i] >= F[i-1, j]), and 0 otherwise.',
+          '2. Start backtracking with remaining capacity K = W and scan i from n down to 1.',
+          '3. Whenever keep[i, K] = 1, item i is in the optimal subset — output i and reduce K = K - w_i; otherwise skip item i (K unchanged).',
+        ],
+        finalAnswer: 'Maintain a binary keep[i, j] table during table filling, then scan i = n downto 1 outputting item i whenever keep[i, K] = 1 and updating K = K - w_i.',
+      },
+    ],
   },
 
   // ==========================================================================
@@ -1344,6 +1433,35 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         customInputDefaults: {
           keys: 'A, B, C, D, E, F, G',
           probs: '0.22, 0.05, 0.15, 0.05, 0.35, 0.03, 0.15',
+        },
+      },
+      {
+        id: 'obst-assignment-2-q1a',
+        name: 'Assignment 2 · Q1(a) (A..E, P = [0.10, 0.20, 0.05, 0.15, 0.50])',
+        badge: 'Assignment',
+        assignmentNumber: 2,
+        description:
+          'Lab Quiz / Assignment 2 Question 1(a): Apply the dynamic programming algorithm for constructing an optimal binary search tree for keys A, B, C, D, E with probabilities 0.10, 0.20, 0.05, 0.15, 0.50.',
+        inputSummary: 'Keys = [A, B, C, D, E], Prob = [0.10, 0.20, 0.05, 0.15, 0.50]',
+        customInputDefaults: {
+          keys: 'A, B, C, D, E',
+          probs: '0.10, 0.20, 0.05, 0.15, 0.50',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 2 — Question 1(a) (Optimal Binary Search Tree)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 2',
+          marks: 'Lab Quiz Source',
+          questionText:
+            'Question 1 (a): Write a recurrence relation and then apply the dynamic programming algorithm for constructing an optimal binary search tree to the following data:\nKeys: A, B, C, D, E\nProbabilities: 0.10, 0.20, 0.05, 0.15, 0.50',
+          conceptualSubQuestions: [
+            {
+              label: 'Recurrence Relation & Final Optimal Cost/Tree',
+              prompt: 'State the OBST recurrence relation and give the final optimal expected cost C[1, 5] and tree structure.',
+              answer:
+                'Base cases: C[i, i-1] = 0 for i = 1..n+1, C[i, i] = p_i and R[i, i] = i for i = 1..n.\nRecurrence (i < j): C[i, j] = min_{i <= k <= j} { C[i, k-1] + C[k+1, j] } + sum_{s=i}^{j} p_s.\nOptimal Result: C[1, 5] = 1.85 with R[1, 5] = 5 (Root = E, Left subtree R[1, 4] = 2 (Root = B, Left = A, Right = R[3, 4] = 4 (Root = D, Left = C)), Right subtree = empty).',
+            },
+          ],
         },
       },
     ],

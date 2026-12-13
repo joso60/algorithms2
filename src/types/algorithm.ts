@@ -28,6 +28,7 @@ export type AlgorithmId =
   | 'warshall'
   | 'floyd'
   | 'greedy-change-making'
+  | 'activity-selection'
   | 'prim'
   | 'kruskal'
   | 'dijkstra'
@@ -246,18 +247,38 @@ export interface TraceStep {
 export interface ExamPaperSimulationInfo {
   examPaper?: string; // e.g. "Fall 2025 Final Exam — Q6 (12 Marks)"
   examTitle?: string;
-  examType?: 'Midterm' | 'Final';
+  examType?: 'Midterm' | 'Final' | 'Assignment' | 'Slide Exercise';
+  assignmentLabel?: 'Assignment 1' | 'Assignment 2' | 'Assignment 3';
+  slideExerciseSource?: string;
   marks?: string;
   questionStatement?: string;
   questionText?: string;
+  verbatimAlgorithmLines?: string[];
   subQuestions?: string[];
+  conceptualSubQuestions?: {
+    label: string;
+    prompt: string;
+    answer: string;
+  }[];
   requiredStepsGuide?: string[];
+  cumulativeVerticalTrace?: boolean;
+}
+
+export interface TextExerciseItem {
+  id: string;
+  sourceLabel: string; // e.g. "Slide Exercise: Lecture 03 (Slide 30)"
+  question: string;
+  codeBlock?: string;
+  answerSteps: string[];
+  finalAnswer: string;
 }
 
 export interface AlgorithmExample {
   id: string;
   name: string;
-  badge: 'Slide Example' | 'Past Exam' | 'Edge Case' | 'Standard Case';
+  badge: 'Slide Example' | 'Slide Exercise' | 'Past Exam' | 'Assignment' | 'Edge Case' | 'Standard Case';
+  assignmentNumber?: 1 | 2 | 3;
+  slideExerciseLabel?: string;
   description: string;
   inputSummary: string;
   customInputDefaults: Record<string, string>;
@@ -323,6 +344,7 @@ export interface AlgorithmMeta {
   secondaryPseudocodeTitle?: string;
   secondaryPseudocodeLines?: string[];
   examples: AlgorithmExample[];
+  slideTextExercises?: TextExerciseItem[];
   customFields: {
     key: string;
     label: string;

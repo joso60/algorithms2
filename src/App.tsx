@@ -45,16 +45,16 @@ export const App: React.FC = () => {
     [selectedAlgId]
   );
 
-  // Helper: default to the textbook / slide example first, leaving exam problems for the student to select
+  const currentHasTraceAssignment = useMemo(
+    () => currentAlgorithm.examples.some((ex) => ex.badge === 'Assignment'),
+    [currentAlgorithm]
+  );
+
+  // Helper: default to the textbook / slide example first, leaving exam & assignment problems for the student to select
   const getInitialExample = (alg: typeof currentAlgorithm) => {
     return (
       alg.examples.find(
-        (ex) =>
-          ex.badge === 'Slide Example' ||
-          ex.id.includes('slide') ||
-          ex.id.includes('book') ||
-          ex.name.toLowerCase().includes('slide') ||
-          ex.name.toLowerCase().includes('textbook')
+        (ex) => ex.badge === 'Slide Example'
       ) || alg.examples[0]
     );
   };
@@ -256,6 +256,14 @@ export const App: React.FC = () => {
               <span className="hidden lg:inline text-[10px] font-mono opacity-80">
                 (Visualizer &amp; Exam Sim)
               </span>
+              {currentHasTraceAssignment && (
+                <span
+                  className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/75 font-mono text-[10px] font-extrabold shadow-[0_0_8px_rgba(245,197,66,0.5)] shrink-0"
+                  title="Contains Assignment Question (Lab Quiz Source)"
+                >
+                  A
+                </span>
+              )}
             </button>
 
             <button
@@ -271,6 +279,12 @@ export const App: React.FC = () => {
               <span className="hidden lg:inline text-[10px] font-mono opacity-80">
                 (Blueprints &amp; Exam Qs)
               </span>
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/75 font-mono text-[10px] font-extrabold shadow-[0_0_8px_rgba(245,197,66,0.5)] shrink-0"
+                title="Contains Assignment 1, 2 & 3 Design Questions (Lab Quiz Source)"
+              >
+                A
+              </span>
             </button>
 
             <button
@@ -285,6 +299,12 @@ export const App: React.FC = () => {
               <span>3. ANALYZE</span>
               <span className="hidden lg:inline text-[10px] font-mono opacity-80">
                 (Complexity &amp; Exam Qs)
+              </span>
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/75 font-mono text-[10px] font-extrabold shadow-[0_0_8px_rgba(245,197,66,0.5)] shrink-0"
+                title="Contains Assignment 1, 2 & 3 Analysis Questions (Lab Quiz Source)"
+              >
+                A
               </span>
             </button>
           </nav>
@@ -353,7 +373,7 @@ export const App: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter 24 algorithms or lectures..."
+                  placeholder="Filter 30 algorithms or lectures..."
                   className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -451,6 +471,26 @@ export const App: React.FC = () => {
                             )}
                           </div>
                           <div className="shrink-0 flex items-center gap-1">
+                            {(() => {
+                              const algAssignments = Array.from(
+                                new Set(
+                                  alg.examples
+                                    .filter((ex) => ex.badge === 'Assignment')
+                                    .map((ex) =>
+                                      ex.assignmentNumber ? `Assignment ${ex.assignmentNumber}` : 'Assignment'
+                                    )
+                                )
+                              );
+                              if (algAssignments.length === 0) return null;
+                              return (
+                                <span
+                                  className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/75 font-mono text-[9px] font-extrabold shadow-[0_0_8px_rgba(245,197,66,0.45)]"
+                                  title={`${algAssignments.join(', ')} — Lab Quiz Source`}
+                                >
+                                  A
+                                </span>
+                              );
+                            })()}
                             <span
                               className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${mBadgeStyle}`}
                               title={mTooltip}
@@ -857,6 +897,17 @@ export const App: React.FC = () => {
                             >
                               F: {fC}x Final
                             </span>
+                            {currentHasTraceAssignment && (
+                              <span
+                                className="inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/60 shadow-[0_0_10px_rgba(245,197,66,0.28)]"
+                                title="Contains Assignment Questions (Lab Quiz Source)"
+                              >
+                                <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#F5C542]/25 border border-[#F5C542]/80 text-[10px] font-extrabold">
+                                  A
+                                </span>
+                                <span>Assignment Q (Lab Quiz)</span>
+                              </span>
+                            )}
                           </>
                         );
                       })()}
