@@ -911,19 +911,19 @@ export const App: React.FC = () => {
 
             {/* Algorithm Header Card (shown only in Trace mode; Analyze & Design modes focus on general principles & examples) */}
             {activePillar === 'trace' && (
-              <div className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/30 p-5 shadow-lg space-y-4">
+              <div className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/30 p-5 sm:p-6 shadow-lg space-y-5">
                 {/* Per-Algorithm Syllabus Exclusion / Partial Exclusion Banner */}
                 {currentAlgorithm.syllabusInfo &&
                   currentAlgorithm.syllabusInfo.status !== 'required' && (
                     <div
-                      className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                         currentAlgorithm.syllabusInfo.status === 'excluded'
                           ? 'bg-rose-950/40 border-rose-500/50 text-rose-100'
                           : 'bg-amber-950/35 border-amber-500/40 text-amber-100'
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                      <div className="space-y-2.5 w-full">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
                               currentAlgorithm.syllabusInfo.status === 'excluded'
@@ -946,7 +946,7 @@ export const App: React.FC = () => {
                             {currentAlgorithm.syllabusInfo.reason}
                           </span>
                         </div>
-                        <div className="text-xs space-y-0.5 font-mono">
+                        <div className="text-xs space-y-1.5 font-mono leading-relaxed">
                           <div>
                             <span className="text-rose-300 font-bold">✗ Excluded Slides: </span>
                             <span className="text-slate-200">
@@ -961,13 +961,20 @@ export const App: React.FC = () => {
                           </div>
                           {currentAlgorithm.syllabusInfo.affectedExams &&
                             currentAlgorithm.syllabusInfo.affectedExams.length > 0 && (
-                              <div>
-                                <span className="text-amber-300 font-bold">
-                                  ⚠️ Affected Past Exam Questions:{' '}
-                                </span>
-                                <span className="text-slate-300">
-                                  {currentAlgorithm.syllabusInfo.affectedExams.join(' • ')}
-                                </span>
+                              <div className="pt-1">
+                                <div className="text-amber-300 font-bold mb-1.5">
+                                  ⚠️ Affected Past Exam Questions:
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {currentAlgorithm.syllabusInfo.affectedExams.map((examLabel, idx) => (
+                                    <span
+                                      key={idx}
+                                      className="inline-block px-2 py-0.5 rounded-md bg-slate-950/80 border border-amber-500/30 text-[11px] text-slate-200"
+                                    >
+                                      {examLabel}
+                                    </span>
+                                  ))}
+                                </div>
                               </div>
                             )}
                         </div>
@@ -976,17 +983,14 @@ export const App: React.FC = () => {
                   )}
 
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">
+                  <div className="space-y-3 w-full">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">
                         {currentAlgorithm.categoryLabel}
                       </span>
-                      <span className="text-xs font-mono px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+                      <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
                         {currentAlgorithm.lectureFile}
-                      </span>
-                      <span className="text-xs font-mono px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                        Indexing: {currentAlgorithm.indexingRule}
                       </span>
                       {(() => {
                         const mC = currentAlgorithm.midtermCount ?? 0;
@@ -1000,7 +1004,7 @@ export const App: React.FC = () => {
                         return (
                           <>
                             <span
-                              className={`text-xs font-mono px-2.5 py-0.5 rounded-md border ${getRecurrenceBadgeStyle(mC)}`}
+                              className={`text-xs font-mono px-2.5 py-1 rounded-md border ${getRecurrenceBadgeStyle(mC)}`}
                               title={
                                 currentAlgorithm.midtermPapers && currentAlgorithm.midtermPapers.length > 0
                                   ? `Midterm (${mC}x): ${currentAlgorithm.midtermPapers.join(' • ')}`
@@ -1010,7 +1014,7 @@ export const App: React.FC = () => {
                               M: {mC}x Midterm
                             </span>
                             <span
-                              className={`text-xs font-mono px-2.5 py-0.5 rounded-md border ${getRecurrenceBadgeStyle(fC)}`}
+                              className={`text-xs font-mono px-2.5 py-1 rounded-md border ${getRecurrenceBadgeStyle(fC)}`}
                               title={
                                 currentAlgorithm.finalPapers && currentAlgorithm.finalPapers.length > 0
                                   ? `Final Exam (${fC}x): ${currentAlgorithm.finalPapers.join(' • ')}`
@@ -1021,7 +1025,7 @@ export const App: React.FC = () => {
                             </span>
                             {currentHasTraceAssignment && (
                               <span
-                                className="inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/60 shadow-[0_0_10px_rgba(245,197,66,0.28)]"
+                                className="inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/60 shadow-[0_0_10px_rgba(245,197,66,0.28)]"
                                 title="Contains Assignment Questions (Lab Quiz Source)"
                               >
                                 <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#F5C542]/25 border border-[#F5C542]/80 text-[10px] font-extrabold">
@@ -1035,10 +1039,16 @@ export const App: React.FC = () => {
                       })()}
                     </div>
 
-                    <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    <div>
+                      <span className="inline-block text-xs font-mono px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Indexing: {currentAlgorithm.indexingRule}
+                      </span>
+                    </div>
+
+                    <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight pt-1">
                       {currentAlgorithm.title}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs sm:text-sm">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-xs sm:text-sm">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-mono font-semibold text-indigo-300 shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                         What It Does
