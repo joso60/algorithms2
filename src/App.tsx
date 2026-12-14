@@ -182,7 +182,7 @@ export const App: React.FC = () => {
       {
         id: 'limitations-of-power',
         title: 'Module 6: Coping with Limitations',
-        subtitle: 'P, NP, NP-Complete, Backtracking & B&B',
+        subtitle: 'Backtracking, B&B, P, NP & NP-Complete',
         icon: <Cpu className="w-3.5 h-3.5 text-rose-400" />,
         algorithms: filteredAlgorithms.filter((a) => a.category === 'limitations-of-power'),
       },
@@ -516,10 +516,10 @@ export const App: React.FC = () => {
             <div className="p-3 border-t border-slate-800/80 bg-slate-900/50 text-[11px] text-slate-400 space-y-1">
               <div className="flex items-center gap-1.5 text-emerald-400 font-mono font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Scope: Files 01–26 Complete</span>
+                <span>Scope: Files 01–27 Complete</span>
               </div>
               <p className="text-[10px] text-slate-500 leading-snug">
-                Includes all 6 Modules (Lectures 01–26) + Midterm (M:) &amp; Final (F:) Exam Archives.
+                Includes all 6 Modules (Lectures 01–27) + Midterm (M:) &amp; Final (F:) Exam Archives.
               </p>
             </div>
           </aside>
