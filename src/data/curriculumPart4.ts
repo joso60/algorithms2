@@ -12,11 +12,16 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     category: 'iterative-improvement',
     categoryLabel: 'Module 5: Iterative Improvement',
     syllabusInfo: {
-      status: 'partial-exclusion',
-      badgeLabel: 'FURTHER ELAB. EXCLUDED',
-      excludedSlides: 'Further Elaboration on Simplex Method (crossed out in red in Syllabus Week 11)',
-      requiredScope: 'Standard Form, Maximization Simplex Tableau, Pivoting & Minimization (Dual)',
-      reason: 'Crossed out in red in the official syllabus: Further Elaboration of Simplex is excluded.',
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lectures 20 & 21 (Simplex Method & Examples — listed as Lectures 18 & 19 in Instructor notice)',
+      requiredScope: 'Not included in the Final Exam (Note: Max-Flow, Bipartite Matching & Stable Marriage ARE STILL INCLUDED!)',
+      reason: 'Excluded from the Final Exam per Instructor announcement.',
+      affectedExams: [
+        'Winter 2023 Final Exam Q4 (Simplex Steps & Standard Form — EXCLUDED from Final)',
+        'Winter 2023 MakeUp Final Exam Q4(a,b) (Simplex — EXCLUDED from Final)',
+        'Fall 2025 Final Exam Q4 (Simplex Method — EXCLUDED from Final)',
+      ],
     },
     indexingRule: 'm × n Tableau + Objective Row (Row m+1) & RHS Column',
     summary:

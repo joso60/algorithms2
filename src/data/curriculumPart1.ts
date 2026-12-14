@@ -554,6 +554,16 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     category: 'input-enhancement',
     categoryLabel: 'Module 1: Input Enhancement',
     indexingRule: '0-based: T[0..n-1], P[0..m-1], last alignment i = n - m',
+    syllabusInfo: {
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 03 (Brute Force String Matching — excluded from Final Exam)',
+      requiredScope: 'Not included in the Final Exam',
+      reason: 'Excluded from the Final Exam per Instructor announcement.',
+      affectedExams: [
+        'Fall 2025 CFE Final Exam Q6 (Matching term: Brute Force String Matching — EXCLUDED from Final)',
+      ],
+    },
     summary:
       'Baseline string matching algorithm (zero preprocessing space). Aligns P[0..m-1] with T[0..n-1], compares left-to-right, and shifts by exactly 1 position on any mismatch.',
     pseudocodeTitle: 'Algorithm: BruteForceStringMatch(T[0..n-1], P[0..m-1])',
@@ -1609,14 +1619,16 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     categoryLabel: 'Module 2: Pre-Structuring',
     indexingRule: 'Order m: Children ∈ [⌈m/2⌉ .. m], Keys ∈ [⌈m/2⌉ - 1 .. m - 1] (Root ≥ 1 key)',
     syllabusInfo: {
-      status: 'partial-exclusion',
-      badgeLabel: 'DELETION EXCLUDED (95–128)',
-      excludedSlides: 'Slides 95 to 128 (B-Tree Deletion Scenarios I–IV, Balanced B-Trees, Balancing & Combining)',
-      requiredScope: 'Slides 1 to 94 ONLY (B-Tree Structural Bounds, Search, Construction, and Insertion)',
-      reason: 'Excluded per Instructor Blacklist & Syllabus: B-Tree Deletion and Balancing/Combining are removed.',
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 07 (B-Trees — excluded from Final Exam; Deletion Slides 95–128 were also excluded from Midterm)',
+      requiredScope: 'Not included in the Final Exam (Slides 1–94 Insertion was Midterm-only)',
+      reason: 'Excluded from the Final Exam per Instructor announcement (B-Tree Deletion was also excluded from Midterm).',
       affectedExams: [
         'Fall 2020 Midterm Q5 (Delete key M — EXCLUDED)',
         'Spring 2021 Midterm Q5 (Delete keys 2, 8, 22 — EXCLUDED)',
+        'Winter 2023 Midterm Q3 (B-Tree — Midterm only)',
+        'Fall 2025 Midterm Q8 (B-Tree Insertion — Midterm only)',
       ],
     },
     summary:

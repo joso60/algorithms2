@@ -225,6 +225,16 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     category: 'dynamic-programming',
     categoryLabel: 'Module 3: Dynamic Programming',
     indexingRule: '1-based matrices A₁..Aₙ, dimensions p₀..pₙ (Aᵢ is p_{i-1} × pᵢ), tables m[1..n, 1..n], s[1..n-1, 2..n]',
+    syllabusInfo: {
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 09 (Matrix Chain Multiplication — listed as Lect 8 in Instructor notice)',
+      requiredScope: 'Not included in the Final Exam',
+      reason: 'Excluded from the Final Exam per Instructor announcement.',
+      affectedExams: [
+        'Winter 2023 Midterm Q4 (Assembly Line / MCM section — Midterm only)',
+      ],
+    },
     summary:
       'Finds the optimal parenthesization of a matrix chain <A₁, A₂, ..., Aₙ> that minimizes total scalar multiplications. Fills m[i, j] and split table s[i, j] diagonally by chain length l = 2..n, then calls POP(s, 1, n).',
     pseudocodeTitle: 'Algorithm: Matrix-Chain-Order(p[0..n])',
@@ -1041,11 +1051,18 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     categoryLabel: 'Module 3: Dynamic Programming',
     indexingRule: '1-based items i = 1..n, 0-based capacity j = 0..W, Table F[0..n, 0..W]',
     syllabusInfo: {
-      status: 'partial-exclusion',
-      badgeLabel: 'MEMORY FUNC EXCLUDED (123–177)',
-      excludedSlides: 'Slides 123 to 177 (Memory Function Algorithm / Top-Down MFKnapsack)',
-      requiredScope: 'Slides 1 to 122 ONLY (Standard Bottom-Up Dynamic Programming for 0/1 Knapsack)',
-      reason: 'Crossed out in red in the official syllabus: Memory Functions in File 12 are excluded.',
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 12 (0/1 Knapsack DP — listed as Lecture 10 in Instructor notice; Memory Function Slides 123–177 also excluded from Midterm)',
+      requiredScope: 'Not included in the Final Exam (Bottom-Up DP Slides 1–122 was Midterm-only)',
+      reason: 'Excluded from the Final Exam per Instructor announcement (Memory Function was also excluded from Midterm).',
+      affectedExams: [
+        'Spring 2021 Midterm Q3 (0/1 Knapsack — Midterm only)',
+        'Fall 2025 Midterm Q4 (0/1 Knapsack — Midterm only)',
+        'Summer 2018 Final Exam Q2 (0/1 Knapsack — EXCLUDED from Final)',
+        'Winter 2023 Final Exam Q2 (0/1 Knapsack — EXCLUDED from Final)',
+        'Winter 2023 MakeUp Final Exam Q2 (0/1 Knapsack — EXCLUDED from Final)',
+      ],
     },
     summary:
       'Solves the 0/1 Knapsack Problem using standard Bottom-Up DP (Slides 1–122, required in syllabus & Fall 2025 Midterm Q4). (Note: Slides 123–177 on Top-Down Memory Function MFKnapsack are EXCLUDED per the official syllabus).',
@@ -1347,6 +1364,18 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     category: 'dynamic-programming',
     categoryLabel: 'Module 3: Dynamic Programming',
     indexingRule: 'Rows i = 1..n+1, Columns j = 0..n (C[i, i-1] = 0, C[i, i] = pᵢ, R[i, i] = i)',
+    syllabusInfo: {
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 13 (Optimal Binary Search Tree — listed as Lecture 11 in Instructor notice)',
+      requiredScope: 'Not included in the Final Exam',
+      reason: 'Excluded from the Final Exam per Instructor announcement.',
+      affectedExams: [
+        'Summer 2018 Midterm Q5 (OBST — Midterm only)',
+        'Fall 2020 Midterm Q3 & Q4 Form B (OBST — Midterm only)',
+        'Fall 2025 Midterm Q6 (OBST — Midterm only)',
+      ],
+    },
     summary:
       'Constructs a Binary Search Tree for keys a₁ < a₂ < ... < aₙ with known search probabilities p₁..pₙ that minimizes the expected number of comparisons in a search. Fills cost table C[1..n+1, 0..n] and root table R[1..n+1, 0..n] diagonally, then builds the Optimal BST step-by-step from R.',
     pseudocodeTitle: 'Algorithm: OptimalBST(P[1..n])',
@@ -1700,6 +1729,19 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     category: 'dynamic-programming',
     categoryLabel: 'Module 3: Dynamic Programming',
     indexingRule: '1-based n × n Distance matrices D^(0) .. D^(n), k = 1..n intermediate pivot',
+    syllabusInfo: {
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Floyd’s Algorithm section of Lecture 14 (WarshallFloyd.pptx — listed as Lecture 12 in Instructor notice)',
+      requiredScope: 'Not included in the Final Exam (Note: Warshall’s Algorithm in Lecture 14 IS STILL INCLUDED!)',
+      reason: 'Excluded from the Final Exam per Instructor announcement (only Floyd is removed; Warshall remains in the Final).',
+      affectedExams: [
+        'Summer 2018 Midterm Q4 (Floyd — Midterm only)',
+        'Fall 2020 Midterm Q1 & Q1 Form B (Floyd — Midterm only)',
+        'Fall 2025 Midterm Q7 (Floyd — Midterm only)',
+        'Fall 2025 CFE Final Exam Q2(b) (Floyd’s Algorithm — EXCLUDED from Final)',
+      ],
+    },
     summary:
       'Finds the shortest-path distances between ALL pairs of vertices in a weighted graph through distance matrices D^(0), D^(1), ..., D^(n) using D^(k)[i, j] = min(D^(k-1)[i, j], D^(k-1)[i, k] + D^(k-1)[k, j]).',
     pseudocodeTitle: 'Algorithm: Floyd(W[1..n, 1..n])',

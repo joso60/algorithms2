@@ -380,11 +380,17 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     category: 'greedy',
     categoryLabel: 'Module 4: Greedy Techniques',
     syllabusInfo: {
-      status: 'partial-exclusion',
-      badgeLabel: 'EXHAUSTIVE EXCLUDED',
-      excludedSlides: 'Exhaustive Approach for MST (crossed out in red in Syllabus Week 7)',
-      requiredScope: 'Prim’s MST Algorithm, Priority Queue Trace & O(|E| log |V|) Analysis',
-      reason: 'Crossed out in red in the official syllabus: Exhaustive MST approach is excluded.',
+      status: 'excluded',
+      badgeLabel: 'EXCLUDED FROM FINAL',
+      excludedSlides: 'Entire Lecture 16 (Prim’s MST Algorithm — listed as Lecture 14 in Instructor notice; Exhaustive MST was also excluded)',
+      requiredScope: 'Not included in the Final Exam (Note: Kruskal’s MST in Lecture 17 IS STILL INCLUDED!)',
+      reason: 'Excluded from the Final Exam per Instructor announcement.',
+      affectedExams: [
+        'Fall 2020 Final Exam Q2 & Q3(a) (Prim’s MST — EXCLUDED from Final)',
+        'Spring 2021 Final Exam Q4(b) (Prim’s MST — EXCLUDED from Final)',
+        'Winter 2023 MakeUp Final Exam Q3(a) (Prim’s MST — EXCLUDED from Final)',
+        'Fall 2025 CFE Final Exam Q3(a) (Prim’s MST — EXCLUDED from Final)',
+      ],
     },
     indexingRule: 'Vertices V_T starts with {v₀}; |V| - 1 iterations',
     summary:

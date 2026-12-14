@@ -562,6 +562,24 @@ export const App: React.FC = () => {
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div
+                      onClick={() => setSelectedAlgId('brute-force-sm')}
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 03: Brute Force SM</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Brute Force String Matching (excluded from Final Exam).
+                      </p>
+                      <p className="text-[11px] text-rose-300 font-mono">
+                        ✗ Final Scope: Not included in Final Exam.
+                      </p>
+                    </div>
+
+                    <div
                       onClick={() => setSelectedAlgId('hashing')}
                       className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
                     >
@@ -581,19 +599,37 @@ export const App: React.FC = () => {
 
                     <div
                       onClick={() => setSelectedAlgId('b-trees')}
-                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-white">File 07: B-Trees</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          Slides 95–128 Excluded
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong className="text-rose-300">Excluded:</strong> B-Tree Deletion, Balanced B-Trees, Balancing &amp; Combining (Slides 95–128).
+                        <strong className="text-rose-300">Excluded:</strong> Entire B-Trees chapter is excluded from Final Exam (Deletion Slides 95–128 also excluded from Midterm).
                       </p>
-                      <p className="text-[11px] text-emerald-300 font-mono">
-                        ✓ Required: Slides 1–94 (Search, Creation &amp; Insertion).
+                      <p className="text-[11px] text-rose-300 font-mono">
+                        ✗ Final Scope: Not included (Slides 1–94 were Midterm-only).
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('matrix-chain')}
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 09: Matrix Chain (MCM)</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Matrix Chain Multiplication (listed as Lect 8 in Final notice).
+                      </p>
+                      <p className="text-[11px] text-rose-300 font-mono">
+                        ✗ Final Scope: Not included in Final Exam.
                       </p>
                     </div>
 
@@ -653,37 +689,73 @@ export const App: React.FC = () => {
 
                     <div
                       onClick={() => setSelectedAlgId('knapsack-01')}
-                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">File 12: 0/1 Knapsack</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          Slides 123–177 Excluded
+                        <span className="text-xs font-bold text-white">File 12: 0/1 Knapsack (DP)</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong className="text-rose-300">Excluded:</strong> Memory Function Top-Down Algorithm (Slides 123–177, crossed out in red).
+                        <strong className="text-rose-300">Excluded:</strong> Entire 0/1 Knapsack DP chapter (listed as Lect 10 in Final notice; Memory Function also excluded from Midterm).
+                      </p>
+                      <p className="text-[11px] text-rose-300 font-mono">
+                        ✗ Final Scope: Not included (Slides 1–122 were Midterm-only).
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('obst')}
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 13: OBST</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Optimal Binary Search Tree (listed as Lect 11 in Final notice).
+                      </p>
+                      <p className="text-[11px] text-rose-300 font-mono">
+                        ✗ Final Scope: Not included in Final Exam.
+                      </p>
+                    </div>
+
+                    <div
+                      onClick={() => setSelectedAlgId('floyd')}
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">File 14: Floyd Only</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-rose-300">Excluded:</strong> Floyd’s Algorithm from File 14 (listed as Lect 12 in Final notice).
                       </p>
                       <p className="text-[11px] text-emerald-300 font-mono">
-                        ✓ Required: Slides 1–122 (Standard Bottom-Up Knapsack).
+                        ✓ Required: Warshall’s Algorithm (File 14) stays in Final!
                       </p>
                     </div>
 
                     <div
                       onClick={() => setSelectedAlgId('prim')}
-                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-white">File 16: Prim’s MST</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          Exhaustive Excluded
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong className="text-rose-300">Excluded:</strong> Exhaustive Approach for MST (crossed out in red in Week 7).
+                        <strong className="text-rose-300">Excluded:</strong> Entire Prim’s MST chapter (listed as Lect 14 in Final notice).
                       </p>
                       <p className="text-[11px] text-emerald-300 font-mono">
-                        ✓ Required: Prim’s Greedy MST, Min-Heap &amp; Complexity.
+                        ✓ Required: Kruskal’s MST (File 17) stays in Final!
                       </p>
                     </div>
 
@@ -707,19 +779,19 @@ export const App: React.FC = () => {
 
                     <div
                       onClick={() => setSelectedAlgId('simplex')}
-                      className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 hover:border-amber-400/60 transition-all cursor-pointer space-y-1"
+                      className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/40 hover:border-rose-400 transition-all cursor-pointer space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-white">Files 20–21: Simplex Method</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          Further Elab. Excluded
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/50">
+                          🚫 Excluded from Final
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong className="text-rose-300">Excluded:</strong> Further Elaboration on Simplex (crossed out in red in Week 11).
+                        <strong className="text-rose-300">Excluded:</strong> Entire Simplex Method &amp; Examples (listed as Lect 18 &amp; 19 in Final notice).
                       </p>
                       <p className="text-[11px] text-emerald-300 font-mono">
-                        ✓ Required: Standard Form, Max Tableau, Pivoting &amp; Dual Minimization.
+                        ✓ Required: Max-Flow, Matching &amp; Stable Marriage stay in Final!
                       </p>
                     </div>
 
@@ -786,6 +858,56 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {/* Always show Syllabus Exclusion Banner at top of any excluded chapter (Trace, Design, or Analyze) */}
+            {activePillar !== 'trace' &&
+              currentAlgorithm.syllabusInfo &&
+              currentAlgorithm.syllabusInfo.status !== 'required' && (
+                <div
+                  className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    currentAlgorithm.syllabusInfo.status === 'excluded'
+                      ? 'bg-rose-950/40 border-rose-500/50 text-rose-100'
+                      : 'bg-amber-950/35 border-amber-500/40 text-amber-100'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
+                          currentAlgorithm.syllabusInfo.status === 'excluded'
+                            ? 'bg-rose-500/30 text-rose-200 border-rose-400/50'
+                            : 'bg-amber-500/25 text-amber-200 border-amber-400/50'
+                        }`}
+                      >
+                        {currentAlgorithm.syllabusInfo.status === 'excluded' ? (
+                          <Ban className="w-3.5 h-3.5" />
+                        ) : (
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {currentAlgorithm.syllabusInfo.status === 'excluded'
+                            ? 'EXCLUDED FROM SYLLABUS'
+                            : 'PARTIAL SYLLABUS EXCLUSION'}
+                        </span>
+                      </span>
+                      <span className="text-xs font-semibold">
+                        {currentAlgorithm.syllabusInfo.reason}
+                      </span>
+                    </div>
+                    {currentAlgorithm.syllabusInfo.affectedExams &&
+                      currentAlgorithm.syllabusInfo.affectedExams.length > 0 && (
+                        <div className="text-xs font-mono">
+                          <span className="text-amber-300 font-bold">
+                            ⚠️ Affected Past Exam Questions:{' '}
+                          </span>
+                          <span className="text-slate-300">
+                            {currentAlgorithm.syllabusInfo.affectedExams.join(' • ')}
+                          </span>
+                        </div>
+                      )}
+                  </div>
+                </div>
+              )}
 
             {/* Algorithm Header Card (shown only in Trace mode; Analyze & Design modes focus on general principles & examples) */}
             {activePillar === 'trace' && (
