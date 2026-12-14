@@ -985,9 +985,6 @@ export const App: React.FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-3 w-full">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">
-                        {currentAlgorithm.categoryLabel}
-                      </span>
                       <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
                         {currentAlgorithm.lectureFile}

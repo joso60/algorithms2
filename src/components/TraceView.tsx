@@ -1488,25 +1488,25 @@ export const TraceView: React.FC<TraceViewProps> = ({
         : undefined;
 
       if (e.state === 'selected') {
-        stroke = paperMode ? '#dc2626' : '#22d3ee';
-        strokeWidth = 4;
-        labelBg = paperMode ? '#fef2f2' : '#083344';
-        labelText = paperMode ? '#dc2626' : '#67e8f9';
-        labelBorder = paperMode ? '#dc2626' : '#22d3ee';
+        stroke = paperMode ? '#2563eb' : '#22d3ee';
+        strokeWidth = 4.2;
+        labelBg = paperMode ? '#eff6ff' : '#083344';
+        labelText = paperMode ? '#1d4ed8' : '#67e8f9';
+        labelBorder = paperMode ? '#2563eb' : '#22d3ee';
         markerEnd = gv.directed
           ? paperMode
-            ? 'url(#graph-arrow-paper-red)'
+            ? 'url(#graph-arrow-paper-blue)'
             : 'url(#graph-arrow-selected)'
           : undefined;
       } else if (e.state === 'tree' || e.highlight) {
-        stroke = paperMode ? '#dc2626' : '#10b981';
-        strokeWidth = 3.5;
-        labelBg = paperMode ? '#fef2f2' : '#064e3b';
-        labelText = paperMode ? '#dc2626' : '#6ee7b7';
-        labelBorder = paperMode ? '#dc2626' : '#10b981';
+        stroke = paperMode ? '#059669' : '#10b981';
+        strokeWidth = 3.2;
+        labelBg = paperMode ? '#ecfdf5' : '#064e3b';
+        labelText = paperMode ? '#047857' : '#6ee7b7';
+        labelBorder = paperMode ? '#059669' : '#10b981';
         markerEnd = gv.directed
           ? paperMode
-            ? 'url(#graph-arrow-paper-red)'
+            ? 'url(#graph-arrow-paper-green)'
             : 'url(#graph-arrow-tree)'
           : undefined;
       } else if (e.state === 'candidate') {
@@ -1517,18 +1517,18 @@ export const TraceView: React.FC<TraceViewProps> = ({
         labelText = paperMode ? '#b45309' : '#fcd34d';
         labelBorder = paperMode ? '#d97706' : '#f59e0b';
       } else if (e.state === 'rejected') {
-        stroke = paperMode ? '#94a3b8' : '#f43f5e';
+        stroke = paperMode ? '#dc2626' : '#f43f5e';
         strokeWidth = 2.0;
         dashArray = '4,4';
-        labelBg = paperMode ? '#f8fafc' : '#4c0519';
-        labelText = paperMode ? '#64748b' : '#fda4af';
-        labelBorder = paperMode ? '#94a3b8' : '#f43f5e';
+        labelBg = paperMode ? '#fef2f2' : '#4c0519';
+        labelText = paperMode ? '#b91c1c' : '#fda4af';
+        labelBorder = paperMode ? '#dc2626' : '#f43f5e';
       } else if (gv.activeK && (e.from === gv.activeK || e.to === gv.activeK)) {
-        stroke = paperMode ? '#dc2626' : '#f59e0b';
+        stroke = paperMode ? '#d97706' : '#f59e0b';
         strokeWidth = 2.6;
-        labelBg = paperMode ? '#fef2f2' : '#451a03';
-        labelText = paperMode ? '#dc2626' : '#fcd34d';
-        labelBorder = paperMode ? '#dc2626' : '#f59e0b';
+        labelBg = paperMode ? '#fffbeb' : '#451a03';
+        labelText = paperMode ? '#b45309' : '#fcd34d';
+        labelBorder = paperMode ? '#d97706' : '#f59e0b';
       }
 
       computedEdges.push({
@@ -1670,6 +1670,28 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 orient="auto-start-reverse"
               >
                 <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626" />
+              </marker>
+              <marker
+                id="graph-arrow-paper-blue"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6.5"
+                markerHeight="6.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb" />
+              </marker>
+              <marker
+                id="graph-arrow-paper-green"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6.5"
+                markerHeight="6.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669" />
               </marker>
             </defs>
 
@@ -1910,30 +1932,42 @@ export const TraceView: React.FC<TraceViewProps> = ({
         </div>
 
         {/* Visual Color Legend */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-1 text-[11px] font-mono text-slate-300">
+        <div
+          className={`flex flex-wrap items-center justify-center gap-4 pt-1 text-[11px] font-mono ${
+            paperMode ? 'text-slate-700' : 'text-slate-300'
+          }`}
+        >
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-3 w-3 rounded-full border-2 border-emerald-400 bg-emerald-950" />
-            In Tree Set (V_T)
+            <span
+              className={`inline-block h-1 w-5 ${
+                paperMode ? 'bg-blue-600' : 'bg-cyan-400'
+              }`}
+            />
+            Current Step / Active Path
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-3 w-3 rounded-full border-2 border-cyan-400 bg-cyan-950" />
-            Active / Newly Added (u*)
+            <span
+              className={`inline-block h-1 w-5 ${
+                paperMode ? 'bg-emerald-600' : 'bg-emerald-400'
+              }`}
+            />
+            Confirmed / Used Edge
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-3 w-3 rounded-full border-2 border-amber-400 bg-amber-950" />
-            Fringe Candidate (∈ Q)
+            <span
+              className={`inline-block h-0.5 w-5 border-t-2 border-dashed ${
+                paperMode ? 'border-amber-600' : 'border-amber-400'
+              }`}
+            />
+            Candidate Edge
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-1 w-5 bg-emerald-400" />
-            Tree Edge (∈ E_T)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-amber-400" />
-            Cut Candidate Edge
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-rose-400" />
-            Rejected Edge (Cycle)
+            <span
+              className={`inline-block h-0.5 w-5 border-t-2 border-dashed ${
+                paperMode ? 'border-red-600' : 'border-rose-400'
+              }`}
+            />
+            Rejected / Saturated
           </span>
         </div>
       </div>

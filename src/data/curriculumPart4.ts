@@ -1042,7 +1042,7 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     id: 'p-np-complete',
     title: 'Algorithms Limitations: P, NP & NP-Complete Classes',
     shortTitle: 'P, NP & NP-Complete',
-    lectureFile: 'Lecture 26: Algorithms Limitations — P, NP & NP-Complete Classes (33 Slides)',
+    lectureFile: 'Lecture 27: Algorithms Limitations — P, NP & NP-Complete Classes (33 Slides)',
     category: 'limitations-of-power',
     categoryLabel: 'Module 6: Coping with Limitations',
     indexingRule: 'P ⊆ NP   |   NP-Complete ⊆ NP   |   2-SAT ∈ P   |   3-SAT, CLIQUE, TSP ∈ NP-Complete',
