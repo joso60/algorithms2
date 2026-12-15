@@ -64,36 +64,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'simplex-slide-ex2',
-        name: 'Lecture 21 Slide Example 02: Maximize z = 5x₁ + 4x₂ (4 Constraints)',
-        badge: 'Slide Example',
-        description:
-          'Full trace of Lecture 21 Slides 10–91: Maximize z = 5x₁ + 4x₂ subject to 6x₁ + 4x₂ ≤ 24, x₁ + 2x₂ ≤ 6, -x₁ + x₂ ≤ 1, x₂ ≤ 2. Enters x₁ (departs t, θ=4) → z=20; then enters x₂ (departs u, θ=3/2) → Optimal (x₁=3, x₂=3/2) with z=21.',
-        inputSummary: 'Max z = 5x₁ + 4x₂ | 4 constraints (Reddy Mikks Paint Problem)',
-        customInputDefaults: {
-          mode: 'max',
-          objective: '5, 4',
-          constraints: '6, 4 <= 24; 1, 2 <= 6; -1, 1 <= 1; 0, 1 <= 2',
-          varNames: 'x1, x2',
-          slackNames: 't, u, v, s',
-        },
-      },
-      {
-        id: 'simplex-slide-min-ex3',
-        name: 'Lecture 21 Slide Example 03: Minimization via Transpose (Minimize 0.12x + 0.15y)',
-        badge: 'Slide Example',
-        description:
-          'Full trace of Lecture 21 Slides 92–130: Minimize z = 0.12x + 0.15y subject to 60x + 60y ≥ 300, 12x + 6y ≥ 36, 10x + 30y ≥ 90. Transposes into Dual Maximization (300u + 36v + 90w), pivots u then w, and reads optimal primal solution x = 3, y = 2, z = 0.66 from the slack columns!',
-        inputSummary: 'Min z = 0.12x + 0.15y | s.t. 60x+60y≥300, 12x+6y≥36, 10x+30y≥90',
-        customInputDefaults: {
-          mode: 'min-dual',
-          objective: '0.12, 0.15',
-          constraints: '60, 60 >= 300; 12, 6 >= 36; 10, 30 >= 90',
-          varNames: 'x, y',
-          slackNames: 's, t',
-        },
-      },
-      {
         id: 'simplex-student-ex1',
         name: 'Slide Exercise: Lecture 21 (Slide 132) — Maximize P = 2x + 3y',
         badge: 'Slide Exercise',
@@ -137,6 +107,36 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           slideExerciseSource: 'Lecture 21, Slide 133',
           marks: 'Slide Exercise',
           questionText: 'Minimize Z = 3x + 2y subject to 2x + y >= 6, x + y >= 4, x >= 0, y >= 0 using the Dual Simplex Transpose Method.',
+        },
+      },
+      {
+        id: 'simplex-slide-ex2',
+        name: 'Lecture 21 Slide Example 02: Maximize z = 5x₁ + 4x₂ (4 Constraints)',
+        badge: 'Slide Example',
+        description:
+          'Full trace of Lecture 21 Slides 10–91: Maximize z = 5x₁ + 4x₂ subject to 6x₁ + 4x₂ ≤ 24, x₁ + 2x₂ ≤ 6, -x₁ + x₂ ≤ 1, x₂ ≤ 2. Enters x₁ (departs t, θ=4) → z=20; then enters x₂ (departs u, θ=3/2) → Optimal (x₁=3, x₂=3/2) with z=21.',
+        inputSummary: 'Max z = 5x₁ + 4x₂ | 4 constraints (Reddy Mikks Paint Problem)',
+        customInputDefaults: {
+          mode: 'max',
+          objective: '5, 4',
+          constraints: '6, 4 <= 24; 1, 2 <= 6; -1, 1 <= 1; 0, 1 <= 2',
+          varNames: 'x1, x2',
+          slackNames: 't, u, v, s',
+        },
+      },
+      {
+        id: 'simplex-slide-min-ex3',
+        name: 'Lecture 21 Slide Example 03: Minimization via Transpose (Minimize 0.12x + 0.15y)',
+        badge: 'Slide Example',
+        description:
+          'Full trace of Lecture 21 Slides 92–130: Minimize z = 0.12x + 0.15y subject to 60x + 60y ≥ 300, 12x + 6y ≥ 36, 10x + 30y ≥ 90. Transposes into Dual Maximization (300u + 36v + 90w), pivots u then w, and reads optimal primal solution x = 3, y = 2, z = 0.66 from the slack columns!',
+        inputSummary: 'Min z = 0.12x + 0.15y | s.t. 60x+60y≥300, 12x+6y≥36, 10x+30y≥90',
+        customInputDefaults: {
+          mode: 'min-dual',
+          objective: '0.12, 0.15',
+          constraints: '60, 60 >= 300; 12, 6 >= 36; 10, 30 >= 90',
+          varNames: 'x, y',
+          slackNames: 's, t',
         },
       },
       {
@@ -1339,19 +1339,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'bb-slide-knapsack',
-        name: 'Lecture 26 Slides 66–98: 0-1 Knapsack B&B (W = 10, 4 Items → Subset {1, 3}, v = $65)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 26 Slides 66–98: 4 items (1: w=4,v=$40, r=10; 2: w=7,v=$42, r=6; 3: w=5,v=$25, r=5; 4: w=3,v=$12, r=4) with W = 10. Traces Nodes 0 through 8: Root (ub=100) → Node 1 (w=4,v=40,ub=76) & Node 2 (w=0,v=0,ub=60) → Node 3 (w=11 > 10 Not Feasible) & Node 4 (w=4,v=40,ub=70) → Node 5 (w=9,v=65,ub=69) & Node 6 (w=4,v=40,ub=64) → Node 7 (w=12 > 10 Not Feasible) & Node 8 (w=9,v=65,ub=65, Optimal Subset {1, 3})!',
-        inputSummary: 'Lecture 26 Slides 66–98: Items (4,$40),(7,$42),(5,$25),(3,$12), W=10 → Subset {1,3}, v=$65',
-        customInputDefaults: {
-          problemType: 'knapsack',
-          items: '1:4:40, 2:7:42, 3:5:25, 4:3:12',
-          capacity: '10',
-        },
-      },
-      {
         id: 'bb-slide-assignment',
         name: 'Lecture 26 Slides 20–59: Assignment Problem B&B (4 Persons × 4 Jobs → Min Cost = 13)',
         badge: 'Slide Example',
@@ -1362,6 +1349,19 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
           problemType: 'assignment',
           items: '9 2 7 8; 6 4 3 7; 5 8 1 8; 7 6 9 4',
           capacity: '4',
+        },
+      },
+      {
+        id: 'bb-slide-knapsack',
+        name: 'Lecture 26 Slides 66–98: 0-1 Knapsack B&B (W = 10, 4 Items → Subset {1, 3}, v = $65)',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 26 Slides 66–98: 4 items (1: w=4,v=$40, r=10; 2: w=7,v=$42, r=6; 3: w=5,v=$25, r=5; 4: w=3,v=$12, r=4) with W = 10. Traces Nodes 0 through 8: Root (ub=100) → Node 1 (w=4,v=40,ub=76) & Node 2 (w=0,v=0,ub=60) → Node 3 (w=11 > 10 Not Feasible) & Node 4 (w=4,v=40,ub=70) → Node 5 (w=9,v=65,ub=69) & Node 6 (w=4,v=40,ub=64) → Node 7 (w=12 > 10 Not Feasible) & Node 8 (w=9,v=65,ub=65, Optimal Subset {1, 3})!',
+        inputSummary: 'Lecture 26 Slides 66–98: Items (4,$40),(7,$42),(5,$25),(3,$12), W=10 → Subset {1,3}, v=$65',
+        customInputDefaults: {
+          problemType: 'knapsack',
+          items: '1:4:40, 2:7:42, 3:5:25, 4:3:12',
+          capacity: '10',
         },
       },
       {

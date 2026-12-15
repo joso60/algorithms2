@@ -264,20 +264,20 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'mcm-slide-88',
-        name: 'Slide 88 Example (6 Matrices: p = [10, 20, 5, 15, 50, 10, 15])',
-        badge: 'Slide Example',
-        description: 'Complete 6-matrix trace from Lecture 09 Slides 88–155 (Min cost = 8750, ((A1A2)(((A3A4)A5)A6))).',
-        inputSummary: 'p = [10, 20, 5, 15, 50, 10, 15] (n = 6)',
-        customInputDefaults: { p: '10, 20, 5, 15, 50, 10, 15' },
-      },
-      {
         id: 'mcm-slide-34',
         name: 'Slide 34 3-Matrix Motivation (p = [10, 100, 5, 50])',
         badge: 'Standard Case',
         description: 'Shows 10× difference between ((A1A2)A3) = 7,500 and (A1(A2A3)) = 75,000!',
         inputSummary: 'p = [10, 100, 5, 50] (n = 3)',
         customInputDefaults: { p: '10, 100, 5, 50' },
+      },
+      {
+        id: 'mcm-slide-88',
+        name: 'Slide 88 Example (6 Matrices: p = [10, 20, 5, 15, 50, 10, 15])',
+        badge: 'Slide Example',
+        description: 'Complete 6-matrix trace from Lecture 09 Slides 88–155 (Min cost = 8750, ((A1A2)(((A3A4)A5)A6))).',
+        inputSummary: 'p = [10, 20, 5, 15, 50, 10, 15] (n = 6)',
+        customInputDefaults: { p: '10, 20, 5, 15, 50, 10, 15' },
       },
       {
         id: 'mcm-slide-162',

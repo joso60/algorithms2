@@ -578,20 +578,20 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'bf-slide-14',
-        name: 'Slide 14 Example ("NOBODY_NOTICED_HIM", Pattern "NOT")',
-        badge: 'Slide Example',
-        description: 'Exact trace from Lecture 03 Slides 14–28.',
-        inputSummary: 'T = "NOBODY_NOTICED_HIM", P = "NOT"',
-        customInputDefaults: { text: 'NOBODY_NOTICED_HIM', pattern: 'NOT' },
-      },
-      {
         id: 'bf-slide-7',
         name: 'Slide 7 Binary String ("10010101101001100101111010", "001011")',
         badge: 'Slide Example',
         description: 'Binary pattern example from Lecture 03 Slide 7 (shows repeated partial matches).',
         inputSummary: 'T = "10010101101001100101111010", P = "001011"',
         customInputDefaults: { text: '10010101101001100101111010', pattern: '001011' },
+      },
+      {
+        id: 'bf-slide-14',
+        name: 'Slide 14 Example ("NOBODY_NOTICED_HIM", Pattern "NOT")',
+        badge: 'Slide Example',
+        description: 'Exact trace from Lecture 03 Slides 14–28.',
+        inputSummary: 'T = "NOBODY_NOTICED_HIM", P = "NOT"',
+        customInputDefaults: { text: 'NOBODY_NOTICED_HIM', pattern: 'NOT' },
       },
       {
         id: 'bf-slide-ex-36-binary',
