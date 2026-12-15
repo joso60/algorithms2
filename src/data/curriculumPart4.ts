@@ -1062,6 +1062,70 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'bt-slide-4queens',
+        name: 'Lecture 25 Slides 19–55: The 4-Queens Problem State-Space Tree (n = 4)',
+        badge: 'Slide Example',
+        description:
+          'Complete step-by-step trace of the 4-Queens State-Space Tree from Lecture 25 Slides 19–55: Places queens row-by-row on a 4×4 chessboard so no two queens share the same row, column, or diagonal. Discovers first solution [Col 2, Col 4, Col 1, Col 3] and symmetric second solution [Col 3, Col 1, Col 4, Col 2].',
+        inputSummary: 'Lecture 25 Slides 19–55: 4-Queens Problem (4×4 Board) → [2,4,1,3] & [3,1,4,2]',
+        customInputDefaults: {
+          problemType: 'n-queens',
+          setS: '4',
+          targetD: '4',
+          stopAtFirst: 'false',
+        },
+      },
+      {
+        id: 'bt-slide-hamiltonian',
+        name: 'Lecture 25 Slides 56–65: Hamiltonian Circuit Problem (Vertices a..f)',
+        badge: 'Slide Example',
+        description:
+          'Complete step-by-step trace of Lecture 25 Slides 56–65: Starts at vertex a in graph {a,b,c,d,e,f}, explores a→b→c→d→e→f (dead end: f cannot return to a), backtracks to c→f→e (dead end), backtracks to b→f→e→c→d→a to find the Hamiltonian Circuit!',
+        inputSummary: 'Lecture 25 Slides 56–65: Graph {a..f} → Circuit a→b→f→e→c→d→a',
+        customInputDefaults: {
+          problemType: 'hamiltonian',
+          setS: 'a, b, c, d, e, f',
+          targetD: 'a',
+          stopAtFirst: 'false',
+        },
+      },
+      {
+        id: 'bt-slide-subset-ex1',
+        name: 'Lecture 25 Slides 73–90: Subset-Sum S = {1, 2, 5, 6, 8}, d = 9',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 25 Slides 73–90: S = {1, 2, 5, 6, 8}, d = 9. Demonstrates both pruning inequalities (s\' + s_{i+1} > 9 and s\' + ∑ s_j < 9) and finds solutions {1, 2, 6} and {1, 8}.',
+        inputSummary: 'Lecture 25 Slides 73–90: S = {1, 2, 5, 6, 8}, d = 9 → {1,2,6} & {1,8}',
+        customInputDefaults: {
+          problemType: 'subset-sum',
+          setS: '1, 2, 5, 6, 8',
+          targetD: '9',
+          stopAtFirst: 'false',
+        },
+      },
+      {
+        id: 'bt-slide-subset-ex2',
+        name: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum S = {3, 5, 6, 7}, d = 15',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 25 (Slide 91)',
+        description:
+          'Complete trace of Lecture 25 Slide 91 Exercise: S = {3, 5, 6, 7}, d = 15. Shows pruning at {3,5,6} (14+7 > 15), {3,6} (9+7 > 15), and Without 3 (0+18 > 15 → branch, then < 15 pruned), finding {3, 5, 7} = 15.',
+        inputSummary: 'Lecture 25 Slide 91: S = {3, 5, 6, 7}, d = 15 → {3, 5, 7}',
+        customInputDefaults: {
+          problemType: 'subset-sum',
+          setS: '3, 5, 6, 7',
+          targetD: '15',
+          stopAtFirst: 'false',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 25, Slide 91',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Backtracking to solve the Subset-Sum problem for set S = {3, 5, 6, 7} and target d = 15. Draw the state-space tree showing pruning conditions and solutions.',
+        },
+      },
+      {
         id: 'bt-fall2025-final-q6',
         name: 'Fall 2025 Final Exam Q6 (12 Marks): Subset-Sum S = {2, 4, 7, 9, 11}, d = 13',
         badge: 'Past Exam',
@@ -1123,70 +1187,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
             '3. Backtrack to 1, take "Without 5", then "With 7" to get 8; write "8 + 9 > 10" and mark X.',
             '4. Backtrack to 1, take "Without 7", then "With 9" to get 10 → Stop and write Subset = {1, 9}!',
           ],
-        },
-      },
-      {
-        id: 'bt-slide-subset-ex1',
-        name: 'Lecture 25 Slide Example (Slides 73–90): Subset-Sum S = {1, 2, 5, 6, 8}, d = 9',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 25 Slides 73–90: S = {1, 2, 5, 6, 8}, d = 9. Demonstrates both pruning inequalities (s\' + s_{i+1} > 9 and s\' + ∑ s_j < 9) and finds solutions {1, 2, 6} and {1, 8}.',
-        inputSummary: 'Lecture 25 Slides 73–90: S = {1, 2, 5, 6, 8}, d = 9 → {1,2,6} & {1,8}',
-        customInputDefaults: {
-          problemType: 'subset-sum',
-          setS: '1, 2, 5, 6, 8',
-          targetD: '9',
-          stopAtFirst: 'false',
-        },
-      },
-      {
-        id: 'bt-slide-subset-ex2',
-        name: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum S = {3, 5, 6, 7}, d = 15',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 25 (Slide 91)',
-        description:
-          'Complete trace of Lecture 25 Slide 91 Exercise: S = {3, 5, 6, 7}, d = 15. Shows pruning at {3,5,6} (14+7 > 15), {3,6} (9+7 > 15), and Without 3 (0+18 > 15 → branch, then < 15 pruned), finding {3, 5, 7} = 15.',
-        inputSummary: 'Lecture 25 Slide 91: S = {3, 5, 6, 7}, d = 15 → {3, 5, 7}',
-        customInputDefaults: {
-          problemType: 'subset-sum',
-          setS: '3, 5, 6, 7',
-          targetD: '15',
-          stopAtFirst: 'false',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 25 (Slide 91) — Subset-Sum',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 25, Slide 91',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Backtracking to solve the Subset-Sum problem for set S = {3, 5, 6, 7} and target d = 15. Draw the state-space tree showing pruning conditions and solutions.',
-        },
-      },
-      {
-        id: 'bt-slide-4queens',
-        name: 'Lecture 25 Slides 19–55: The 4-Queens Problem State-Space Tree (n = 4)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of the 4-Queens State-Space Tree from Lecture 25 Slides 19–55 (Nodes 0 to 16+): Places queens row-by-row on a 4×4 chessboard so no two queens share the same row, column, or diagonal. Discovers first solution [Col 2, Col 4, Col 1, Col 3] and symmetric second solution [Col 3, Col 1, Col 4, Col 2].',
-        inputSummary: 'Lecture 25 Slides 19–55: 4-Queens Problem (4×4 Board) → [2,4,1,3] & [3,1,4,2]',
-        customInputDefaults: {
-          problemType: 'n-queens',
-          setS: '4',
-          targetD: '4',
-          stopAtFirst: 'false',
-        },
-      },
-      {
-        id: 'bt-slide-hamiltonian',
-        name: 'Lecture 25 Slides 56–65: Hamiltonian Circuit Problem (Vertices a..f)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 25 Slides 56–65: Starts at vertex a in graph {a,b,c,d,e,f}, explores a→b→c→d→e→f (dead end: f cannot return to a), backtracks to e (dead end), backtracks to c→f (dead end), backtracks to b→f→e→c→d→a to find the Hamiltonian Circuit!',
-        inputSummary: 'Lecture 25 Slides 56–65: Graph {a..f} → Circuit a→b→f→e→c→d→a',
-        customInputDefaults: {
-          problemType: 'hamiltonian',
-          setS: 'a, b, c, d, e, f',
-          targetD: 'a',
-          stopAtFirst: 'false',
         },
       },
     ],

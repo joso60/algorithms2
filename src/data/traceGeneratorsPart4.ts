@@ -1417,8 +1417,7 @@ export function generateBacktrackingSteps(
 
   // Case A: 4-Queens Problem (Lecture 25 Slides 19–55)
   if (problemType === 'n-queens') {
-    const steps: TraceStep[] = [];
-    const nodes: StateSpaceTreeNodeView[] = [
+    const allNodes: StateSpaceTreeNodeView[] = [
       { id: '0', mainLabel: 'Root (0)', subLabel: 'Empty Board', nodeOrder: 0, status: 'visited', level: 0, xPercent: 50 },
       { id: '1', parentId: '0', edgeLabel: 'Q1→c1', mainLabel: '[1, _, _, _]', subLabel: 'Node 1', nodeOrder: 1, status: 'visited', level: 1, xPercent: 25 },
       { id: '2', parentId: '1', edgeLabel: 'Q2→c1', mainLabel: '[1, 1]', subLabel: 'Col 1 attack', nodeOrder: 2, status: 'pruned', pruneReason: '× Same Col 1', level: 2, xPercent: 8 },
@@ -1435,75 +1434,209 @@ export function generateBacktrackingSteps(
       { id: '25', parentId: '0', edgeLabel: 'Q1→c3', mainLabel: '[3, 1, 4, 2]', subLabel: 'SOLUTION #2 (Mirror)', nodeOrder: 25, status: 'solution', level: 1, xPercent: 90 },
     ];
 
-    steps.push({
-      stepNumber: 1,
-      codeLine: 1,
-      title: 'Step 1 [Branch Q1 at Col 1]: Explore [1, 3, ...] and [1, 4, 2, ...] → Both Hit Dead Ends (×)',
-      explanation:
-        'Start at Root (0). Try Queen 1 in Column 1 (Node 1): In Row 2, Col 1 (same col) and Col 2 (diagonal) are immediately pruned (×). Trying Q2 at Col 3 (Node 4) leaves zero safe columns in Row 3 (all 4 columns are attacked!). Backtrack and try Q2 at Col 4 (Node 9) → Q3 at Col 2 (Node 11), which leaves zero safe columns in Row 4! Thus Q1 at Col 1 has no solution, so we backtrack all the way to the Root.',
-      formula: 'Conflict Check:  col[i] == col[k]   OR   |col[i] − col[k]| == |i − k|',
-      variables: { BoardSize: '4 × 4', Q1Col: 1, Status: 'Backtracking to Root' },
-      tables: [
-        {
-          id: '4q-step1',
-          title: '4-Queens State-Space Tree Log (Subtree Q1 = Col 1)',
-          colHeaders: ['Node', 'Partial Placement (Row 1..4)', 'Feasibility / Pruning Check', 'Action'],
-          rows: [
-            [cell('Node 1', 'active'), cell('[1, _, _, _]', 'default'), cell('Valid', 'computed'), cell('Expand Row 2', 'default')],
-            [cell('Node 2, 3', 'mismatch'), cell('[1, 1] & [1, 2]', 'mismatch'), cell('Col 1 / Diag conflict with Q1', 'mismatch'), cell('Prune (×)', 'mismatch')],
-            [cell('Node 4', 'active'), cell('[1, 3, _, _]', 'default'), cell('Row 3 cols 1,2,3,4 all attacked', 'mismatch'), cell('Prune (×) & Backtrack', 'mismatch')],
-            [cell('Node 9 → 11', 'active'), cell('[1, 4, 2, _]', 'default'), cell('Row 4 cols 1,2,3,4 all attacked', 'mismatch'), cell('Prune (×) & Backtrack to Root', 'mismatch')],
-          ],
-        },
-      ],
+    const buildBoard = (
+      placements: Array<{ row: number; col: number; status: 'match' | 'active' | 'mismatch' }>,
+      title: string
+    ): VisualTable => {
+      const rows = [1, 2, 3, 4].map((r) =>
+        [1, 2, 3, 4].map((c) => {
+          const hit = placements.find((p) => p.row === r && p.col === c);
+          if (hit) {
+            return cell(hit.status === 'mismatch' ? `× Q${r}` : `♛ Q${r}`, hit.status);
+          }
+          return cell('·', 'default');
+        })
+      );
+      return {
+        id: `4q-board-${title.length}-${placements.length}`,
+        title,
+        rowHeaders: ['Row 1', 'Row 2', 'Row 3', 'Row 4'],
+        colHeaders: ['Col 1', 'Col 2', 'Col 3', 'Col 4'],
+        rows,
+      };
+    };
+
+    const qSteps: Array<{
+      codeLine: number;
+      title: string;
+      explanation: string;
+      formula: string;
+      vars: Record<string, string | number>;
+      nodeCount: number;
+      boardTitle: string;
+      placements: Array<{ row: number; col: number; status: 'match' | 'active' | 'mismatch' }>;
+      bestLabel?: string;
+      outStr?: string;
+    }> = [
+      {
+        codeLine: 1,
+        title: 'Step 1 [Root (0)]: Initialize Empty 4×4 Chessboard',
+        explanation: 'Start at Root (Level 0) with 0 queens placed. Place queens row by row (Row 1 → Row 4) using Depth-First Search.',
+        formula: 'Conflict Check: col[i] == col[k]  OR  |col[i] − col[k]| == |i − k|',
+        vars: { Level: 0, Board: '[_, _, _, _]' },
+        nodeCount: 1,
+        boardTitle: '4×4 Board (Initial Empty State)',
+        placements: [],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 2 [Node 1]: Place Q1 at Row 1, Col 1 → [1, _, _, _]',
+        explanation: 'Try the leftmost choice first: place Queen 1 at (Row 1, Col 1). Proceed to Row 2.',
+        formula: 'Partial Solution: X = [1, _, _, _]',
+        vars: { Level: 1, Q1: 'Col 1' },
+        nodeCount: 2,
+        boardTitle: '4×4 Board: Q1 placed at Col 1',
+        placements: [{ row: 1, col: 1, status: 'active' }],
+      },
+      {
+        codeLine: 6,
+        title: 'Step 3 [Nodes 2, 3 → 4]: Prune Q2 at Col 1 & Col 2 (×); Place Q2 at Col 3',
+        explanation: 'In Row 2: Col 1 is in the same column as Q1 (×), and Col 2 is on the main diagonal with Q1 (×). Col 3 is safe → place Q2 at (Row 2, Col 3).',
+        formula: 'Q2→c1 (same col ×), Q2→c2 (|2−1| == |2−1| ×), Q2→c3 (Safe ✓)',
+        vars: { Level: 2, Q1: 'Col 1', Q2: 'Col 3' },
+        nodeCount: 5,
+        boardTitle: '4×4 Board: [1, 3, _, _]',
+        placements: [
+          { row: 1, col: 1, status: 'active' },
+          { row: 2, col: 3, status: 'active' },
+        ],
+      },
+      {
+        codeLine: 6,
+        title: 'Step 4 [Node 5]: Row 3 Dead End (×) — All Columns Attacked! Backtrack to Row 2',
+        explanation: 'With Q1=1 and Q2=3, every column in Row 3 is attacked (c1 by Q1, c2 by Q2 diag, c3 by Q1 diag & Q2, c4 by Q2 diag). Mark Node 5 as Non-Promising (×) and backtrack to Node 1.',
+        formula: 'Row 3: Cols 1, 2, 3, 4 all attacked → Prune (×) & Backtrack',
+        vars: { Level: 3, Status: 'Dead End (×)', BacktrackTo: 'Node 1' },
+        nodeCount: 6,
+        boardTitle: '4×4 Board: Row 3 Blocked (×)',
+        placements: [
+          { row: 1, col: 1, status: 'mismatch' },
+          { row: 2, col: 3, status: 'mismatch' },
+        ],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 5 [Nodes 9 → 11]: Try Q2 at Col 4, then Place Q3 at Col 2 → [1, 4, 2, _]',
+        explanation: 'Back at Node 1 (Q1=1), try next column for Q2: Col 4 is safe (Node 9). In Row 3, Col 1 is attacked by Q1, Col 2 is safe → place Q3 at (Row 3, Col 2) (Node 11).',
+        formula: 'Partial Solution: X = [1, 4, 2, _]',
+        vars: { Level: 3, Q1: 'Col 1', Q2: 'Col 4', Q3: 'Col 2' },
+        nodeCount: 8,
+        boardTitle: '4×4 Board: [1, 4, 2, _]',
+        placements: [
+          { row: 1, col: 1, status: 'active' },
+          { row: 2, col: 4, status: 'active' },
+          { row: 3, col: 2, status: 'active' },
+        ],
+      },
+      {
+        codeLine: 6,
+        title: 'Step 6 [Node 12]: Row 4 Dead End (×) — Backtrack All the Way to Root!',
+        explanation: 'In Row 4, all columns (1, 2, 3, 4) are attacked by Q1, Q2, or Q3. Mark Node 12 as Dead End (×). Since Q1=1 has no remaining children, backtrack all the way to Root (0).',
+        formula: 'Row 4: No safe column → Prune (×), Backtrack to Root (0)',
+        vars: { Level: 4, Status: 'Subtree Q1=1 Exhausted', BacktrackTo: 'Root (0)' },
+        nodeCount: 9,
+        boardTitle: '4×4 Board: [1, 4, 2, ×] Dead End',
+        placements: [
+          { row: 1, col: 1, status: 'mismatch' },
+          { row: 2, col: 4, status: 'mismatch' },
+          { row: 3, col: 2, status: 'mismatch' },
+        ],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 7 [Node 16]: Place Q1 at Row 1, Col 2 → [2, _, _, _]',
+        explanation: 'Back at Root (0), try the next choice for Queen 1: place Q1 at (Row 1, Col 2).',
+        formula: 'Partial Solution: X = [2, _, _, _]',
+        vars: { Level: 1, Q1: 'Col 2' },
+        nodeCount: 10,
+        boardTitle: '4×4 Board: Q1 placed at Col 2',
+        placements: [{ row: 1, col: 2, status: 'active' }],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 8 [Node 20]: Place Q2 at Row 2, Col 4 → [2, 4, _, _]',
+        explanation: 'In Row 2, Col 1 (diag), Col 2 (same col), and Col 3 (diag) are attacked by Q1. Only Col 4 is safe → place Q2 at (Row 2, Col 4).',
+        formula: 'Partial Solution: X = [2, 4, _, _]',
+        vars: { Level: 2, Q1: 'Col 2', Q2: 'Col 4' },
+        nodeCount: 11,
+        boardTitle: '4×4 Board: [2, 4, _, _]',
+        placements: [
+          { row: 1, col: 2, status: 'active' },
+          { row: 2, col: 4, status: 'active' },
+        ],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 9 [Node 21]: Place Q3 at Row 3, Col 1 → [2, 4, 1, _]',
+        explanation: 'In Row 3, Col 1 is safe (not attacked by Q1=2 or Q2=4) → place Q3 at (Row 3, Col 1).',
+        formula: 'Partial Solution: X = [2, 4, 1, _]',
+        vars: { Level: 3, Q1: 'Col 2', Q2: 'Col 4', Q3: 'Col 1' },
+        nodeCount: 12,
+        boardTitle: '4×4 Board: [2, 4, 1, _]',
+        placements: [
+          { row: 1, col: 2, status: 'active' },
+          { row: 2, col: 4, status: 'active' },
+          { row: 3, col: 1, status: 'active' },
+        ],
+      },
+      {
+        codeLine: 3,
+        title: 'Step 10 [Node 24]: Place Q4 at Row 4, Col 3 → SOLUTION #1: [2, 4, 1, 3]!',
+        explanation: 'In Row 4, Col 3 is completely safe! All 4 queens are placed without conflicts → Solution #1 found: [Col 2, Col 4, Col 1, Col 3].',
+        formula: 'Solution #1 Found: [2, 4, 1, 3]',
+        vars: { Solution1: '[2, 4, 1, 3]' },
+        nodeCount: 13,
+        boardTitle: '4×4 Chessboard — Solution #1: [2, 4, 1, 3]',
+        placements: [
+          { row: 1, col: 2, status: 'match' },
+          { row: 2, col: 4, status: 'match' },
+          { row: 3, col: 1, status: 'match' },
+          { row: 4, col: 3, status: 'match' },
+        ],
+        bestLabel: 'Solution #1: [2, 4, 1, 3]',
+      },
+      {
+        codeLine: 3,
+        title: 'Step 11 [Node 25]: Mirror Solution at Q1 = Col 3 → SOLUTION #2: [3, 1, 4, 2]!',
+        explanation: 'Continuing DFS (or by board symmetry), placing Q1 at Col 3 yields the second complete solution: [Col 3, Col 1, Col 4, Col 2].',
+        formula: 'All 4-Queens Solutions: [2, 4, 1, 3]  and  [3, 1, 4, 2]',
+        vars: { Solution1: '[2, 4, 1, 3]', Solution2: '[3, 1, 4, 2]' },
+        nodeCount: 14,
+        boardTitle: '4×4 Chessboard — Solution #2: [3, 1, 4, 2]',
+        placements: [
+          { row: 1, col: 3, status: 'match' },
+          { row: 2, col: 1, status: 'match' },
+          { row: 3, col: 4, status: 'match' },
+          { row: 4, col: 2, status: 'match' },
+        ],
+        bestLabel: 'Solutions: [2, 4, 1, 3] and [3, 1, 4, 2]',
+        outStr: '4-Queens Solutions: [2, 4, 1, 3] and [3, 1, 4, 2]',
+      },
+    ];
+
+    return qSteps.map((st, idx) => ({
+      stepNumber: idx + 1,
+      codeLine: st.codeLine,
+      title: st.title,
+      explanation: st.explanation,
+      formula: st.formula,
+      variables: st.vars,
+      tables: [buildBoard(st.placements, st.boardTitle)],
       stateSpaceTreeView: {
         title: '4-Queens Problem State-Space Tree (Lecture 25 Slides 19–55)',
         subtitle: 'Depth-First Search placing Queens row by row (4×4 Board)',
         mode: 'backtracking',
-        nodes: nodes.slice(0, 9),
+        nodes: allNodes.slice(0, st.nodeCount),
+        bestSolutionLabel: st.bestLabel,
         pruningRuleNote: 'No two queens can share the same row, column, or diagonal (|c_i - c_k| == |i - k|).',
       },
-    });
-
-    steps.push({
-      stepNumber: 2,
-      codeLine: 2,
-      title: 'Step 2 [Branch Q1 at Col 2 & Col 3]: Discover Solutions [2, 4, 1, 3] and [3, 1, 4, 2]!',
-      explanation:
-        'Back at the Root, place Queen 1 in Column 2 (Node 16). In Row 2, Cols 1, 2, 3 are attacked, leaving only Q2 at Col 4 (Node 20). In Row 3, Q3 is placed at Col 1 (Node 21). Finally, in Row 4, Q4 is placed at Col 3 (Node 24) → Complete Valid 4-Queens Solution #1: [2, 4, 1, 3]! By symmetry, Q1 at Col 3 yields Solution #2: [3, 1, 4, 2].',
-      formula: 'Solution #1: [Col 2, Col 4, Col 1, Col 3]   |   Solution #2: [Col 3, Col 1, Col 4, Col 2]',
-      variables: { Solution1: '[2, 4, 1, 3]', Solution2: '[3, 1, 4, 2]' },
-      tables: [
-        {
-          id: '4q-board',
-          title: '4×4 Chessboard — Solution #1: [Col 2, Col 4, Col 1, Col 3]',
-          rowHeaders: ['Row 1', 'Row 2', 'Row 3', 'Row 4'],
-          colHeaders: ['Col 1', 'Col 2', 'Col 3', 'Col 4'],
-          rows: [
-            [cell('·', 'default'), cell('♛ Q1', 'match'), cell('·', 'default'), cell('·', 'default')],
-            [cell('·', 'default'), cell('·', 'default'), cell('·', 'default'), cell('♛ Q2', 'match')],
-            [cell('♛ Q3', 'match'), cell('·', 'default'), cell('·', 'default'), cell('·', 'default')],
-            [cell('·', 'default'), cell('·', 'default'), cell('♛ Q4', 'match'), cell('·', 'default')],
-          ],
-        },
-      ],
-      stateSpaceTreeView: {
-        title: '4-Queens Complete State-Space Tree — Solutions [2, 4, 1, 3] & [3, 1, 4, 2]',
-        subtitle: 'Green nodes highlight complete valid 4-Queens placements',
-        mode: 'backtracking',
-        nodes,
-        bestSolutionLabel: 'Solutions: [2, 4, 1, 3] and [3, 1, 4, 2]',
-        pruningRuleNote: 'Pruned nodes (×) violate column or diagonal attack constraints.',
-      },
-      outputString: '4-Queens Solutions: [2, 4, 1, 3] and [3, 1, 4, 2]',
-    });
-
-    return steps;
+      outputString: st.outStr,
+    }));
   }
 
   // Case B: Hamiltonian Circuit Problem (Lecture 25 Slides 56–65)
   if (problemType === 'hamiltonian') {
-    const treeNodes: StateSpaceTreeNodeView[] = [
+    const allHamNodes: StateSpaceTreeNodeView[] = [
       { id: 'a', mainLabel: 'a', subLabel: 'Start Root (0)', status: 'visited', level: 0, xPercent: 50 },
       { id: 'ab', parentId: 'a', edgeLabel: 'a→b', mainLabel: 'b', subLabel: 'Node 1', status: 'promising', level: 1, xPercent: 50 },
       { id: 'abc', parentId: 'ab', edgeLabel: 'b→c', mainLabel: 'c', subLabel: 'Node 2', status: 'visited', level: 2, xPercent: 28 },
@@ -1512,44 +1645,132 @@ export function generateBacktrackingSteps(
       { id: 'abcdef', parentId: 'abcde', edgeLabel: 'e→f', mainLabel: 'f (×)', subLabel: 'No edge f→a', status: 'pruned', pruneReason: '× Dead End (f∉adj(a))', level: 5, xPercent: 18 },
       { id: 'abcf', parentId: 'abc', edgeLabel: 'c→f', mainLabel: 'f', subLabel: 'Node 6', status: 'visited', level: 3, xPercent: 40 },
       { id: 'abcfe', parentId: 'abcf', edgeLabel: 'f→e', mainLabel: 'e', subLabel: 'Node 7', status: 'visited', level: 4, xPercent: 40 },
-      { id: 'abcfed', parentId: 'abcfe', edgeLabel: 'e→d', mainLabel: 'd (×)', subLabel: 'Wait: d→a valid or dead end', status: 'pruned', pruneReason: '× Dead End', level: 5, xPercent: 40 },
+      { id: 'abcfed', parentId: 'abcfe', edgeLabel: 'e→d', mainLabel: 'd (×)', subLabel: 'd visited/dead end', status: 'pruned', pruneReason: '× Dead End', level: 5, xPercent: 40 },
       { id: 'abf', parentId: 'ab', edgeLabel: 'b→f', mainLabel: 'f', subLabel: 'Node 8', status: 'promising', level: 2, xPercent: 72 },
       { id: 'abfe', parentId: 'abf', edgeLabel: 'f→e', mainLabel: 'e', subLabel: 'Node 9', status: 'promising', level: 3, xPercent: 72 },
       { id: 'abfec', parentId: 'abfe', edgeLabel: 'e→c', mainLabel: 'c', subLabel: 'Node 10', status: 'promising', level: 4, xPercent: 72 },
       { id: 'abfecd', parentId: 'abfec', edgeLabel: 'c→d', mainLabel: 'd → a', subLabel: 'SOLUTION!', status: 'solution', level: 5, xPercent: 72 },
     ];
 
-    return [
+    const hSteps: Array<{
+      codeLine: number;
+      title: string;
+      explanation: string;
+      formula: string;
+      vars: Record<string, string | number>;
+      nodeCount: number;
+      rows: VisualTable['rows'];
+      bestLabel?: string;
+      outStr?: string;
+    }> = [
       {
-        stepNumber: 1,
         codeLine: 1,
-        title: 'Hamiltonian Circuit Backtracking Trace (Lecture 25 Slides 56–65): Graph {a, b, c, d, e, f}',
-        explanation:
-          'Starting at vertex a (level 0): First path a → b → c → d → e → f visits all 6 vertices, but f has no edge back to a → Dead End (×)! Backtrack to c and try a → b → c → f → e (cannot reach d & a) → Dead End (×). Backtrack to b and take a → b → f → e → c → d → a, which visits every vertex exactly once and returns to a!',
-        formula: 'Hamiltonian Circuit Found:  a → b → f → e → c → d → a',
-        variables: { StartVertex: 'a', SolutionCircuit: 'a → b → f → e → c → d → a' },
-        tables: [
-          {
-            id: 'ham-table',
-            title: 'Hamiltonian Circuit DFS Path Exploration & Backtracking Log',
-            colHeaders: ['Branch #', 'DFS Path Explored', 'Outcome / Constraint Check'],
-            rows: [
-              [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End: f is not adjacent to start vertex a', 'mismatch')],
-              [cell('Path 2', 'compare'), cell('a → b → c → f → e', 'mismatch'), cell('× Dead End: cannot complete circuit through d to a', 'mismatch')],
-              [cell('Path 3', 'match'), cell('a → b → f → e → c → d → a', 'path'), cell('✓ Valid Hamiltonian Circuit!', 'match')],
-            ],
-          },
+        title: 'Step 1 [Root]: Start Hamiltonian Circuit Search at Vertex a',
+        explanation: 'Initialize the State-Space Tree at start vertex a (Level 0). Goal: visit every vertex {a, b, c, d, e, f} exactly once and return to a.',
+        formula: 'Current Path: [a]',
+        vars: { StartVertex: 'a', Visited: 1 },
+        nodeCount: 1,
+        rows: [[cell('Start', 'active'), cell('a', 'active'), cell('Starting at vertex a', 'default')]],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 2 [a → b]: Advance from a to Alphabetically First Neighbor b',
+        explanation: 'From vertex a, pick the first unvisited neighbor b. Path becomes a → b.',
+        formula: 'Current Path: a → b',
+        vars: { Current: 'b', Visited: 2 },
+        nodeCount: 2,
+        rows: [[cell('Active', 'active'), cell('a → b', 'active'), cell('Exploring neighbor b', 'default')]],
+      },
+      {
+        codeLine: 6,
+        title: 'Step 3 [Path 1 Dead End (×)]: Explore a → b → c → d → e → f (No Edge f → a)',
+        explanation: 'Continuing DFS alphabetically gives a → b → c → d → e → f. All 6 vertices are visited, but f is NOT adjacent to a! Mark f (×) as Dead End and backtrack.',
+        formula: 'a → b → c → d → e → f   |   Edge (f, a) missing → Prune (×)',
+        vars: { Status: 'Dead End (×)', BacktrackTo: 'c' },
+        nodeCount: 6,
+        rows: [
+          [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End: f is not adjacent to start vertex a', 'mismatch')],
         ],
-        stateSpaceTreeView: {
-          title: 'Hamiltonian Circuit State-Space Tree (Lecture 25 Slides 58–65)',
-          subtitle: 'DFS exploration from vertex a with dead-end backtracking',
-          mode: 'backtracking',
-          nodes: treeNodes,
-          bestSolutionLabel: 'Hamiltonian Circuit: a → b → f → e → c → d → a',
-        },
-        outputString: 'Hamiltonian Circuit: a → b → f → e → c → d → a',
+      },
+      {
+        codeLine: 6,
+        title: 'Step 4 [Path 2 Dead End (×)]: Backtrack to c, Try a → b → c → f → e → d (×)',
+        explanation: 'Backtrack to c (since d and e have no other unvisited neighbors) and try c → f → e. Cannot complete a valid circuit back to a → Dead End (×). Backtrack to b.',
+        formula: 'a → b → c → f → e → d   |   Dead End (×) → Backtrack to b',
+        vars: { Status: 'Dead End (×)', BacktrackTo: 'b' },
+        nodeCount: 9,
+        rows: [
+          [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End: f is not adjacent to a', 'mismatch')],
+          [cell('Path 2', 'compare'), cell('a → b → c → f → e → d', 'mismatch'), cell('× Dead End: cannot return to a', 'mismatch')],
+        ],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 5 [b → f]: Back at b, Take Next Neighbor f',
+        explanation: 'Back at vertex b, try its next unvisited neighbor f. Path becomes a → b → f.',
+        formula: 'Current Path: a → b → f',
+        vars: { Current: 'f', Visited: 3 },
+        nodeCount: 10,
+        rows: [
+          [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End', 'mismatch')],
+          [cell('Path 2', 'compare'), cell('a → b → c → f → e → d', 'mismatch'), cell('× Dead End', 'mismatch')],
+          [cell('Path 3', 'active'), cell('a → b → f', 'active'), cell('Exploring b → f', 'default')],
+        ],
+      },
+      {
+        codeLine: 8,
+        title: 'Step 6 [f → e → c]: Extend Path to a → b → f → e → c',
+        explanation: 'From f, move to unvisited neighbor e, and from e move to c. Path is now a → b → f → e → c.',
+        formula: 'Current Path: a → b → f → e → c',
+        vars: { Current: 'c', Visited: 5 },
+        nodeCount: 12,
+        rows: [
+          [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End', 'mismatch')],
+          [cell('Path 2', 'compare'), cell('a → b → c → f → e → d', 'mismatch'), cell('× Dead End', 'mismatch')],
+          [cell('Path 3', 'active'), cell('a → b → f → e → c', 'active'), cell('Visiting e → c (1 vertex left: d)', 'default')],
+        ],
+      },
+      {
+        codeLine: 3,
+        title: 'Step 7 [c → d → a]: Complete Hamiltonian Circuit a → b → f → e → c → d → a!',
+        explanation: 'From c, move to the final unvisited vertex d. Since d is adjacent to start vertex a, we close the cycle: a → b → f → e → c → d → a!',
+        formula: 'Hamiltonian Circuit Found:  a → b → f → e → c → d → a',
+        vars: { StartVertex: 'a', SolutionCircuit: 'a → b → f → e → c → d → a' },
+        nodeCount: 13,
+        rows: [
+          [cell('Path 1', 'compare'), cell('a → b → c → d → e → f', 'mismatch'), cell('× Dead End: f not adjacent to a', 'mismatch')],
+          [cell('Path 2', 'compare'), cell('a → b → c → f → e → d', 'mismatch'), cell('× Dead End: cannot return to a', 'mismatch')],
+          [cell('Path 3', 'match'), cell('a → b → f → e → c → d → a', 'path'), cell('✓ Valid Hamiltonian Circuit!', 'match')],
+        ],
+        bestLabel: 'Hamiltonian Circuit: a → b → f → e → c → d → a',
+        outStr: 'Hamiltonian Circuit: a → b → f → e → c → d → a',
       },
     ];
+
+    return hSteps.map((st, idx) => ({
+      stepNumber: idx + 1,
+      codeLine: st.codeLine,
+      title: st.title,
+      explanation: st.explanation,
+      formula: st.formula,
+      variables: st.vars,
+      tables: [
+        {
+          id: `ham-table-${idx}`,
+          title: 'Hamiltonian Circuit DFS Path Exploration & Backtracking Log',
+          colHeaders: ['Branch #', 'DFS Path Explored', 'Outcome / Constraint Check'],
+          rows: st.rows,
+        },
+      ],
+      stateSpaceTreeView: {
+        title: 'Hamiltonian Circuit State-Space Tree (Lecture 25 Slides 58–65)',
+        subtitle: 'DFS exploration from vertex a with dead-end backtracking',
+        mode: 'backtracking',
+        nodes: allHamNodes.slice(0, st.nodeCount),
+        bestSolutionLabel: st.bestLabel,
+      },
+      outputString: st.outStr,
+    }));
   }
 
   // Case C: Subset-Sum Problem (Lecture 25 & Fall 2025 Final Q6 + Fall 2025 CFE Q5a)
