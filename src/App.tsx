@@ -37,6 +37,15 @@ export const App: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+
+  const handlePillarChange = (pillar: PillarMode) => {
+    setActivePillar(pillar);
+    if (pillar === 'design' || pillar === 'analyze') {
+      setSidebarOpen(false);
+    } else {
+      setSidebarOpen(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showExclusionsGuide, setShowExclusionsGuide] = useState<boolean>(false);
 
@@ -244,7 +253,7 @@ export const App: React.FC = () => {
           {/* Center: 3 Core Pillar Mode Tabs */}
           <nav className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
             <button
-              onClick={() => setActivePillar('trace')}
+              onClick={() => handlePillarChange('trace')}
               className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activePillar === 'trace'
                   ? 'bg-indigo-600 text-white shadow-sm'
@@ -267,7 +276,7 @@ export const App: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActivePillar('design')}
+              onClick={() => handlePillarChange('design')}
               className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activePillar === 'design'
                   ? 'bg-emerald-600 text-white shadow-sm'
@@ -288,7 +297,7 @@ export const App: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActivePillar('analyze')}
+              onClick={() => handlePillarChange('analyze')}
               className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activePillar === 'analyze'
                   ? 'bg-amber-600 text-white shadow-sm'

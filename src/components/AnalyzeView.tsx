@@ -639,6 +639,18 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-4xl">
               Find the basic operation, set up the summation, solve it, state Θ.
             </p>
+            <div className="pt-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('analyze-questions-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/30 px-4 py-2 text-xs font-mono font-bold text-amber-200 shadow-sm transition cursor-pointer"
+              >
+                <span>Jump to Questions ({ALL_COMPLEXITY_QUESTIONS.length})</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+            </div>
           </div>
 
           {/* Quick Methodology Steps Card */}
@@ -919,8 +931,8 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
       </div>
 
       {/* SECTION 3: Official Past Midterm (M) & Final (F) Exam Complexity & Loop Summation Archive */}
-      <div className="rounded-2xl border-2 border-amber-500/35 bg-slate-900/95 p-5 sm:p-6 space-y-5 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div id="analyze-questions-section" className="rounded-2xl border-2 border-amber-500/35 bg-slate-900/95 p-5 sm:p-6 space-y-5 shadow-xl scroll-mt-20">
+        <div className="space-y-4 border-b border-slate-800 pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-indigo-300">
@@ -950,14 +962,17 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3 flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mr-1">
+              Filter by Source:
+            </span>
             <button
               type="button"
               onClick={() => setExamFilter('all')}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'all'
-                  ? 'border-indigo-400 bg-indigo-500/25 text-white'
-                  : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
+                  ? 'border-indigo-400 bg-indigo-500/30 text-white ring-1 ring-indigo-400/50 shadow-sm'
+                  : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-white'
               }`}
             >
               All ({ALL_COMPLEXITY_QUESTIONS.length})
@@ -965,10 +980,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             <button
               type="button"
               onClick={() => setExamFilter('A')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'A'
-                  ? 'border-[#F5C542] bg-[#F5C542]/20 text-[#F5C542]'
-                  : 'border-slate-800 bg-slate-950 text-[#F5C542]/90 hover:border-[#F5C542]/50'
+                  ? 'border-[#F5C542] bg-[#F5C542]/25 text-[#F5C542] ring-1 ring-[#F5C542]/60 shadow-sm'
+                  : 'border-[#F5C542]/40 bg-[#F5C542]/5 text-[#F5C542] hover:bg-[#F5C542]/15'
               }`}
             >
               <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
@@ -979,10 +994,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             <button
               type="button"
               onClick={() => setExamFilter('M')}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'M'
-                  ? 'border-amber-400 bg-amber-500/25 text-amber-200'
-                  : 'border-slate-800 bg-slate-950 text-amber-300/80 hover:border-slate-700'
+                  ? 'border-amber-400 bg-amber-500/30 text-amber-100 ring-1 ring-amber-400/50 shadow-sm'
+                  : 'border-amber-500/35 bg-amber-950/20 text-amber-300 hover:border-amber-400/70'
               }`}
             >
               M: Midterm ({midtermAnalysisCount})
@@ -990,10 +1005,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             <button
               type="button"
               onClick={() => setExamFilter('F')}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'F'
-                  ? 'border-rose-400 bg-rose-500/25 text-rose-200'
-                  : 'border-slate-800 bg-slate-950 text-rose-300/80 hover:border-slate-700'
+                  ? 'border-rose-400 bg-rose-500/30 text-rose-100 ring-1 ring-rose-400/50 shadow-sm'
+                  : 'border-rose-500/35 bg-rose-950/20 text-rose-300 hover:border-rose-400/70'
               }`}
             >
               F: Final ({finalAnalysisCount})
@@ -1001,10 +1016,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             <button
               type="button"
               onClick={() => setExamFilter('S')}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
                 examFilter === 'S'
-                  ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
-                  : 'border-slate-800 bg-slate-950 text-cyan-300/80 hover:border-slate-700'
+                  ? 'border-cyan-400 bg-cyan-500/30 text-cyan-100 ring-1 ring-cyan-400/50 shadow-sm'
+                  : 'border-cyan-500/35 bg-cyan-950/20 text-cyan-300 hover:border-cyan-400/70'
               }`}
             >
               Slide Exercises ({slideAnalysisCount})
