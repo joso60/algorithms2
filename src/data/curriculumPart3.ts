@@ -65,18 +65,6 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'greedy-cm-counterexample-8',
-        name: 'Counterexample (N = 8, D = {1, 4, 6})',
-        badge: 'Edge Case',
-        description:
-          'Same coin set {1, 4, 6} from Slide Ex 02, but for target N = 8: Greedy picks {6, 1, 1} (3 coins), failing to find the optimal DP solution {4, 4} (2 coins)!',
-        inputSummary: 'N = 8, Coins = [1, 4, 6] (Greedy = 3 coins vs. DP = 2 coins)',
-        customInputDefaults: {
-          amount: '8',
-          denoms: '1, 4, 6',
-        },
-      },
-      {
         id: 'greedy-cm-canonical',
         name: 'Standard US Coins (N = 41, D = {1, 5, 10, 25})',
         badge: 'Standard Case',
@@ -86,6 +74,18 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         customInputDefaults: {
           amount: '41',
           denoms: '1, 5, 10, 25',
+        },
+      },
+      {
+        id: 'greedy-cm-counterexample-8',
+        name: 'Counterexample (N = 8, D = {1, 4, 6})',
+        badge: 'Edge Case',
+        description:
+          'Same coin set {1, 4, 6} from Slide Ex 02, but for target N = 8: Greedy picks {6, 1, 1} (3 coins), failing to find the optimal DP solution {4, 4} (2 coins)!',
+        inputSummary: 'N = 8, Coins = [1, 4, 6] (Greedy = 3 coins vs. DP = 2 coins)',
+        customInputDefaults: {
+          amount: '8',
+          denoms: '1, 4, 6',
         },
       },
       {
@@ -411,6 +411,18 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'prim-slide-ex1',
+        name: 'Slide Ex 01 (6 Vertices a..f)',
+        badge: 'Slide Example',
+        description:
+          'Lecture 16 Slides 26–46: 6-vertex graph (a, b, c, d, e, f) starting at v₀ = a. Shows every cut candidate edge (v ∈ V_T, u ∈ V - V_T) and builds the MST step by step.',
+        inputSummary: '6 Vertices (a..f), 10 Edges, Start = a → MST Weight = 15',
+        customInputDefaults: {
+          edges: 'a-b:3, a-f:5, a-e:6, b-c:1, b-f:4, c-f:4, c-d:6, f-d:5, f-e:2, e-d:8',
+          startNode: 'a',
+        },
+      },
+      {
         id: 'prim-exam-cfe2025',
         name: 'Fall 2025 CFE Final Exam Q3(a) (5 Vertices a..e with Center e ➔ MST = 13)',
         badge: 'Past Exam',
@@ -475,18 +487,6 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
             '(a) Show each vertex added to V_T and the fringe edge e* = (v*, u*) selected in each of the 8 iterations.',
             '(b) Verify that the 8 selected edges sum to Total MST Weight = 37.',
           ],
-        },
-      },
-      {
-        id: 'prim-slide-ex1',
-        name: 'Slide Ex 01 (6 Vertices a..f)',
-        badge: 'Slide Example',
-        description:
-          'Lecture 16 Slides 26–46: 6-vertex graph (a, b, c, d, e, f) starting at v₀ = a. Shows every cut candidate edge (v ∈ V_T, u ∈ V - V_T) and builds the MST step by step.',
-        inputSummary: '6 Vertices (a..f), 10 Edges, Start = a → MST Weight = 15',
-        customInputDefaults: {
-          edges: 'a-b:3, a-f:5, a-e:6, b-c:1, b-f:4, c-f:4, c-d:6, f-d:5, f-e:2, e-d:8',
-          startNode: 'a',
         },
       },
       {
@@ -661,6 +661,29 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'kruskal-slide-ex1',
+        name: 'Slide Ex 01 (6 Vertices a..f)',
+        badge: 'Slide Example',
+        description:
+          'Lecture 17 Slides 16–43: 6-vertex graph (a..f). Sorts all 10 edges, accepts bc(1), ef(2), ab(3), bf(4), df(5) (Total = 15), and rejects cf(4) & af(5) due to cycle creation!',
+        inputSummary: '6 Vertices (a..f), 10 Edges → Accepted: bc, ef, ab, bf, df (Weight = 15)',
+        customInputDefaults: {
+          edges: 'a-b:3, a-f:5, a-e:6, b-c:1, b-f:4, c-f:4, c-d:6, d-f:5, e-f:2, d-e:8',
+        },
+      },
+      {
+        id: 'kruskal-slide-ex2',
+        name: 'Slide Ex 02 (9 Vertices a..i CLRS Graph)',
+        badge: 'Slide Example',
+        description:
+          'Lecture 17 Slides 44–82: 9-vertex graph (a..i) with 14 edges. Accepts 8 edges (Total = 37) and highlights every skipped edge that would create a cycle ((g,i):6, (h,i):7, (b,c):8).',
+        inputSummary: '9 Vertices (a..i), 14 Edges → 8 Tree Edges, 3 Cycle-Skipped (Weight = 37)',
+        customInputDefaults: {
+          edges:
+            'a-b:4, a-h:8, b-h:11, b-c:8, h-i:7, g-h:1, c-i:2, g-i:6, c-f:4, c-d:7, f-g:2, d-f:14, d-e:9, e-f:10',
+        },
+      },
+      {
         id: 'kruskal-exam-cfe2025',
         name: 'Fall 2025 CFE Final Q3 (5 Vertices a..e with Center e ➔ MST = 13)',
         badge: 'Past Exam',
@@ -721,29 +744,6 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
             '(a) Explain why both Prim’s and Kruskal’s greedy cut/cycle properties remain 100% valid even when edge weights are negative (unlike Dijkstra’s algorithm!).',
             '(b) Trace Kruskal’s algorithm sorting negative weights first (-4, -2, 1, 3) while still rejecting any edge that forms a cycle.',
           ],
-        },
-      },
-      {
-        id: 'kruskal-slide-ex1',
-        name: 'Slide Ex 01 (6 Vertices a..f)',
-        badge: 'Slide Example',
-        description:
-          'Lecture 17 Slides 16–43: 6-vertex graph (a..f). Sorts all 10 edges, accepts bc(1), ef(2), ab(3), bf(4), df(5) (Total = 15), and rejects cf(4) & af(5) due to cycle creation!',
-        inputSummary: '6 Vertices (a..f), 10 Edges → Accepted: bc, ef, ab, bf, df (Weight = 15)',
-        customInputDefaults: {
-          edges: 'a-b:3, a-f:5, a-e:6, b-c:1, b-f:4, c-f:4, c-d:6, d-f:5, e-f:2, d-e:8',
-        },
-      },
-      {
-        id: 'kruskal-slide-ex2',
-        name: 'Slide Ex 02 (9 Vertices a..i CLRS Graph)',
-        badge: 'Slide Example',
-        description:
-          'Lecture 17 Slides 44–82: 9-vertex graph (a..i) with 14 edges. Accepts 8 edges (Total = 37) and highlights every skipped edge that would create a cycle ((g,i):6, (h,i):7, (b,c):8).',
-        inputSummary: '9 Vertices (a..i), 14 Edges → 8 Tree Edges, 3 Cycle-Skipped (Weight = 37)',
-        customInputDefaults: {
-          edges:
-            'a-b:4, a-h:8, b-h:11, b-c:8, h-i:7, g-h:1, c-i:2, g-i:6, c-f:4, c-d:7, f-g:2, d-f:14, d-e:9, e-f:10',
         },
       },
     ],
@@ -897,6 +897,32 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'dijkstra-slide-ex1',
+        name: 'Slide Ex 01 (Undirected 5 Vertices a..e, Source = a)',
+        badge: 'Slide Example',
+        description:
+          'Lecture 18 Slides 14–35: 5-vertex undirected graph (a, b, c, d, e) starting from source a. Shows V_T and Priority Queue Q = {v(p_v, d_v)} at every step.',
+        inputSummary: '5 Vertices (a..e), Undirected, Source = a → d = [a:0, b:3, d:5, c:7, e:9]',
+        customInputDefaults: {
+          edges: 'a-b:3, a-d:7, b-c:4, b-d:2, c-d:5, c-e:6, d-e:4',
+          source: 'a',
+          directed: 'false',
+        },
+      },
+      {
+        id: 'dijkstra-intro-graph',
+        name: 'Lecture 15 Intro Graph (A..D Global vs. Local Trap)',
+        badge: 'Edge Case',
+        description:
+          'Lecture 15 Slides 8–15: Shows why a naive memoryless greedy hop (A→B:5 then B→D:15 = 20) fails, whereas Dijkstra tracks cumulative distance d_u from source A and finds A→C(10)→D(1) = 11!',
+        inputSummary: '4 Vertices (A..D), Source = A → Shortest Path to D is A→C→D (11, not 20)',
+        customInputDefaults: {
+          edges: 'A-B:5, A-C:10, B-D:15, C-D:1',
+          source: 'A',
+          directed: 'true',
+        },
+      },
+      {
         id: 'dijkstra-slide-ex2',
         name: 'Fall 2025 Final Exam Q3 & Slide 36 Exercise (Directed 5 Vertices s, t, x, y, z)',
         badge: 'Past Exam',
@@ -1000,55 +1026,6 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'dijkstra-slide-ex1',
-        name: 'Slide Ex 01 (Undirected 5 Vertices a..e, Source = a)',
-        badge: 'Slide Example',
-        description:
-          'Lecture 18 Slides 14–35: 5-vertex undirected graph (a, b, c, d, e) starting from source a. Shows V_T and Priority Queue Q = {v(p_v, d_v)} at every step.',
-        inputSummary: '5 Vertices (a..e), Undirected, Source = a → d = [a:0, b:3, d:5, c:7, e:9]',
-        customInputDefaults: {
-          edges: 'a-b:3, a-d:7, b-c:4, b-d:2, c-d:5, c-e:6, d-e:4',
-          source: 'a',
-          directed: 'false',
-        },
-      },
-      {
-        id: 'dijkstra-intro-graph',
-        name: 'Lecture 15 Intro Graph (A..D Global vs. Local Trap)',
-        badge: 'Edge Case',
-        description:
-          'Lecture 15 Slides 8–15: Shows why a naive memoryless greedy hop (A→B:5 then B→D:15 = 20) fails, whereas Dijkstra tracks cumulative distance d_u from source A and finds A→C(10)→D(1) = 11!',
-        inputSummary: '4 Vertices (A..D), Source = A → Shortest Path to D is A→C→D (11, not 20)',
-        customInputDefaults: {
-          edges: 'A-B:5, A-C:10, B-D:15, C-D:1',
-          source: 'A',
-          directed: 'true',
-        },
-      },
-      {
-        id: 'dijkstra-assignment-2-q4b',
-        name: 'Assignment 2 · Q4(b) (Directed 5 Vertices a..e, Source = a)',
-        badge: 'Assignment',
-        assignmentNumber: 2,
-        description:
-          'Lab Quiz / Assignment 2 Question 4(b): Apply Dijkstra\'s algorithm to find the shortest paths from source vertex a in the 5-vertex directed graph.',
-        inputSummary: '5 Vertices (a..e), Directed, Source = a → d = [a:0, d:7, b:9, c:12, e:18]',
-        customInputDefaults: {
-          edges: 'a-d:7, b-a:3, b-c:4, c-e:6, d-b:2, d-c:5, e-d:4',
-          source: 'a',
-          directed: 'true',
-        },
-        examSimulation: {
-          examTitle: 'Assignment 2 — Question 4(b) (Dijkstra\'s Shortest Paths)',
-          examType: 'Assignment',
-          assignmentLabel: 'Assignment 2',
-          marks: 'Lab Quiz Source',
-          cumulativeVerticalTrace: true,
-          questionText:
-            "Question 4 (b): Apply Dijkstra's algorithm to the following directed graph (starting from vertex a):",
-        },
-      },
-      {
         id: 'dijkstra-exam-spring2021-q2',
         name: 'Spring 2021 Final Exam Q2 (Directed 7 Vertices a..g, Source = b)',
         badge: 'Past Exam',
@@ -1074,6 +1051,29 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
               answer: 'Running Time: O(V^2 + E) = O(V^2) (each DeleteMin scans the unsorted linked list in O(V), while Decrease-Key updates in O(1)).',
             },
           ],
+        },
+      },
+      {
+        id: 'dijkstra-assignment-2-q4b',
+        name: 'Assignment 2 · Q4(b) (Directed 5 Vertices a..e, Source = a)',
+        badge: 'Assignment',
+        assignmentNumber: 2,
+        description:
+          'Lab Quiz / Assignment 2 Question 4(b): Apply Dijkstra\'s algorithm to find the shortest paths from source vertex a in the 5-vertex directed graph.',
+        inputSummary: '5 Vertices (a..e), Directed, Source = a → d = [a:0, d:7, b:9, c:12, e:18]',
+        customInputDefaults: {
+          edges: 'a-d:7, b-a:3, b-c:4, c-e:6, d-b:2, d-c:5, e-d:4',
+          source: 'a',
+          directed: 'true',
+        },
+        examSimulation: {
+          examTitle: 'Assignment 2 — Question 4(b) (Dijkstra\'s Shortest Paths)',
+          examType: 'Assignment',
+          assignmentLabel: 'Assignment 2',
+          marks: 'Lab Quiz Source',
+          cumulativeVerticalTrace: true,
+          questionText:
+            "Question 4 (b): Apply Dijkstra's algorithm to the following directed graph (starting from vertex a):",
         },
       },
     ],
@@ -1253,31 +1253,6 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'huffman-slide-ex2-summer2018',
-        name: 'Slide Ex 02 (S113) & Summer 2018 Final Q3 (a:45, b:13, c:12, d:16, e:9, f:5)',
-        badge: 'Past Exam',
-        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 113)',
-        description:
-          'Lecture 18 Slides 76–83, 113 & Summer 2018 Final Exam Q3: 6 characters {a..f} with frequencies 45, 13, 12, 16, 9, 5. Computes codes, avg length (2.24 vs 3 bits = 25.33% compression), encodes "BADFACE", and decodes "1100110111011111010100" → "FEEDBAC".',
-        inputSummary: 'a:45, b:13, c:12, d:16, e:9, f:5 → Encode "BADFACE" & Decode "FEEDBAC"',
-        customInputDefaults: {
-          symbols: 'a:45, b:13, c:12, d:16, e:9, f:5',
-          encodeText: 'badface',
-          decodeBits: '1100110111011111010100',
-        },
-        examSimulation: {
-          examTitle: 'Summer 2018 Final Exam — Question 3 (Also Lecture 18, Slide 113 Exercise 01)',
-          slideExerciseSource: 'Lecture 18, Slide 113',
-          marks: '6 Marks',
-          questionText:
-            'Construct the Huffman Tree and prefix-free binary codes for the 6 characters {a, b, c, d, e, f} with frequencies {45, 13, 12, 16, 9, 5}. Compute the average codeword length, compression ratio against fixed-length encoding, encode "BADFACE", and decode "1100110111011111010100".',
-          subQuestions: [
-            '(a) Merge the two smallest-weight trees 5 times (f:5+e:9=14, c:12+b:13=25, 14+d:16=30, 25+30=55, a:45+55=100).',
-            '(b) Read codewords: a=0, c=100, b=101, f=1100, e=1101, d=111 (L_avg = 2.24 bits/symbol, Compression = 25.33%).',
-          ],
-        },
-      },
-      {
         id: 'huffman-exercise-02',
         name: 'Slide Exercise: Lecture 18 (Slide 114) — Exercise 02 (A:0.4.._:0.15)',
         badge: 'Slide Exercise',
@@ -1319,6 +1294,31 @@ export const ALGORITHMS_PART3: AlgorithmMeta[] = [
           marks: 'Slide Exercise',
           questionText:
             'Construct the Huffman Tree and prefix-free codes for {A:0.1, B:0.1, C:0.2, D:0.2, E:0.4}, compute average length & compression ratio.',
+        },
+      },
+      {
+        id: 'huffman-slide-ex2-summer2018',
+        name: 'Slide Ex 02 (S113) & Summer 2018 Final Q3 (a:45, b:13, c:12, d:16, e:9, f:5)',
+        badge: 'Past Exam',
+        slideExerciseLabel: 'Slide Exercise: Lecture 18 (Slide 113)',
+        description:
+          'Lecture 18 Slides 76–83, 113 & Summer 2018 Final Exam Q3: 6 characters {a..f} with frequencies 45, 13, 12, 16, 9, 5. Computes codes, avg length (2.24 vs 3 bits = 25.33% compression), encodes "BADFACE", and decodes "1100110111011111010100" → "FEEDBAC".',
+        inputSummary: 'a:45, b:13, c:12, d:16, e:9, f:5 → Encode "BADFACE" & Decode "FEEDBAC"',
+        customInputDefaults: {
+          symbols: 'a:45, b:13, c:12, d:16, e:9, f:5',
+          encodeText: 'badface',
+          decodeBits: '1100110111011111010100',
+        },
+        examSimulation: {
+          examTitle: 'Summer 2018 Final Exam — Question 3 (Also Lecture 18, Slide 113 Exercise 01)',
+          slideExerciseSource: 'Lecture 18, Slide 113',
+          marks: '6 Marks',
+          questionText:
+            'Construct the Huffman Tree and prefix-free binary codes for the 6 characters {a, b, c, d, e, f} with frequencies {45, 13, 12, 16, 9, 5}. Compute the average codeword length, compression ratio against fixed-length encoding, encode "BADFACE", and decode "1100110111011111010100".',
+          subQuestions: [
+            '(a) Merge the two smallest-weight trees 5 times (f:5+e:9=14, c:12+b:13=25, 14+d:16=30, 25+30=55, a:45+55=100).',
+            '(b) Read codewords: a=0, c=100, b=101, f=1100, e=1101, d=111 (L_avg = 2.24 bits/symbol, Compression = 25.33%).',
+          ],
         },
       },
     ],

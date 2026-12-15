@@ -29,25 +29,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'ccs-exam-2020',
-        name: 'Fall 2020 MidTerm Q3 (45, 13, 29, 55, 10, 32)',
-        badge: 'Past Exam',
-        description:
-          'Official 4-point exam problem from Fall 2020 Midterm Q3! Sorts the 6-element array [45, 13, 29, 55, 10, 32] using comparison counts.',
-        inputSummary: 'A = [45, 13, 29, 55, 10, 32]',
-        customInputDefaults: { array: '45, 13, 29, 55, 10, 32' },
-        examSimulation: {
-          examTitle: 'Fall 2020 MidTerm Exam — Question 3',
-          marks: '4 Marks',
-          questionText:
-            'Apply the Comparison Counting Sort algorithm to sort the following array of 6 integers: A = [45, 13, 29, 55, 10, 32]. Show the Count[0..5] array after each pass of the outer loop i = 0..4 and the final sorted array S[0..5].',
-          subQuestions: [
-            '(a) Initialize Count[0..5] = [0, 0, 0, 0, 0, 0] and trace each outer loop pass i = 0, 1, 2, 3, 4.',
-            '(b) Show the final Count[0..5] = [4, 1, 2, 5, 0, 3] and place each element at S[Count[i]] = [10, 13, 29, 32, 45, 55].',
-          ],
-        },
-      },
-      {
         id: 'ccs-slide-1',
         name: 'Slide 17 Example (62, 31, 84, 96, 19, 47)',
         badge: 'Slide Example',
@@ -78,6 +59,25 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         description: 'Worst-order arrangement where every pair triggers the else branch.',
         inputSummary: 'A = [90, 70, 50, 30, 10]',
         customInputDefaults: { array: '90, 70, 50, 30, 10' },
+      },
+      {
+        id: 'ccs-exam-2020',
+        name: 'Fall 2020 MidTerm Q3 (45, 13, 29, 55, 10, 32)',
+        badge: 'Past Exam',
+        description:
+          'Official 4-point exam problem from Fall 2020 Midterm Q3! Sorts the 6-element array [45, 13, 29, 55, 10, 32] using comparison counts.',
+        inputSummary: 'A = [45, 13, 29, 55, 10, 32]',
+        customInputDefaults: { array: '45, 13, 29, 55, 10, 32' },
+        examSimulation: {
+          examTitle: 'Fall 2020 MidTerm Exam — Question 3',
+          marks: '4 Marks',
+          questionText:
+            'Apply the Comparison Counting Sort algorithm to sort the following array of 6 integers: A = [45, 13, 29, 55, 10, 32]. Show the Count[0..5] array after each pass of the outer loop i = 0..4 and the final sorted array S[0..5].',
+          subQuestions: [
+            '(a) Initialize Count[0..5] = [0, 0, 0, 0, 0, 0] and trace each outer loop pass i = 0, 1, 2, 3, 4.',
+            '(b) Show the final Count[0..5] = [4, 1, 2, 5, 0, 3] and place each element at S[Count[i]] = [10, 13, 29, 32, 45, 55].',
+          ],
+        },
       },
     ],
     customFields: [
@@ -218,6 +218,24 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'dcs-v1-slide-25',
+        name: 'Slide 25 CLRS Textbook Example (2, 5, 3, 0, 2, 3, 0, 3)',
+        badge: 'Slide Example',
+        description:
+          'Exact 8-element walkthrough from Lecture 02 Slide 25 with A[1..8], C[0..5], and B[1..8].',
+        inputSummary: 'A[1..8] = [2, 5, 3, 0, 2, 3, 0, 3], k = 5',
+        customInputDefaults: { array: '2, 5, 3, 0, 2, 3, 0, 3' },
+      },
+      {
+        id: 'dcs-v1-sparse',
+        name: 'Sparse Range Comparison (8, 2, 8, 4, 2, 5) — Shows C[0..8] vs Version 2',
+        badge: 'Edge Case',
+        description:
+          'Shows how Version 1 allocates C[0..8] starting from 0 (including unused keys 0, 1, 3, 6, 7), whereas Version 2 only allocates D[0..u-l]!',
+        inputSummary: 'A[1..6] = [8, 2, 8, 4, 2, 5], k = 8',
+        customInputDefaults: { array: '8, 2, 8, 4, 2, 5' },
+      },
+      {
         id: 'dcs-v1-exam-2023',
         name: 'Winter 2023 MidTerm Q1 & Slide 26 (7, 3, 6, 7, 7, 3, 2, 5, 1, 5, 9, 3, 1, 4, 5)',
         badge: 'Past Exam',
@@ -238,24 +256,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
             '(c) Trace the right-to-left placement loop (j = 15 downto 1) into B[1..15].',
           ],
         },
-      },
-      {
-        id: 'dcs-v1-slide-25',
-        name: 'Slide 25 CLRS Textbook Example (2, 5, 3, 0, 2, 3, 0, 3)',
-        badge: 'Slide Example',
-        description:
-          'Exact 8-element walkthrough from Lecture 02 Slide 25 with A[1..8], C[0..5], and B[1..8].',
-        inputSummary: 'A[1..8] = [2, 5, 3, 0, 2, 3, 0, 3], k = 5',
-        customInputDefaults: { array: '2, 5, 3, 0, 2, 3, 0, 3' },
-      },
-      {
-        id: 'dcs-v1-sparse',
-        name: 'Sparse Range Comparison (8, 2, 8, 4, 2, 5) — Shows C[0..8] vs Version 2',
-        badge: 'Edge Case',
-        description:
-          'Shows how Version 1 allocates C[0..8] starting from 0 (including unused keys 0, 1, 3, 6, 7), whereas Version 2 only allocates D[0..u-l]!',
-        inputSummary: 'A[1..6] = [8, 2, 8, 4, 2, 5], k = 8',
-        customInputDefaults: { array: '8, 2, 8, 4, 2, 5' },
       },
     ],
     customFields: [
@@ -360,6 +360,14 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'dcs-slide-31',
+        name: 'Slide 31 Example (13, 11, 12, 13, 12, 12)',
+        badge: 'Slide Example',
+        description: 'Exact numerical example from Lecture 02 Slide 31 (l=11, u=13).',
+        inputSummary: 'A = [13, 11, 12, 13, 12, 12]',
+        customInputDefaults: { array: '13, 11, 12, 13, 12, 12' },
+      },
+      {
         id: 'dcs-exam-cfe2025',
         name: 'Fall 2025 CFE Final Exam Q1(a) (15, 12, 15, 11, 12, 11)',
         badge: 'Past Exam',
@@ -415,14 +423,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
             '(b) Fill the step-by-step placement table for i = 7 downto 0.',
           ],
         },
-      },
-      {
-        id: 'dcs-slide-31',
-        name: 'Slide 31 Example (13, 11, 12, 13, 12, 12)',
-        badge: 'Slide Example',
-        description: 'Exact numerical example from Lecture 02 Slide 31 (l=11, u=13).',
-        inputSummary: 'A = [13, 11, 12, 13, 12, 12]',
-        customInputDefaults: { array: '13, 11, 12, 13, 12, 12' },
       },
       {
         id: 'dcs-slide-32',
@@ -594,14 +594,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         customInputDefaults: { text: '10010101101001100101111010', pattern: '001011' },
       },
       {
-        id: 'bf-worst',
-        name: 'Worst-Case Θ(nm) Input ("AAAAAAAAAAAAB", "AAAB")',
-        badge: 'Edge Case',
-        description: 'Forces all m comparisons on every single alignment i = 0..n-m.',
-        inputSummary: 'T = "AAAAAAAAAAAAB", P = "AAAB"',
-        customInputDefaults: { text: 'AAAAAAAAAAAAB', pattern: 'AAAB' },
-      },
-      {
         id: 'bf-slide-ex-36-binary',
         name: 'Slide Exercise: Lecture 03 (Slide 36) — Binary Pattern "10010"',
         badge: 'Slide Exercise',
@@ -632,6 +624,14 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
           marks: 'Slide Exercise',
           questionText: 'Apply the Brute-Force String Matching algorithm to find pattern P = "HAPPY" in text T = "HAPPY_HAPPIEST_HAPPY".',
         },
+      },
+      {
+        id: 'bf-worst',
+        name: 'Worst-Case Θ(nm) Input ("AAAAAAAAAAAAB", "AAAB")',
+        badge: 'Edge Case',
+        description: 'Forces all m comparisons on every single alignment i = 0..n-m.',
+        inputSummary: 'T = "AAAAAAAAAAAAB", P = "AAAB"',
+        customInputDefaults: { text: 'AAAAAAAAAAAAB', pattern: 'AAAB' },
       },
     ],
     customFields: [
@@ -775,6 +775,74 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'hp-slide-barber',
+        name: 'Slide 43 Example ("BARBER" in "JIM_SAW_ME_IN_A_BARBERSHOP")',
+        badge: 'Slide Example',
+        description: 'Classic textbook & Lecture 04 Slides 23–63 trace.',
+        inputSummary: 'P = "BARBER", T = "JIM_SAW_ME_IN_A_BARBERSHOP"',
+        customInputDefaults: {
+          text: 'JIM_SAW_ME_IN_A_BARBERSHOP',
+          pattern: 'BARBER',
+        },
+      },
+      {
+        id: 'hp-slide-ex-66-binary',
+        name: 'Slide Exercise: Lecture 04 (Slide 66) — Binary "00001"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 66)',
+        description: 'Student exercise from Lecture 04 Slide 66: Build ShiftTable and apply Horspool on binary string T = "000010001010001".',
+        inputSummary: 'P = "00001", T = "000010001010001"',
+        customInputDefaults: {
+          text: '000010001010001',
+          pattern: '00001',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 04 (Slide 66)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 04, Slide 66',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Horspool\'s algorithm to search for pattern P = "00001" in text T = "000010001010001". Build the ShiftTable t(c) and count total character comparisons.',
+        },
+      },
+      {
+        id: 'hp-slide-ex-66-happy',
+        name: 'Slide Exercise: Lecture 04 (Slide 66) — Pattern "HAPPY"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 66)',
+        description: 'Student exercise from Lecture 04 Slide 66: Build ShiftTable for "HAPPY" (t(H)=4, t(A)=3, t(P)=1, t(Y)=5, Others=5) and search.',
+        inputSummary: 'P = "HAPPY", T = "HAPPY_HAPPIEST_HAPPY"',
+        customInputDefaults: {
+          text: 'HAPPY_HAPPIEST_HAPPY',
+          pattern: 'HAPPY',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 04 (Slide 66)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 04, Slide 66',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Horspool\'s algorithm to construct the shift table for P = "HAPPY" and search in T = "HAPPY_HAPPIEST_HAPPY".',
+        },
+      },
+      {
+        id: 'hp-slide-ex-67-bananas',
+        name: 'Slide Exercise: Lecture 04 (Slide 67) — "BANANA" in "BANANAS_IN_BAHAMAS"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 67)',
+        description: 'Student exercise from Lecture 04 Slide 67: Search for "BANANA" in "BANANAS_IN_BAHAMAS".',
+        inputSummary: 'P = "BANANA", T = "BANANAS_IN_BAHAMAS"',
+        customInputDefaults: {
+          text: 'BANANAS_IN_BAHAMAS',
+          pattern: 'BANANA',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 04 (Slide 67)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 04, Slide 67',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Horspool\'s algorithm to search for P = "BANANA" in T = "BANANAS_IN_BAHAMAS". Show the ShiftTable and all alignments.',
+        },
+      },
+      {
         id: 'hp-exam-fall2025-final',
         name: 'Fall 2025 Final Exam Q1(b) ("BAOBAB" in "BARD_LOVED_BAOBAB_BANANAS")',
         badge: 'Past Exam',
@@ -847,74 +915,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
             '(a) Compute t(A) = 1, t(G) = 2, t(B) = 6, t(Other) = 8.',
             '(b) Trace all alignments and determine whether P occurs in T.',
           ],
-        },
-      },
-      {
-        id: 'hp-slide-barber',
-        name: 'Slide 43 Example ("BARBER" in "JIM_SAW_ME_IN_A_BARBERSHOP")',
-        badge: 'Slide Example',
-        description: 'Classic textbook & Lecture 04 Slides 23–63 trace.',
-        inputSummary: 'P = "BARBER", T = "JIM_SAW_ME_IN_A_BARBERSHOP"',
-        customInputDefaults: {
-          text: 'JIM_SAW_ME_IN_A_BARBERSHOP',
-          pattern: 'BARBER',
-        },
-      },
-      {
-        id: 'hp-slide-ex-66-binary',
-        name: 'Slide Exercise: Lecture 04 (Slide 66) — Binary "00001"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 66)',
-        description: 'Student exercise from Lecture 04 Slide 66: Build ShiftTable and apply Horspool on binary string T = "000010001010001".',
-        inputSummary: 'P = "00001", T = "000010001010001"',
-        customInputDefaults: {
-          text: '000010001010001',
-          pattern: '00001',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 04 (Slide 66)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 04, Slide 66',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Horspool\'s algorithm to search for pattern P = "00001" in text T = "000010001010001". Build the ShiftTable t(c) and count total character comparisons.',
-        },
-      },
-      {
-        id: 'hp-slide-ex-66-happy',
-        name: 'Slide Exercise: Lecture 04 (Slide 66) — Pattern "HAPPY"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 66)',
-        description: 'Student exercise from Lecture 04 Slide 66: Build ShiftTable for "HAPPY" (t(H)=4, t(A)=3, t(P)=1, t(Y)=5, Others=5) and search.',
-        inputSummary: 'P = "HAPPY", T = "HAPPY_HAPPIEST_HAPPY"',
-        customInputDefaults: {
-          text: 'HAPPY_HAPPIEST_HAPPY',
-          pattern: 'HAPPY',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 04 (Slide 66)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 04, Slide 66',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Horspool\'s algorithm to construct the shift table for P = "HAPPY" and search in T = "HAPPY_HAPPIEST_HAPPY".',
-        },
-      },
-      {
-        id: 'hp-slide-ex-67-bananas',
-        name: 'Slide Exercise: Lecture 04 (Slide 67) — "BANANA" in "BANANAS_IN_BAHAMAS"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 04 (Slide 67)',
-        description: 'Student exercise from Lecture 04 Slide 67: Search for "BANANA" in "BANANAS_IN_BAHAMAS".',
-        inputSummary: 'P = "BANANA", T = "BANANAS_IN_BAHAMAS"',
-        customInputDefaults: {
-          text: 'BANANAS_IN_BAHAMAS',
-          pattern: 'BANANA',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 04 (Slide 67)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 04, Slide 67',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Horspool\'s algorithm to search for P = "BANANA" in T = "BANANAS_IN_BAHAMAS". Show the ShiftTable and all alignments.',
         },
       },
     ],
@@ -1036,6 +1036,93 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'bm-slide-abcbab',
+        name: 'Slide 36 Good-Suffix Example (Pattern "ABCBAB")',
+        badge: 'Slide Example',
+        description: 'Good-suffix table construction example from Lecture 05 Slide 36.',
+        inputSummary: 'P = "ABCBAB", T = "CBABCBABCBAB"',
+        customInputDefaults: {
+          text: 'CBABCBABCBAB',
+          pattern: 'ABCBAB',
+        },
+      },
+      {
+        id: 'bm-slide-ex-65-binary',
+        name: 'Slide Exercise: Lecture 05 (Slide 65) — Binary "10010"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
+        description: 'Student exercise from Lecture 05 Slide 65: Build t1(c) and d2(k) tables and run Boyer-Moore for binary P = "10010".',
+        inputSummary: 'T = "01011001100101011001", P = "10010"',
+        customInputDefaults: {
+          text: '01011001100101011001',
+          pattern: '10010',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 05, Slide 65',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Boyer-Moore algorithm to search for P = "10010" in T = "01011001100101011001". Show both the Bad-Symbol table t1(c) and Good-Suffix table d2(k), then trace.',
+        },
+      },
+      {
+        id: 'bm-slide-ex-65-happy',
+        name: 'Slide Exercise: Lecture 05 (Slide 65) — Pattern "HAPPY"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
+        description: 'Student exercise from Lecture 05 Slide 65: Apply Boyer-Moore for P = "HAPPY".',
+        inputSummary: 'T = "HAPPY_HAPPIEST_HAPPY", P = "HAPPY"',
+        customInputDefaults: {
+          text: 'HAPPY_HAPPIEST_HAPPY',
+          pattern: 'HAPPY',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 05, Slide 65',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Boyer-Moore algorithm to construct Bad-Symbol & Good-Suffix tables for P = "HAPPY" and trace in T = "HAPPY_HAPPIEST_HAPPY".',
+        },
+      },
+      {
+        id: 'bm-slide-ex-65-bananas1',
+        name: 'Slide Exercise: Lecture 05 (Slide 65) — "BANANA" in "BANANAS_IN_BAHAMAS"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
+        description: 'Student exercise from Lecture 05 Slide 65: Trace Boyer-Moore for P = "BANANA" in "BANANAS_IN_BAHAMAS".',
+        inputSummary: 'T = "BANANAS_IN_BAHAMAS", P = "BANANA"',
+        customInputDefaults: {
+          text: 'BANANAS_IN_BAHAMAS',
+          pattern: 'BANANA',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 05, Slide 65',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Boyer-Moore algorithm to search for P = "BANANA" in T = "BANANAS_IN_BAHAMAS". Show t1(c), d2(k), and each shift step.',
+        },
+      },
+      {
+        id: 'bm-slide-ex-66-bananas2',
+        name: 'Slide Exercise: Lecture 05 (Slide 66) — "AT_THAT" in "WHICH_FINALLY_HALTS.__AT_THAT_POINT"',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 66)',
+        description: 'Student exercise from Lecture 05 Slide 66 (Boyer-Moore textbook/slide practice).',
+        inputSummary: 'T = "WHICH_FINALLY_HALTS.__AT_THAT_POINT", P = "AT_THAT"',
+        customInputDefaults: {
+          text: 'WHICH_FINALLY_HALTS.__AT_THAT_POINT',
+          pattern: 'AT_THAT',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 05 (Slide 66)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 05, Slide 66',
+          marks: 'Slide Exercise',
+          questionText: 'Apply Boyer-Moore algorithm to search for P = "AT_THAT" in T = "WHICH_FINALLY_HALTS.__AT_THAT_POINT".',
+        },
+      },
+      {
         id: 'bm-exam-fall2025-final',
         name: 'Fall 2025 Final Exam Q1(a) & Slide 42 ("BAOBAB" in "BESS_KNEW_ABOUT_BAOBABS")',
         badge: 'Past Exam',
@@ -1141,17 +1228,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'bm-slide-abcbab',
-        name: 'Slide 36 Good-Suffix Example (Pattern "ABCBAB")',
-        badge: 'Slide Example',
-        description: 'Good-suffix table construction example from Lecture 05 Slide 36.',
-        inputSummary: 'P = "ABCBAB", T = "CBABCBABCBAB"',
-        customInputDefaults: {
-          text: 'CBABCBABCBAB',
-          pattern: 'ABCBAB',
-        },
-      },
-      {
         id: 'bm-assignment-1-q1',
         name: 'Assignment 1 · Q1 (Boyer-Moore & Horspool Comparison)',
         badge: 'Assignment',
@@ -1179,82 +1255,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
                 'Boyer-Moore completes in 8 alignments and finds the match at index 28! Crucially at alignment start = 3, after matching k = 1 character (T = T[12]), Boyer-Moore mismatches at c = T[11] = G (which is NOT in P, so t1(G) = 10 -> d1 = 10 - 1 = 9) and jumps d = max(9, 1) = 9 positions! By contrast, Horspool always looks only at the last text character T[i] = T (whose t(T) = 1), so at alignment start = 3 Horspool only shifts by 1 position — taking 14 alignments total instead of 8.',
             },
           ],
-        },
-      },
-      {
-        id: 'bm-slide-ex-65-binary',
-        name: 'Slide Exercise: Lecture 05 (Slide 65) — Binary "10010"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
-        description: 'Student exercise from Lecture 05 Slide 65: Build t1(c) and d2(k) tables and run Boyer-Moore for binary P = "10010".',
-        inputSummary: 'T = "01011001100101011001", P = "10010"',
-        customInputDefaults: {
-          text: '01011001100101011001',
-          pattern: '10010',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 05, Slide 65',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Boyer-Moore algorithm to search for P = "10010" in T = "01011001100101011001". Show both the Bad-Symbol table t1(c) and Good-Suffix table d2(k), then trace.',
-        },
-      },
-      {
-        id: 'bm-slide-ex-65-happy',
-        name: 'Slide Exercise: Lecture 05 (Slide 65) — Pattern "HAPPY"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
-        description: 'Student exercise from Lecture 05 Slide 65: Apply Boyer-Moore for P = "HAPPY".',
-        inputSummary: 'T = "HAPPY_HAPPIEST_HAPPY", P = "HAPPY"',
-        customInputDefaults: {
-          text: 'HAPPY_HAPPIEST_HAPPY',
-          pattern: 'HAPPY',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 05, Slide 65',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Boyer-Moore algorithm to construct Bad-Symbol & Good-Suffix tables for P = "HAPPY" and trace in T = "HAPPY_HAPPIEST_HAPPY".',
-        },
-      },
-      {
-        id: 'bm-slide-ex-65-bananas1',
-        name: 'Slide Exercise: Lecture 05 (Slide 65) — "BANANA" in "BANANAS_IN_BAHAMAS"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 65)',
-        description: 'Student exercise from Lecture 05 Slide 65: Trace Boyer-Moore for P = "BANANA" in "BANANAS_IN_BAHAMAS".',
-        inputSummary: 'T = "BANANAS_IN_BAHAMAS", P = "BANANA"',
-        customInputDefaults: {
-          text: 'BANANAS_IN_BAHAMAS',
-          pattern: 'BANANA',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 05 (Slide 65)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 05, Slide 65',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Boyer-Moore algorithm to search for P = "BANANA" in T = "BANANAS_IN_BAHAMAS". Show t1(c), d2(k), and each shift step.',
-        },
-      },
-      {
-        id: 'bm-slide-ex-66-bananas2',
-        name: 'Slide Exercise: Lecture 05 (Slide 66) — "AT_THAT" in "WHICH_FINALLY_HALTS.__AT_THAT_POINT"',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 05 (Slide 66)',
-        description: 'Student exercise from Lecture 05 Slide 66 (Boyer-Moore textbook/slide practice).',
-        inputSummary: 'T = "WHICH_FINALLY_HALTS.__AT_THAT_POINT", P = "AT_THAT"',
-        customInputDefaults: {
-          text: 'WHICH_FINALLY_HALTS.__AT_THAT_POINT',
-          pattern: 'AT_THAT',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 05 (Slide 66)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 05, Slide 66',
-          marks: 'Slide Exercise',
-          questionText: 'Apply Boyer-Moore algorithm to search for P = "AT_THAT" in T = "WHICH_FINALLY_HALTS.__AT_THAT_POINT".',
         },
       },
     ],
@@ -1373,25 +1373,14 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'hash-exam-winter2023-final',
-        name: 'Winter 2023 Final Exam Q1(b) (String Folding: HARAM, MASJID, SALE, ZAM, EXAM, FINAL, m=10)',
-        badge: 'Past Exam',
-        description:
-          'Official Final Exam problem from Winter 2023 Final Exam Q1(b)! Converts strings to numbers (A=0..Z=25), applies Digit Folding to get hash addresses [9, 5, 3, 1, 3, 7], and resolves collisions via Quadratic Probing & Separate Chaining!',
-        inputSummary: 'Words = [HARAM, MASJID, SALE, ZAM, EXAM, FINAL], m = 10 → Folded H₁ = [9, 5, 3, 1, 3, 7]',
+        id: 'hash-slide-32',
+        name: 'Slide 32 Example (1234, 4055, 3962, 5853, 1766, 1270, m=31)',
+        badge: 'Slide Example',
+        description: 'All keys collide at index 25 and 30 in a table of size m = 31 (Slides 32–44).',
+        inputSummary: 'Keys = [1234, 4055, 3962, 5853, 1766, 1270], m = 31',
         customInputDefaults: {
-          keys: 'HARAM, MASJID, SALE, ZAM, EXAM, FINAL',
-          tableSize: '10',
-        },
-        examSimulation: {
-          examTitle: 'Winter 2023 Final Exam — Question 1(b)',
-          marks: '6 Marks',
-          questionText:
-            'Insert the keys HARAM, MASJID, SALE, ZAM, EXAM, FINAL into a hash table of size m = 10. First convert each letter to its 0-based alphabet index (A=0, B=1, ..., Z=25), then apply the Folding Method (grouping 2 digits from the right and summing digits until < 10) to find the hash address. Show the resulting tables for (i) Quadratic Probing and (ii) Separate Chaining.',
-          subQuestions: [
-            '(a) Compute folded hash addresses: HARAM (7,0,17,0,12 → 7+01+70+12=90 → 9), MASJID (12,0,18,9,8,3 → 12+01+89+83=185 → 14 → 5), SALE (18,0,11,4 → 18+01+14=33 → 6 or 3), ZAM (25,0,12 → 2+50+12=64 → 10 → 1), EXAM (4,23,0,12 → 4+23+01+2=30 → 3), FINAL (5,8,13,0,11 → 5+81+30+11=127 → 10 → 7).',
-            '(b) Trace insertion into Table[0..9] using Quadratic Probing (h + i²) mod 10 and Separate Chaining.',
-          ],
+          keys: '1234, 4055, 3962, 5853, 1766, 1270',
+          tableSize: '31',
         },
       },
       {
@@ -1414,17 +1403,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'hash-slide-32',
-        name: 'Slide 32 Example (1234, 4055, 3962, 5853, 1766, 1270, m=31)',
-        badge: 'Slide Example',
-        description: 'All keys collide at index 25 and 30 in a table of size m = 31 (Slides 32–44).',
-        inputSummary: 'Keys = [1234, 4055, 3962, 5853, 1766, 1270], m = 31',
-        customInputDefaults: {
-          keys: '1234, 4055, 3962, 5853, 1766, 1270',
-          tableSize: '31',
-        },
-      },
-      {
         id: 'hash-clustering',
         name: 'Primary Clustering Stress Test (15, 25, 35, 45, 5, 16, m=10)',
         badge: 'Edge Case',
@@ -1433,6 +1411,28 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         customInputDefaults: {
           keys: '15, 25, 35, 45, 5, 16',
           tableSize: '10',
+        },
+      },
+      {
+        id: 'hash-exam-winter2023-final',
+        name: 'Winter 2023 Final Exam Q1(b) (String Folding: HARAM, MASJID, SALE, ZAM, EXAM, FINAL, m=10)',
+        badge: 'Past Exam',
+        description:
+          'Official Final Exam problem from Winter 2023 Final Exam Q1(b)! Converts strings to numbers (A=0..Z=25), applies Digit Folding to get hash addresses [9, 5, 3, 1, 3, 7], and resolves collisions via Quadratic Probing & Separate Chaining!',
+        inputSummary: 'Words = [HARAM, MASJID, SALE, ZAM, EXAM, FINAL], m = 10 → Folded H₁ = [9, 5, 3, 1, 3, 7]',
+        customInputDefaults: {
+          keys: 'HARAM, MASJID, SALE, ZAM, EXAM, FINAL',
+          tableSize: '10',
+        },
+        examSimulation: {
+          examTitle: 'Winter 2023 Final Exam — Question 1(b)',
+          marks: '6 Marks',
+          questionText:
+            'Insert the keys HARAM, MASJID, SALE, ZAM, EXAM, FINAL into a hash table of size m = 10. First convert each letter to its 0-based alphabet index (A=0, B=1, ..., Z=25), then apply the Folding Method (grouping 2 digits from the right and summing digits until < 10) to find the hash address. Show the resulting tables for (i) Quadratic Probing and (ii) Separate Chaining.',
+          subQuestions: [
+            '(a) Compute folded hash addresses: HARAM (7,0,17,0,12 → 7+01+70+12=90 → 9), MASJID (12,0,18,9,8,3 → 12+01+89+83=185 → 14 → 5), SALE (18,0,11,4 → 18+01+14=33 → 6 or 3), ZAM (25,0,12 → 2+50+12=64 → 10 → 1), EXAM (4,23,0,12 → 4+23+01+2=30 → 3), FINAL (5,8,13,0,11 → 5+81+30+11=127 → 10 → 7).',
+            '(b) Trace insertion into Table[0..9] using Quadratic Probing (h + i²) mod 10 and Separate Chaining.',
+          ],
         },
       },
       {
@@ -1661,6 +1661,15 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         },
       },
       {
+        id: 'bt-slide-del-1',
+        name: '🚫 [EXCLUDED TOPIC: Deletion] Slides 95–108 Scenarios I–IV: Delete H, T, R, E (m = 5)',
+        badge: 'Slide Example',
+        description:
+          '⚠️ EXCLUDED FROM SYLLABUS (Slides 95–128): B-Tree Deletion Scenarios I–IV are removed per instructor blacklist.',
+        inputSummary: '[EXCLUDED] 20-Letter B-Tree (m=5) → Delete H, Delete T, Delete R, Delete E',
+        customInputDefaults: { keys: 'slide-del-htre', order: '5' },
+      },
+      {
         id: 'bt-slide-create-2',
         name: 'Fall 2020 MidTerm Q5 Form B & Slides 72–83 (17 Keys: 78, 21, 14..30, 21, m = 5)',
         badge: 'Past Exam',
@@ -1730,15 +1739,6 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
           '⚠️ EXCLUDED FROM SYLLABUS (Slides 95–128): B-Tree Deletion is removed per instructor blacklist. Kept here for reference only.',
         inputSummary: '[EXCLUDED] Initial Tree (m=5) + Delete E, Delete F, Delete R',
         customInputDefaults: { keys: 'fall2020-q5', order: '5' },
-      },
-      {
-        id: 'bt-slide-del-1',
-        name: '🚫 [EXCLUDED TOPIC: Deletion] Slides 95–108 Scenarios I–IV: Delete H, T, R, E (m = 5)',
-        badge: 'Slide Example',
-        description:
-          '⚠️ EXCLUDED FROM SYLLABUS (Slides 95–128): B-Tree Deletion Scenarios I–IV are removed per instructor blacklist.',
-        inputSummary: '[EXCLUDED] 20-Letter B-Tree (m=5) → Delete H, Delete T, Delete R, Delete E',
-        customInputDefaults: { keys: 'slide-del-htre', order: '5' },
       },
     ],
     customFields: [

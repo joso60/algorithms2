@@ -8465,61 +8465,126 @@ export const TraceView: React.FC<TraceViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Bar: Examples Library + Custom Sandbox + Exam Practice Toggle */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Curated Examples Selector */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
-              Examples Library:
+      <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
+            Examples Library
+          </span>
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              1. Slides
             </span>
-            {algorithm.examples.map((ex) => {
-              const isSelected = selectedExampleId === ex.id && !showCustomSandbox;
-              const isAssignment = ex.badge === 'Assignment';
-              const isSlideEx = ex.badge === 'Slide Exercise';
-              const badgeColor =
-                isAssignment
-                  ? 'bg-[#F5C542]/20 text-[#F5C542] border-[#F5C542]/60'
-                  : isSlideEx
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                    : ex.badge === 'Past Exam'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : ex.badge === 'Slide Example'
-                        ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                        : ex.badge === 'Edge Case'
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              2. Past Exams
+            </span>
+            <span className="px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/50">
+              3. Assignments (Lab Quiz)
+            </span>
+          </div>
+        </div>
 
-              return (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => {
-                    setShowCustomSandbox(false);
-                    onSelectExample(ex.id);
-                  }}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                    isSelected
-                      ? isAssignment
-                        ? 'border-[#F5C542] bg-[#F5C542]/15 text-white shadow-xs'
-                        : 'border-indigo-500 bg-indigo-500/20 text-white shadow-xs'
-                      : isAssignment
-                        ? 'border-[#F5C542]/45 bg-slate-950/80 text-slate-200 hover:border-[#F5C542]'
+        {(() => {
+          const slideExamples = algorithm.examples.filter(
+            (ex) => ex.badge !== 'Past Exam' && ex.badge !== 'Assignment'
+          );
+          const examExamples = algorithm.examples.filter((ex) => ex.badge === 'Past Exam');
+          const assignmentExamples = algorithm.examples.filter((ex) => ex.badge === 'Assignment');
+
+          const renderExButton = (ex: (typeof algorithm.examples)[number]) => {
+            const isSelected = selectedExampleId === ex.id && !showCustomSandbox;
+            const isAssignment = ex.badge === 'Assignment';
+            const isSlideEx = ex.badge === 'Slide Exercise';
+            const isPastExam = ex.badge === 'Past Exam';
+            const badgeColor =
+              isAssignment
+                ? 'bg-[#F5C542]/20 text-[#F5C542] border-[#F5C542]/60'
+                : isSlideEx
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                  : isPastExam
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    : ex.badge === 'Slide Example'
+                      ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                      : ex.badge === 'Edge Case'
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+            return (
+              <button
+                key={ex.id}
+                type="button"
+                onClick={() => {
+                  setShowCustomSandbox(false);
+                  onSelectExample(ex.id);
+                }}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition text-left ${
+                  isSelected
+                    ? isAssignment
+                      ? 'border-[#F5C542] bg-[#F5C542]/15 text-white shadow-xs ring-1 ring-[#F5C542]/40'
+                      : isPastExam
+                        ? 'border-amber-400 bg-amber-500/20 text-white shadow-xs ring-1 ring-amber-400/35'
+                        : 'border-indigo-500 bg-indigo-500/20 text-white shadow-xs ring-1 ring-indigo-400/35'
+                    : isAssignment
+                      ? 'border-[#F5C542]/45 bg-slate-950/80 text-slate-200 hover:border-[#F5C542]'
+                      : isPastExam
+                        ? 'border-amber-500/30 bg-amber-950/15 text-slate-200 hover:border-amber-400/60 hover:bg-amber-950/30'
                         : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800'
-                  }`}
-                >
-                  {isAssignment && (
-                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
-                      A
-                    </span>
-                  )}
-                  <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
-                    {isAssignment ? `Assignment ${ex.assignmentNumber ?? ''}` : ex.badge}
+                }`}
+              >
+                {isAssignment && (
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5C542] text-[10px] font-black text-slate-950 shadow-[0_0_8px_rgba(245,197,66,0.75)]">
+                    A
                   </span>
-                  <span>{ex.name}</span>
-                </button>
-              );
-            })}
+                )}
+                <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
+                  {isAssignment ? `Assignment ${ex.assignmentNumber ?? ''}` : ex.badge}
+                </span>
+                <span>{ex.name}</span>
+              </button>
+            );
+          };
+
+          return (
+            <div className="space-y-2.5">
+              {slideExamples.length > 0 && (
+                <div className="rounded-lg border border-indigo-500/20 bg-slate-950/40 p-2.5 space-y-2">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-300">
+                    1. Lecture Slides (Examples &amp; Exercises)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {slideExamples.map(renderExButton)}
+                  </div>
+                </div>
+              )}
+
+              {examExamples.length > 0 && (
+                <div className="rounded-lg border border-amber-500/25 bg-amber-950/10 p-2.5 space-y-2">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                    2. Past Exams (Midterm &amp; Final)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {examExamples.map(renderExButton)}
+                  </div>
+                </div>
+              )}
+
+              {assignmentExamples.length > 0 && (
+                <div className="rounded-lg border border-[#F5C542]/40 bg-[#F5C542]/5 p-2.5 space-y-2">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#F5C542]">
+                    3. Assignments (Lab Quiz Source)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {assignmentExamples.map(renderExButton)}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+          {/* Interactive Practice & Custom Sandbox Tools */}
+          <div className="flex flex-wrap items-center gap-2">
 
             <button
               type="button"

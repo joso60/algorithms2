@@ -272,6 +272,14 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         customInputDefaults: { p: '10, 20, 5, 15, 50, 10, 15' },
       },
       {
+        id: 'mcm-slide-34',
+        name: 'Slide 34 3-Matrix Motivation (p = [10, 100, 5, 50])',
+        badge: 'Standard Case',
+        description: 'Shows 10× difference between ((A1A2)A3) = 7,500 and (A1(A2A3)) = 75,000!',
+        inputSummary: 'p = [10, 100, 5, 50] (n = 3)',
+        customInputDefaults: { p: '10, 100, 5, 50' },
+      },
+      {
         id: 'mcm-slide-162',
         name: 'Slide Exercise: Lecture 09 (Slide 162) — (p = [30, 35, 15, 5, 10, 20, 25])',
         badge: 'Slide Exercise',
@@ -286,14 +294,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
           marks: 'Slide Exercise',
           questionText: 'Apply Matrix-Chain-Order to compute the minimum scalar multiplications and optimal parenthesization for 6 matrices with dimensions p = [30, 35, 15, 5, 10, 20, 25].',
         },
-      },
-      {
-        id: 'mcm-slide-34',
-        name: 'Slide 34 3-Matrix Motivation (p = [10, 100, 5, 50])',
-        badge: 'Standard Case',
-        description: 'Shows 10× difference between ((A1A2)A3) = 7,500 and (A1(A2A3)) = 75,000!',
-        inputSummary: 'p = [10, 100, 5, 50] (n = 3)',
-        customInputDefaults: { p: '10, 100, 5, 50' },
       },
     ],
     customFields: [
@@ -588,6 +588,30 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'cr-slide-30',
+        name: 'Slide 30 Example (Coins: 5, 1, 2, 10, 6, 2 ➔ Max = 17)',
+        badge: 'Slide Example',
+        description: 'Exact 6-coin trace from Lecture 11 Slides 30–42 (picks c₁=5, c₄=10, c₆=2 → 17).',
+        inputSummary: 'C = [5, 1, 2, 10, 6, 2]',
+        customInputDefaults: { coins: '5, 1, 2, 10, 6, 2' },
+      },
+      {
+        id: 'cr-standard',
+        name: '7-Coin Exam Practice (7, 12, 9, 4, 15, 8, 5)',
+        badge: 'Standard Case',
+        description: 'Tests alternating vs skipping two coins in a row.',
+        inputSummary: 'C = [7, 12, 9, 4, 15, 8, 5]',
+        customInputDefaults: { coins: '7, 12, 9, 4, 15, 8, 5' },
+      },
+      {
+        id: 'cr-trap',
+        name: 'Greedy Trap Case (10, 25, 20, 5)',
+        badge: 'Edge Case',
+        description: 'Shows why picking the single largest coin first (25) can be suboptimal vs (10 + 20 = 30)!',
+        inputSummary: 'C = [10, 25, 20, 5]',
+        customInputDefaults: { coins: '10, 25, 20, 5' },
+      },
+      {
         id: 'cr-exam-fall2025-final',
         name: 'Fall 2025 Final Exam Q2(a) (Coins: 4, 9, 3, 8, 5, 7 ➔ Max = 24)',
         badge: 'Past Exam',
@@ -624,30 +648,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
             '(b) Backtrack from F[6] = 23 to find the selected coins: c₁ = 5, c₃ = 9, c₅ = 9 (5 + 9 + 9 = 23).',
           ],
         },
-      },
-      {
-        id: 'cr-slide-30',
-        name: 'Slide 30 Example (Coins: 5, 1, 2, 10, 6, 2 ➔ Max = 17)',
-        badge: 'Slide Example',
-        description: 'Exact 6-coin trace from Lecture 11 Slides 30–42 (picks c₁=5, c₄=10, c₆=2 → 17).',
-        inputSummary: 'C = [5, 1, 2, 10, 6, 2]',
-        customInputDefaults: { coins: '5, 1, 2, 10, 6, 2' },
-      },
-      {
-        id: 'cr-standard',
-        name: '7-Coin Exam Practice (7, 12, 9, 4, 15, 8, 5)',
-        badge: 'Standard Case',
-        description: 'Tests alternating vs skipping two coins in a row.',
-        inputSummary: 'C = [7, 12, 9, 4, 15, 8, 5]',
-        customInputDefaults: { coins: '7, 12, 9, 4, 15, 8, 5' },
-      },
-      {
-        id: 'cr-trap',
-        name: 'Greedy Trap Case (10, 25, 20, 5)',
-        badge: 'Edge Case',
-        description: 'Shows why picking the single largest coin first (25) can be suboptimal vs (10 + 20 = 30)!',
-        inputSummary: 'C = [10, 25, 20, 5]',
-        customInputDefaults: { coins: '10, 25, 20, 5' },
       },
     ],
     customFields: [
@@ -736,25 +736,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
-        id: 'cm-exam-fall2025-final',
-        name: 'Fall 2025 Final Exam Q2(b) (Amount n = 9, D = [1, 4, 5, 7] ➔ Min = 2 Coins)',
-        badge: 'Past Exam',
-        description:
-          'Official Final Exam problem from Fall 2025 Final Exam Q2(b)! Compute F[0..9] for target amount n = 9 with denominations D = {1, 4, 5, 7}. DP finds {4, 5} (2 coins), whereas Greedy would pick {7, 1, 1} (3 coins)!',
-        inputSummary: 'n = 9, D = [1, 4, 5, 7] → F[9] = 2 coins (4 + 5)',
-        customInputDefaults: { amount: '9', denoms: '1, 4, 5, 7' },
-        examSimulation: {
-          examTitle: 'Fall 2025 Final Exam — Question 2(b)',
-          marks: '5 Marks',
-          questionText:
-            'Apply the Dynamic Programming Change-Making algorithm to find the minimum number of coins required to make change for amount n = 9 using coin denominations D = {1, 4, 5, 7}. Show the complete table F[0..9] and the coins chosen.',
-          subQuestions: [
-            '(a) Initialize F[0] = 0 and compute F[i] = min_{j: i ≥ d_j} { F[i - d_j] } + 1 for i = 1..9.',
-            '(b) Show F[0..9] = [0, 1, 2, 3, 1, 1, 2, 1, 2, 2] and explain why F[9] = 2 (using coins 4 + 5) beats the greedy choice (7 + 1 + 1 = 3 coins).',
-          ],
-        },
-      },
-      {
         id: 'cm-slide-73',
         name: 'Slide 73 Example (Amount n = 6, Denominations D = [1, 3, 4])',
         badge: 'Slide Example',
@@ -777,6 +758,25 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         description: 'For n=10, DP finds 5+5 (2 coins) instead of 7+1+1+1 (4 coins).',
         inputSummary: 'n = 10, D = [1, 5, 7]',
         customInputDefaults: { amount: '10', denoms: '1, 5, 7' },
+      },
+      {
+        id: 'cm-exam-fall2025-final',
+        name: 'Fall 2025 Final Exam Q2(b) (Amount n = 9, D = [1, 4, 5, 7] ➔ Min = 2 Coins)',
+        badge: 'Past Exam',
+        description:
+          'Official Final Exam problem from Fall 2025 Final Exam Q2(b)! Compute F[0..9] for target amount n = 9 with denominations D = {1, 4, 5, 7}. DP finds {4, 5} (2 coins), whereas Greedy would pick {7, 1, 1} (3 coins)!',
+        inputSummary: 'n = 9, D = [1, 4, 5, 7] → F[9] = 2 coins (4 + 5)',
+        customInputDefaults: { amount: '9', denoms: '1, 4, 5, 7' },
+        examSimulation: {
+          examTitle: 'Fall 2025 Final Exam — Question 2(b)',
+          marks: '5 Marks',
+          questionText:
+            'Apply the Dynamic Programming Change-Making algorithm to find the minimum number of coins required to make change for amount n = 9 using coin denominations D = {1, 4, 5, 7}. Show the complete table F[0..9] and the coins chosen.',
+          subQuestions: [
+            '(a) Initialize F[0] = 0 and compute F[i] = min_{j: i ≥ d_j} { F[i - d_j] } + 1 for i = 1..9.',
+            '(b) Show F[0..9] = [0, 1, 2, 3, 1, 1, 2, 1, 2, 2] and explain why F[9] = 2 (using coins 4 + 5) beats the greedy choice (7 + 1 + 1 = 3 coins).',
+          ],
+        },
       },
       {
         id: 'cm-assignment-3-q5b',
@@ -904,6 +904,36 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'cc-slide-146',
+        name: 'Slide 146 5×6 Board Example (Max Coins = 5)',
+        badge: 'Slide Example',
+        description: 'Exact 5×6 grid trace from Lecture 11 Slides 146–180.',
+        inputSummary: '5×6 Board from Lecture 11 Slide 146',
+        customInputDefaults: {
+          grid: '0 0 0 0 1 0; 0 1 0 1 0 0; 0 0 0 1 0 1; 0 0 1 0 0 1; 1 0 0 0 1 0',
+        },
+      },
+      {
+        id: 'cc-standard-4x4',
+        name: '4×4 Practice Grid',
+        badge: 'Standard Case',
+        description: 'Compact 4×4 board for quick practice.',
+        inputSummary: '4×4 Board',
+        customInputDefaults: {
+          grid: '0 1 0 1; 1 0 1 0; 0 1 1 0; 1 0 0 1',
+        },
+      },
+      {
+        id: 'cc-perimeter',
+        name: 'Border-Only Coins Edge Case (3×4)',
+        badge: 'Edge Case',
+        description: 'Coins placed along first column and bottom row.',
+        inputSummary: '3×4 Board',
+        customInputDefaults: {
+          grid: '1 0 0 0; 1 0 0 0; 1 1 1 1',
+        },
+      },
+      {
         id: 'cc-exam-fall2020-spring2021',
         name: '🚫 [EXCLUDED] Fall 2020 Final Q1 & Spring 2021 Final Q1 (5×6 Grid)',
         badge: 'Past Exam',
@@ -943,36 +973,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
             '(a) Fill the 6×6 DP table F[1..6, 1..6].',
             '(b) Backtrack from F[6,6] to (1,1) to highlight the optimal robot path.',
           ],
-        },
-      },
-      {
-        id: 'cc-slide-146',
-        name: 'Slide 146 5×6 Board Example (Max Coins = 5)',
-        badge: 'Slide Example',
-        description: 'Exact 5×6 grid trace from Lecture 11 Slides 146–180.',
-        inputSummary: '5×6 Board from Lecture 11 Slide 146',
-        customInputDefaults: {
-          grid: '0 0 0 0 1 0; 0 1 0 1 0 0; 0 0 0 1 0 1; 0 0 1 0 0 1; 1 0 0 0 1 0',
-        },
-      },
-      {
-        id: 'cc-standard-4x4',
-        name: '4×4 Practice Grid',
-        badge: 'Standard Case',
-        description: 'Compact 4×4 board for quick practice.',
-        inputSummary: '4×4 Board',
-        customInputDefaults: {
-          grid: '0 1 0 1; 1 0 1 0; 0 1 1 0; 1 0 0 1',
-        },
-      },
-      {
-        id: 'cc-perimeter',
-        name: 'Border-Only Coins Edge Case (3×4)',
-        badge: 'Edge Case',
-        description: 'Coins placed along first column and bottom row.',
-        inputSummary: '3×4 Board',
-        customInputDefaults: {
-          grid: '1 0 0 0; 1 0 0 0; 1 1 1 1',
         },
       },
     ],
@@ -1091,6 +1091,50 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'ks-slide-22',
+        name: 'Slide 22 & Slide 124 MFK Example (4 Items, W = 5, Max = $37)',
+        badge: 'Slide Example',
+        description: 'Exact trace from Lecture 12 Slides 22–111 (Bottom-Up) and Slides 124–196 (Memory Function MFK).',
+        inputSummary: 'w = [2, 1, 3, 2], v = [12, 10, 20, 15], W = 5',
+        customInputDefaults: {
+          weights: '2, 1, 3, 2',
+          values: '12, 10, 20, 15',
+          capacity: '5',
+        },
+      },
+      {
+        id: 'ks-slide-ex-198',
+        name: 'Slide Exercise: Lecture 12 (Slide 198) — (5 Items, W = 6)',
+        badge: 'Slide Exercise',
+        slideExerciseLabel: 'Slide Exercise: Lecture 12 (Slide 198)',
+        description: 'Student exercise from Lecture 12 Slide 198: Apply Dynamic Programming (Bottom-Up or MFKnapsack) to 5 items with W = 6.',
+        inputSummary: 'w = [3, 2, 1, 4, 5], v = [$25, $20, $15, $40, $50], W = 6',
+        customInputDefaults: {
+          weights: '3, 2, 1, 4, 5',
+          values: '25, 20, 15, 40, 50',
+          capacity: '6',
+        },
+        examSimulation: {
+          examTitle: 'Slide Exercise: Lecture 12 (Slide 198)',
+          examType: 'Slide Exercise',
+          slideExerciseSource: 'Lecture 12, Slide 198',
+          marks: 'Slide Exercise',
+          questionText: 'Student Exercise (Lecture 12 Slide 198): Apply Bottom-Up DP or Memory Function (MFKnapsack) to items 1..5 (weights = [3, 2, 1, 4, 5], values = [$25, $20, $15, $40, $50]) with capacity W = 6.',
+        },
+      },
+      {
+        id: 'ks-heavy',
+        name: 'Heavy Items Edge Case (4 Items, W = 4)',
+        badge: 'Edge Case',
+        description: 'Demonstrates how Memory Function skips almost the entire table when weights are large.',
+        inputSummary: 'w = [3, 4, 2, 3], v = [30, 50, 20, 35], W = 4',
+        customInputDefaults: {
+          weights: '3, 4, 2, 3',
+          values: '30, 50, 20, 35',
+          capacity: '4',
+        },
+      },
+      {
         id: 'ks-exam-winter2023-final',
         name: 'Winter 2023 Final Exam Q2 (4 Items: w=[3,2,1,4], v=[25,20,15,40], W=5 ➔ $55)',
         badge: 'Past Exam',
@@ -1159,30 +1203,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         },
       },
       {
-        id: 'ks-slide-22',
-        name: 'Slide 22 & Slide 124 MFK Example (4 Items, W = 5, Max = $37)',
-        badge: 'Slide Example',
-        description: 'Exact trace from Lecture 12 Slides 22–111 (Bottom-Up) and Slides 124–196 (Memory Function MFK).',
-        inputSummary: 'w = [2, 1, 3, 2], v = [12, 10, 20, 15], W = 5',
-        customInputDefaults: {
-          weights: '2, 1, 3, 2',
-          values: '12, 10, 20, 15',
-          capacity: '5',
-        },
-      },
-      {
-        id: 'ks-heavy',
-        name: 'Heavy Items Edge Case (4 Items, W = 4)',
-        badge: 'Edge Case',
-        description: 'Demonstrates how Memory Function skips almost the entire table when weights are large.',
-        inputSummary: 'w = [3, 4, 2, 3], v = [30, 50, 20, 35], W = 4',
-        customInputDefaults: {
-          weights: '3, 4, 2, 3',
-          values: '30, 50, 20, 35',
-          capacity: '4',
-        },
-      },
-      {
         id: 'ks-assignment-2-q1b',
         name: 'Assignment 2 · Q1(b) (5 Items, W = 6)',
         badge: 'Assignment',
@@ -1202,26 +1222,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
           marks: 'Lab Quiz Source',
           questionText:
             'Question 1 (b): Apply the dynamic programming algorithm (Bottom-up or Memory Function) to the following instance of the knapsack problem:\nItem | Weight | Value\n1 | 3 | $25\n2 | 2 | $20\n3 | 1 | $15\n4 | 4 | $40\n5 | 5 | $50\nwith the knapsack capacity W = 6.',
-        },
-      },
-      {
-        id: 'ks-slide-ex-198',
-        name: 'Slide Exercise: Lecture 12 (Slide 198) — (5 Items, W = 6)',
-        badge: 'Slide Exercise',
-        slideExerciseLabel: 'Slide Exercise: Lecture 12 (Slide 198)',
-        description: 'Student exercise from Lecture 12 Slide 198: Apply Dynamic Programming (Bottom-Up or MFKnapsack) to 5 items with W = 6.',
-        inputSummary: 'w = [3, 2, 1, 4, 5], v = [$25, $20, $15, $40, $50], W = 6',
-        customInputDefaults: {
-          weights: '3, 2, 1, 4, 5',
-          values: '25, 20, 15, 40, 50',
-          capacity: '6',
-        },
-        examSimulation: {
-          examTitle: 'Slide Exercise: Lecture 12 (Slide 198)',
-          examType: 'Slide Exercise',
-          slideExerciseSource: 'Lecture 12, Slide 198',
-          marks: 'Slide Exercise',
-          questionText: 'Student Exercise (Lecture 12 Slide 198): Apply Bottom-Up DP or Memory Function (MFKnapsack) to items 1..5 (weights = [3, 2, 1, 4, 5], values = [$25, $20, $15, $40, $50]) with capacity W = 6.',
         },
       },
     ],
@@ -1399,6 +1399,28 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'obst-slide-30',
+        name: 'Slide 30 Lecture Example (p = [0.1, 0.2, 0.4, 0.3])',
+        badge: 'Slide Example',
+        description: 'Exact trace from Lecture 13 Slides 30–32 (C[1,4] = 1.7, Root = C).',
+        inputSummary: 'Keys = [A, B, C, D], Prob = [0.1, 0.2, 0.4, 0.3]',
+        customInputDefaults: {
+          keys: 'A, B, C, D',
+          probs: '0.1, 0.2, 0.4, 0.3',
+        },
+      },
+      {
+        id: 'obst-7-keys',
+        name: '7-Key Deep Tree Trace (Keys A..G, Multi-Level Root Table Practice)',
+        badge: 'Standard Case',
+        description: '7-key example (A, B, C, D, E, F, G) ideal for practicing multi-step OBST tree extraction from Root Table R[1..7, 1..7]!',
+        inputSummary: 'Keys = [A, B, C, D, E, F, G], Prob = [0.22, 0.05, 0.15, 0.05, 0.35, 0.03, 0.15]',
+        customInputDefaults: {
+          keys: 'A, B, C, D, E, F, G',
+          probs: '0.22, 0.05, 0.15, 0.05, 0.35, 0.03, 0.15',
+        },
+      },
+      {
         id: 'obst-exam-2020-2025',
         name: 'Summer 2018 Q5, Fall 2020 Q3 & Fall 2025 Q6 MidTerm Exam (p = [0.2, 0.1, 0.4, 0.3])',
         badge: 'Past Exam',
@@ -1440,28 +1462,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
             '(a) Compute C[1,2] = 0.5 (k=2), C[2,3] = 0.7 (k=2), and C[1,3] = 0.9 (k=2).',
             '(b) Draw the Optimal BST rooted at B (k=2) with left child A and right child C.',
           ],
-        },
-      },
-      {
-        id: 'obst-slide-30',
-        name: 'Slide 30 Lecture Example (p = [0.1, 0.2, 0.4, 0.3])',
-        badge: 'Slide Example',
-        description: 'Exact trace from Lecture 13 Slides 30–32 (C[1,4] = 1.7, Root = C).',
-        inputSummary: 'Keys = [A, B, C, D], Prob = [0.1, 0.2, 0.4, 0.3]',
-        customInputDefaults: {
-          keys: 'A, B, C, D',
-          probs: '0.1, 0.2, 0.4, 0.3',
-        },
-      },
-      {
-        id: 'obst-7-keys',
-        name: '7-Key Deep Tree Trace (Keys A..G, Multi-Level Root Table Practice)',
-        badge: 'Standard Case',
-        description: '7-key example (A, B, C, D, E, F, G) ideal for practicing multi-step OBST tree extraction from Root Table R[1..7, 1..7]!',
-        inputSummary: 'Keys = [A, B, C, D, E, F, G], Prob = [0.22, 0.05, 0.15, 0.05, 0.35, 0.03, 0.15]',
-        customInputDefaults: {
-          keys: 'A, B, C, D, E, F, G',
-          probs: '0.22, 0.05, 0.15, 0.05, 0.35, 0.03, 0.15',
         },
       },
       {
@@ -1756,6 +1756,26 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'floyd-slide-40',
+        name: 'Slide 40 Background Graph (4 Vertices)',
+        badge: 'Slide Example',
+        description: 'Introductory weighted graph from Lecture 14 Slides 40–41.',
+        inputSummary: 'W = [0 ∞ 3 ∞; 2 0 ∞ ∞; ∞ 7 0 1; 6 ∞ ∞ 0]',
+        customInputDefaults: {
+          matrix: '0 inf 3 inf; 2 0 inf inf; inf 7 0 1; 6 inf inf 0',
+        },
+      },
+      {
+        id: 'floyd-3v',
+        name: '3-Vertex Triangle Shortcut',
+        badge: 'Standard Case',
+        description: 'Simple 3-vertex graph where every direct edge is beaten by a 2-edge detour.',
+        inputSummary: '3×3 Weighted Digraph',
+        customInputDefaults: {
+          matrix: '0 10 5; 2 0 1; 3 7 0',
+        },
+      },
+      {
         id: 'floyd-exam-cfe2025-final',
         name: 'Fall 2025 CFE Final Exam Q2(b) (4 Vertices: a→b:4, a→c:7, b→c:1, b→d:5, c→d:2, d→a:6)',
         badge: 'Past Exam',
@@ -1834,26 +1854,6 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
           subQuestions: [
             '(a) Trace k = 1, 2, 3 and show how the negative edge 3→2 (-3) reduces D[1,2] from 4 to 5 + (-3) = 2 at k = 3.',
           ],
-        },
-      },
-      {
-        id: 'floyd-slide-40',
-        name: 'Slide 40 Background Graph (4 Vertices)',
-        badge: 'Slide Example',
-        description: 'Introductory weighted graph from Lecture 14 Slides 40–41.',
-        inputSummary: 'W = [0 ∞ 3 ∞; 2 0 ∞ ∞; ∞ 7 0 1; 6 ∞ ∞ 0]',
-        customInputDefaults: {
-          matrix: '0 inf 3 inf; 2 0 inf inf; inf 7 0 1; 6 inf inf 0',
-        },
-      },
-      {
-        id: 'floyd-3v',
-        name: '3-Vertex Triangle Shortcut',
-        badge: 'Standard Case',
-        description: 'Simple 3-vertex graph where every direct edge is beaten by a 2-edge detour.',
-        inputSummary: '3×3 Weighted Digraph',
-        customInputDefaults: {
-          matrix: '0 10 5; 2 0 1; 3 7 0',
         },
       },
     ],

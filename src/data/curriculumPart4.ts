@@ -374,6 +374,20 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'maxflow-slide-ex1',
+        name: 'Lecture 22 Slide Example: 6-Vertex Network (Max Flow = 3 with Backward Edge)',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 22 Slides 35–85: 6-vertex network (1..6) with capacities (1,2):2, (1,4):3, (2,3):5, (2,5):3, (4,3):1, (3,6):2, (5,6):4. Augmentation 1 sends 2 units along 1→2→3→6; Augmentation 2 sends 1 unit along 1→4→3←2→5→6 (using backward edge 3←2) for Maximum Flow = 3 and Min-Cut C(X, X̄) = 3.',
+        inputSummary: 'Lecture 22 Slides 35–85: 6 vertices (1..6), Max Flow = 3',
+        customInputDefaults: {
+          edges: '1-2:2, 1-4:3, 2-3:5, 2-5:3, 4-3:1, 3-6:2, 5-6:4',
+          source: '1',
+          sink: '6',
+          preset: 'slide-ex1',
+        },
+      },
+      {
         id: 'maxflow-fall2025-cfe-q4',
         name: 'Fall 2025 Final Exam (CFE Q4): 6-Vertex Network (Informal Max Flow = 10)',
         badge: 'Past Exam',
@@ -405,20 +419,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
             '3. Compute the bottleneck delta = min residual capacity along the path and update every edge along the path (+delta forward, -delta backward).',
             '4. Stop when no path from 1 to 6 exists and confirm Max Flow = 10 equals Min-Cut capacity.',
           ],
-        },
-      },
-      {
-        id: 'maxflow-slide-ex1',
-        name: 'Lecture 22 Slide Example: 6-Vertex Network (Max Flow = 3 with Backward Edge)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 22 Slides 35–85: 6-vertex network (1..6) with capacities (1,2):2, (1,4):3, (2,3):5, (2,5):3, (4,3):1, (3,6):2, (5,6):4. Augmentation 1 sends 2 units along 1→2→3→6; Augmentation 2 sends 1 unit along 1→4→3←2→5→6 (using backward edge 3←2) for Maximum Flow = 3 and Min-Cut C(X, X̄) = 3.',
-        inputSummary: 'Lecture 22 Slides 35–85: 6 vertices (1..6), Max Flow = 3',
-        customInputDefaults: {
-          edges: '1-2:2, 1-4:3, 2-3:5, 2-5:3, 4-3:1, 3-6:2, 5-6:4',
-          source: '1',
-          sink: '6',
-          preset: 'slide-ex1',
         },
       },
       {
@@ -582,6 +582,36 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'matching-slide-ex1',
+        name: 'Lecture 23 Slide Example 01: 10-Vertex Bipartite Graph V₁={1..5}, V₂={6..10}',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 23 Slides 46–61: V₁ = {1,2,3,4,5}, V₂ = {6,7,8,9,10} with initial matching M = {(1,6), (3,8), (4,9), (5,10)}. Queue starts with Q = {2}, finds augmenting path 2 → 6 → 1 → 7, and flips edges to reach a Perfect Matching of size 5.',
+        inputSummary: 'Lecture 23 Slides 46–61: V₁={1..5}, V₂={6..10}, Path 2→6→1→7 → |M|=5',
+        customInputDefaults: {
+          v1: '1, 2, 3, 4, 5',
+          v2: '6, 7, 8, 9, 10',
+          edges: '1-6, 1-7, 2-6, 3-6, 3-8, 4-8, 4-9, 4-10, 5-9, 5-10',
+          initialM: '1-6, 3-8, 4-9, 5-10',
+          preset: 'slide-10v',
+        },
+      },
+      {
+        id: 'matching-slide-ex2',
+        name: 'Lecture 23 Detailed & Max-Flow Reduction: V₁={v₁,v₂,v₃}, V₂={u₁,u₂,u₃}',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 23 Detailed Slides & Using-Fulkerson Slides: V₁ = {v₁, v₂, v₃}, V₂ = {u₁, u₂, u₃} with initial M = {(v₁,u₁), (v₃,u₂)}. Traces the 5-edge augmenting path v₂ → u₁ → v₁ → u₂ → v₃ → u₃ to obtain Perfect Matching M = {(v₂,u₁), (v₁,u₂), (v₃,u₃)}.',
+        inputSummary: 'Lecture 23 Details: V₁={v₁,v₂,v₃}, V₂={u₁,u₂,u₃}, Path v₂→u₁→v₁→u₂→v₃→u₃',
+        customInputDefaults: {
+          v1: 'v1, v2, v3',
+          v2: 'u1, u2, u3',
+          edges: 'v1-u1, v1-u2, v2-u1, v3-u2, v3-u3',
+          initialM: 'v1-u1, v3-u2',
+          preset: 'slide-6v',
+        },
+      },
+      {
         id: 'matching-fall2020-spring2021-q4',
         name: 'Fall 2020 Final Q4 & Spring 2021 Final Q5(b): V₁={1,2,3}, V₂={4,5,6} (Initial M₁={(1,5)})',
         badge: 'Past Exam',
@@ -612,36 +642,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
             '3. Symmetric difference M₂ = M₁ ⊕ P₁: remove matched edges on the path and add unmatched edges → M₂ = {(1,6), (3,5)}.',
             '4. Repeat from remaining free vertex 2 ∈ V₁ along path 2 → 5 → 3 → 4 to obtain M₃ = {(1,6), (2,5), (3,4)}.',
           ],
-        },
-      },
-      {
-        id: 'matching-slide-ex1',
-        name: 'Lecture 23 Slide Example 01: 10-Vertex Bipartite Graph V₁={1..5}, V₂={6..10}',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 23 Slides 46–61: V₁ = {1,2,3,4,5}, V₂ = {6,7,8,9,10} with initial matching M = {(1,6), (3,8), (4,9), (5,10)}. Queue starts with Q = {2}, finds augmenting path 2 → 6 → 1 → 7, and flips edges to reach a Perfect Matching of size 5.',
-        inputSummary: 'Lecture 23 Slides 46–61: V₁={1..5}, V₂={6..10}, Path 2→6→1→7 → |M|=5',
-        customInputDefaults: {
-          v1: '1, 2, 3, 4, 5',
-          v2: '6, 7, 8, 9, 10',
-          edges: '1-6, 1-7, 2-6, 3-6, 3-8, 4-8, 4-9, 4-10, 5-9, 5-10',
-          initialM: '1-6, 3-8, 4-9, 5-10',
-          preset: 'slide-10v',
-        },
-      },
-      {
-        id: 'matching-slide-ex2',
-        name: 'Lecture 23 Detailed & Max-Flow Reduction: V₁={v₁,v₂,v₃}, V₂={u₁,u₂,u₃}',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 23 Detailed Slides & Using-Fulkerson Slides: V₁ = {v₁, v₂, v₃}, V₂ = {u₁, u₂, u₃} with initial M = {(v₁,u₁), (v₃,u₂)}. Traces the 5-edge augmenting path v₂ → u₁ → v₁ → u₂ → v₃ → u₃ to obtain Perfect Matching M = {(v₂,u₁), (v₁,u₂), (v₃,u₃)}.',
-        inputSummary: 'Lecture 23 Details: V₁={v₁,v₂,v₃}, V₂={u₁,u₂,u₃}, Path v₂→u₁→v₁→u₂→v₃→u₃',
-        customInputDefaults: {
-          v1: 'v1, v2, v3',
-          v2: 'u1, u2, u3',
-          edges: 'v1-u1, v1-u2, v2-u1, v3-u2, v3-u3',
-          initialM: 'v1-u1, v3-u2',
-          preset: 'slide-6v',
         },
       },
       {
@@ -825,6 +825,20 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'marriage-slide-ex1',
+        name: 'Lecture 24 Slide Example: Men {Bob, Jim, Tom} & Women {Ann, Lea, Sue}',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 24 Slides 31–44: Men {Bob, Jim, Tom} and Women {Ann, Lea, Sue}. Traces all 6 proposals: Bob→Lea (Accepts), Jim→Lea (Rejects), Jim→Sue (Accepts), Tom→Sue (Rejects), Tom→Lea (Accepts & dumps Bob!), Bob→Ann (Accepts) → {(Bob, Ann), (Jim, Sue), (Tom, Lea)}.',
+        inputSummary: 'Lecture 24 Slides 31–44: {Bob, Jim, Tom} × {Ann, Lea, Sue} → {(Bob,Ann), (Jim,Sue), (Tom,Lea)}',
+        customInputDefaults: {
+          men: 'Bob, Jim, Tom',
+          women: 'Ann, Lea, Sue',
+          menPrefs: 'Bob: Lea, Ann, Sue; Jim: Lea, Sue, Ann; Tom: Sue, Lea, Ann',
+          womenPrefs: 'Ann: Jim, Tom, Bob; Lea: Tom, Bob, Jim; Sue: Jim, Tom, Bob',
+        },
+      },
+      {
         id: 'marriage-fall2020-final-q6',
         name: 'Fall 2020 Final Exam Q6 (10 Marks): Men {X, Y, Z} & Women {A, B, C}',
         badge: 'Past Exam',
@@ -855,20 +869,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
             '2. Draw the 3×3 ranking matrix at each iteration: mark accepted proposals with a box/highlight and rejected proposals with an X (or strikethrough).',
             '3. List the "Free Men" set and the proposal/response action at each iteration until no free men remain.',
           ],
-        },
-      },
-      {
-        id: 'marriage-slide-ex1',
-        name: 'Lecture 24 Slide Example: Men {Bob, Jim, Tom} & Women {Ann, Lea, Sue}',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 24 Slides 31–44: Men {Bob, Jim, Tom} and Women {Ann, Lea, Sue}. Traces all 6 proposals: Bob→Lea (Accepts), Jim→Lea (Rejects), Jim→Sue (Accepts), Tom→Sue (Rejects), Tom→Lea (Accepts & dumps Bob!), Bob→Ann (Accepts) → {(Bob, Ann), (Jim, Sue), (Tom, Lea)}.',
-        inputSummary: 'Lecture 24 Slides 31–44: {Bob, Jim, Tom} × {Ann, Lea, Sue} → {(Bob,Ann), (Jim,Sue), (Tom,Lea)}',
-        customInputDefaults: {
-          men: 'Bob, Jim, Tom',
-          women: 'Ann, Lea, Sue',
-          menPrefs: 'Bob: Lea, Ann, Sue; Jim: Lea, Sue, Ann; Tom: Sue, Lea, Ann',
-          womenPrefs: 'Ann: Jim, Tom, Bob; Lea: Tom, Bob, Jim; Sue: Jim, Tom, Bob',
         },
       },
       {
@@ -1339,6 +1339,32 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
     ],
     examples: [
       {
+        id: 'bb-slide-knapsack',
+        name: 'Lecture 26 Slides 66–98: 0-1 Knapsack B&B (W = 10, 4 Items → Subset {1, 3}, v = $65)',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 26 Slides 66–98: 4 items (1: w=4,v=$40, r=10; 2: w=7,v=$42, r=6; 3: w=5,v=$25, r=5; 4: w=3,v=$12, r=4) with W = 10. Traces Nodes 0 through 8: Root (ub=100) → Node 1 (w=4,v=40,ub=76) & Node 2 (w=0,v=0,ub=60) → Node 3 (w=11 > 10 Not Feasible) & Node 4 (w=4,v=40,ub=70) → Node 5 (w=9,v=65,ub=69) & Node 6 (w=4,v=40,ub=64) → Node 7 (w=12 > 10 Not Feasible) & Node 8 (w=9,v=65,ub=65, Optimal Subset {1, 3})!',
+        inputSummary: 'Lecture 26 Slides 66–98: Items (4,$40),(7,$42),(5,$25),(3,$12), W=10 → Subset {1,3}, v=$65',
+        customInputDefaults: {
+          problemType: 'knapsack',
+          items: '1:4:40, 2:7:42, 3:5:25, 4:3:12',
+          capacity: '10',
+        },
+      },
+      {
+        id: 'bb-slide-assignment',
+        name: 'Lecture 26 Slides 20–59: Assignment Problem B&B (4 Persons × 4 Jobs → Min Cost = 13)',
+        badge: 'Slide Example',
+        description:
+          'Complete trace of Lecture 26 Slides 20–59: 4 persons {a,b,c,d} and 4 jobs {1,2,3,4} with cost matrix [9,2,7,8; 6,4,3,7; 5,8,1,8; 7,6,9,4]. Root lb = 2+3+1+4 = 10; Level 1 expands a→1 (lb=17), a→2 (lb=12, min!), a→3 (lb=20), a→4 (lb=18); Level 2 from a→2 expands b→1 (lb=13, min!), b→3 (lb=14), b→4 (lb=17); Level 3 from b→1 expands c→3, d→4 (cost=13, Optimal!) and c→4, d→3 (cost=25).',
+        inputSummary: 'Lecture 26 Slides 20–59: 4×4 Cost Matrix → Optimal a→2, b→1, c→3, d→4 (Cost = 13)',
+        customInputDefaults: {
+          problemType: 'assignment',
+          items: '9 2 7 8; 6 4 3 7; 5 8 1 8; 7 6 9 4',
+          capacity: '4',
+        },
+      },
+      {
         id: 'bb-fall2025-cfe-q5b',
         name: 'Fall 2025 Final Exam (CFE Q5b): 0-1 Knapsack B&B (W = 5, 4 Items → Subset {2, 4, 1}, v = $16)',
         badge: 'Past Exam',
@@ -1370,32 +1396,6 @@ export const ALGORITHMS_PART4: AlgorithmMeta[] = [
             'Step 3: If w > W, write w = 6 and X (infeasible). Otherwise compute w, v, and ub.',
             'Step 4: Read the optimal subset from the "With" branches leading to the optimal leaf (v = 16, ub = 16) → {2, 4, 1}.',
           ],
-        },
-      },
-      {
-        id: 'bb-slide-knapsack',
-        name: 'Lecture 26 Slides 66–98: 0-1 Knapsack B&B (W = 10, 4 Items → Subset {1, 3}, v = $65)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 26 Slides 66–98: 4 items (1: w=4,v=$40, r=10; 2: w=7,v=$42, r=6; 3: w=5,v=$25, r=5; 4: w=3,v=$12, r=4) with W = 10. Traces Nodes 0 through 8: Root (ub=100) → Node 1 (w=4,v=40,ub=76) & Node 2 (w=0,v=0,ub=60) → Node 3 (w=11 > 10 Not Feasible) & Node 4 (w=4,v=40,ub=70) → Node 5 (w=9,v=65,ub=69) & Node 6 (w=4,v=40,ub=64) → Node 7 (w=12 > 10 Not Feasible) & Node 8 (w=9,v=65,ub=65, Optimal Subset {1, 3})!',
-        inputSummary: 'Lecture 26 Slides 66–98: Items (4,$40),(7,$42),(5,$25),(3,$12), W=10 → Subset {1,3}, v=$65',
-        customInputDefaults: {
-          problemType: 'knapsack',
-          items: '1:4:40, 2:7:42, 3:5:25, 4:3:12',
-          capacity: '10',
-        },
-      },
-      {
-        id: 'bb-slide-assignment',
-        name: 'Lecture 26 Slides 20–59: Assignment Problem B&B (4 Persons × 4 Jobs → Min Cost = 13)',
-        badge: 'Slide Example',
-        description:
-          'Complete trace of Lecture 26 Slides 20–59: 4 persons {a,b,c,d} and 4 jobs {1,2,3,4} with cost matrix [9,2,7,8; 6,4,3,7; 5,8,1,8; 7,6,9,4]. Root lb = 2+3+1+4 = 10; Level 1 expands a→1 (lb=17), a→2 (lb=12, min!), a→3 (lb=20), a→4 (lb=18); Level 2 from a→2 expands b→1 (lb=13, min!), b→3 (lb=14), b→4 (lb=17); Level 3 from b→1 expands c→3, d→4 (cost=13, Optimal!) and c→4, d→3 (cost=25).',
-        inputSummary: 'Lecture 26 Slides 20–59: 4×4 Cost Matrix → Optimal a→2, b→1, c→3, d→4 (Cost = 13)',
-        customInputDefaults: {
-          problemType: 'assignment',
-          items: '9 2 7 8; 6 4 3 7; 5 8 1 8; 7 6 9 4',
-          capacity: '4',
         },
       },
     ],
