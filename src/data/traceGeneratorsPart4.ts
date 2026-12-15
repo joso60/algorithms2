@@ -2045,37 +2045,184 @@ export function generateBranchAndBoundSteps(
       {
         stepNumber: 1,
         codeLine: 1,
-        title: `Step 1 [Root Lower Bound & Level 1 Branching]: Root lb = ${rootLb}; Expand Best Node a→2 (lb = 12)`,
+        title: `Step 1 [Root Node 0]: Compute Initial Lower Bound lb = ${rowMins.join(' + ')} = ${rootLb}`,
         explanation:
-          'At Root (Node 0), sum the minimum of each row: 2 + 3 + 1 + 4 = 10. Branch for Person a (Row 1): a→1 gives lb = 9+3+1+4 = 17; a→2 gives lb = 2+3+1+6 = 12 (since col 2 is taken, Row 4 min from {1,3,4} is 6); a→3 gives lb = 7+4+5+4 = 20; a→4 gives lb = 8+3+1+6 = 18. Best-First B&B selects Node 2 (a→2, smallest lb = 12)!',
-        formula: 'lb = (cost of assigned rows) + ∑ (min available cost in each unassigned row)',
-        variables: { RootLB: rootLb, BestLevel1Node: 'Node 2 (a→2, lb = 12)' },
+          'At Root (Node 0, Level 0), no job is assigned yet. Sum the minimum cost in each of the 4 rows: 2 (Person a) + 3 (Person b) + 1 (Person c) + 4 (Person d) = 10. Every valid assignment must cost at least 10.',
+        formula: `Root lb = ${rowMins.join(' + ')} = ${rootLb}`,
+        variables: { Node: 'Root (0)', RowMins: rowMins.join(', '), RootLB: rootLb },
         tables: [
           {
-            id: 'assign-matrix',
-            title: 'Assignment Problem Cost Matrix C (4 Persons × 4 Jobs)',
+            id: 'assign-matrix-step1',
+            title: 'Assignment Cost Matrix C — Row Minimums (Root lb = 10)',
             rowHeaders: ['Person a', 'Person b', 'Person c', 'Person d'],
             colHeaders: ['Job 1', 'Job 2', 'Job 3', 'Job 4', 'Row Min'],
             rows: costMatrix.map((r, i) => [
-              ...r.map((val, j) => cell(val, (i === 0 && j === 1) || (i === 1 && j === 0) || (i === 2 && j === 2) || (i === 3 && j === 3) ? 'match' : 'default')),
-              cell(rowMins[i], 'computed'),
+              ...r.map((val) => cell(val, val === rowMins[i] ? 'computed' : 'default')),
+              cell(rowMins[i], 'match'),
             ]),
           },
         ],
         stateSpaceTreeView: {
-          title: 'Assignment Problem Best-First Branch & Bound Tree (Lecture 26 Slides 20–45)',
-          subtitle: 'Level 0 and Level 1 nodes (selecting minimum lb = 12 at Node 2)',
+          title: 'Assignment Problem Best-First B&B Tree (Lecture 26 Slides 20–59)',
+          subtitle: 'Step 1: Root Node 0 initialized with lb = 10',
           mode: 'branch-and-bound',
-          nodes: nodes.slice(0, 5),
-          liveNodesLabel: 'Live Nodes: Node 1 (lb=17), Node 2 (lb=12 ★), Node 3 (lb=20), Node 4 (lb=18)',
+          nodes: nodes.slice(0, 1),
+          liveNodesLabel: 'Live Nodes: Node 0 (lb = 10)',
         },
       },
       {
         stepNumber: 2,
-        codeLine: 3,
-        title: 'Step 2 [Level 2 & Level 3 Expansion]: Expand Node 2 (a→2) → Node 5 (b→1, lb = 13) → Optimal Leaf Node 8 (Cost = 13)!',
+        codeLine: 2,
+        title: 'Step 2 [Level 1 — Branch Person a]: Compute lb for a→1 (17), a→2 (12), a→3 (20), a→4 (18)',
         explanation:
-          'From Node 2 (a→2), assign Person b to remaining jobs {1, 3, 4}: b→1 (Node 5) has lb = 2+6+1+4 = 13; b→3 (Node 6) has lb = 2+3+5+4 = 14; b→4 (Node 7) has lb = 2+7+1+7 = 17. Expand best live node Node 5 (lb = 13): leaf Node 8 (c→3, d→4) has exact cost 2+6+1+4 = 13, while Node 9 (c→4, d→3) has cost 25. Since all other live nodes have lb ≥ 14 > 13, Node 8 is GLOBALLY OPTIMAL!',
+          'Generate all 4 children of Root (Person a): a→1 gives lb = 9+3+1+4 = 17; a→2 takes Col 2 so Row 4 min from {1,3,4} is 6 → lb = 2+3+1+6 = 12; a→3 gives lb = 7+4+5+4 = 20; a→4 gives lb = 8+3+1+6 = 18.',
+        formula: 'lb(a→1)=17  |  lb(a→2)=12 (min!)  |  lb(a→3)=20  |  lb(a→4)=18',
+        variables: { Level: 1, Person: 'a', MinLB: '12 (Node 2: a→2)' },
+        tables: [
+          {
+            id: 'assign-level1-table',
+            title: 'Level 1 Lower Bounds (Assigning Person a to Jobs 1..4)',
+            colHeaders: ['Node', 'Assignment', 'Remaining Row Mins', 'Lower Bound lb'],
+            rows: [
+              [cell('Node 1', 'default'), cell('a → Job 1 (9)', 'default'), cell('3 + 1 + 4', 'default'), cell(17, 'computed')],
+              [cell('Node 2', 'match'), cell('a → Job 2 (2)', 'match'), cell('3 + 1 + 6 (Col 2 used)', 'match'), cell(12, 'path')],
+              [cell('Node 3', 'default'), cell('a → Job 3 (7)', 'default'), cell('4 + 5 + 4 (Col 3 used)', 'default'), cell(20, 'computed')],
+              [cell('Node 4', 'default'), cell('a → Job 4 (8)', 'default'), cell('3 + 1 + 6 (Col 4 used)', 'default'), cell(18, 'computed')],
+            ],
+          },
+        ],
+        stateSpaceTreeView: {
+          title: 'Assignment Problem Best-First B&B Tree — Level 1',
+          subtitle: 'All 4 choices for Person a generated',
+          mode: 'branch-and-bound',
+          nodes: nodes.slice(0, 5),
+          liveNodesLabel: 'Live Nodes: Node 1 (17), Node 2 (12 ★), Node 3 (20), Node 4 (18)',
+        },
+      },
+      {
+        stepNumber: 3,
+        codeLine: 4,
+        title: 'Step 3 [Best-First Selection]: Pick Node 2 (a→2, Smallest lb = 12) to Expand Next',
+        explanation:
+          'Among live nodes {17, 12, 20, 18}, Node 2 (a → Job 2) has the smallest lower bound lb = 12, so Best-First B&B expands Node 2 next.',
+        formula: 'Selected Best Live Node = Node 2 (a → Job 2, lb = 12)',
+        variables: { BestLiveNode: 'Node 2 (a→2)', lb: 12 },
+        tables: [
+          {
+            id: 'assign-matrix-step3',
+            title: 'Cost Matrix After Fixing a → Job 2 (Col 2 Crossed Out)',
+            rowHeaders: ['Person a', 'Person b', 'Person c', 'Person d'],
+            colHeaders: ['Job 1', 'Job 2', 'Job 3', 'Job 4'],
+            rows: costMatrix.map((r, i) =>
+              r.map((val, j) => {
+                if (i === 0 && j === 1) return cell(val, 'match');
+                if (i === 0 || j === 1) return cell(val, 'mismatch');
+                return cell(val, 'default');
+              })
+            ),
+          },
+        ],
+        stateSpaceTreeView: {
+          title: 'Assignment Problem Best-First B&B Tree — Selecting Node 2',
+          subtitle: 'Node 2 (lb = 12) is the most promising live node',
+          mode: 'branch-and-bound',
+          nodes: nodes.slice(0, 5),
+          liveNodesLabel: 'Expanding Node 2 (lb = 12) | Other Live: Node 1 (17), Node 3 (20), Node 4 (18)',
+        },
+      },
+      {
+        stepNumber: 4,
+        codeLine: 2,
+        title: 'Step 4 [Level 2 — Branch Person b from Node 2]: b→1 (13), b→3 (14), b→4 (17)',
+        explanation:
+          'From Node 2 (a→2), Job 2 is taken, so Person b can take Job 1, 3, or 4: b→1 (Node 5) has lb = 2+6+1+4 = 13; b→3 (Node 6) has lb = 2+3+5+4 = 14; b→4 (Node 7) has lb = 2+7+1+7 = 17.',
+        formula: 'lb(b→1)=13 (min!)  |  lb(b→3)=14  |  lb(b→4)=17',
+        variables: { Level: 2, Person: 'b', MinLB: '13 (Node 5: a→2, b→1)' },
+        tables: [
+          {
+            id: 'assign-level2-table',
+            title: 'Level 2 Lower Bounds (From Node 2: a → Job 2)',
+            colHeaders: ['Node', 'Partial Assignment', 'Remaining Row Mins (c, d)', 'Lower Bound lb'],
+            rows: [
+              [cell('Node 5', 'match'), cell('a → 2 (2), b → 1 (6)', 'match'), cell('1 + 4', 'match'), cell(13, 'path')],
+              [cell('Node 6', 'default'), cell('a → 2 (2), b → 3 (3)', 'default'), cell('5 + 4', 'default'), cell(14, 'computed')],
+              [cell('Node 7', 'default'), cell('a → 2 (2), b → 4 (7)', 'default'), cell('1 + 7', 'default'), cell(17, 'computed')],
+            ],
+          },
+        ],
+        stateSpaceTreeView: {
+          title: 'Assignment Problem Best-First B&B Tree — Level 2',
+          subtitle: 'Children of Node 2 generated: Nodes 5 (lb=13), 6 (lb=14), 7 (lb=17)',
+          mode: 'branch-and-bound',
+          nodes: nodes.slice(0, 8),
+          liveNodesLabel: 'Live Nodes: Node 5 (13 ★), Node 6 (14), Node 7 (17), Node 1 (17), Node 4 (18), Node 3 (20)',
+        },
+      },
+      {
+        stepNumber: 5,
+        codeLine: 4,
+        title: 'Step 5 [Best-First Selection]: Pick Node 5 (a→2, b→1, Smallest lb = 13)',
+        explanation:
+          'Compare all live nodes {13, 14, 17, 17, 18, 20}. Node 5 (a→2, b→1) has the smallest lower bound lb = 13, so expand Node 5 next.',
+        formula: 'Selected Best Live Node = Node 5 (a→2, b→1, lb = 13)',
+        variables: { BestLiveNode: 'Node 5 (a→2, b→1)', lb: 13 },
+        tables: [
+          {
+            id: 'assign-matrix-step5',
+            title: 'Cost Matrix After Fixing a → Job 2 and b → Job 1',
+            rowHeaders: ['Person a', 'Person b', 'Person c', 'Person d'],
+            colHeaders: ['Job 1', 'Job 2', 'Job 3', 'Job 4'],
+            rows: costMatrix.map((r, i) =>
+              r.map((val, j) => {
+                if ((i === 0 && j === 1) || (i === 1 && j === 0)) return cell(val, 'match');
+                if (i <= 1 || j <= 1) return cell(val, 'mismatch');
+                return cell(val, 'active');
+              })
+            ),
+          },
+        ],
+        stateSpaceTreeView: {
+          title: 'Assignment Problem Best-First B&B Tree — Selecting Node 5',
+          subtitle: 'Only Jobs 3 & 4 remain for Persons c & d',
+          mode: 'branch-and-bound',
+          nodes: nodes.slice(0, 8),
+          liveNodesLabel: 'Expanding Node 5 (lb = 13) | Next best live: Node 6 (14)',
+        },
+      },
+      {
+        stepNumber: 6,
+        codeLine: 4,
+        title: 'Step 6 [Level 3 — Complete Leaves]: Node 8 (c→3, d→4: Cost = 13) vs. Node 9 (c→4, d→3: Cost = 25)',
+        explanation:
+          'From Node 5, there are only 2 ways to assign remaining Jobs {3, 4} to Persons {c, d}: Node 8 (c→3, d→4) gives exact cost 2+6+1+4 = 13; Node 9 (c→4, d→3) gives exact cost 2+6+8+9 = 25 (pruned!).',
+        formula: 'Node 8 Cost = 2 + 6 + 1 + 4 = 13   |   Node 9 Cost = 2 + 6 + 8 + 9 = 25',
+        variables: { Node8Cost: 13, Node9Cost: 25 },
+        tables: [
+          {
+            id: 'assign-leaves-table',
+            title: 'Level 3 Complete Assignment Leaves from Node 5',
+            colHeaders: ['Leaf Node', 'Complete Assignment', 'Exact Total Cost', 'Outcome'],
+            rows: [
+              [cell('Node 8', 'path'), cell('a→2, b→1, c→3, d→4', 'path'), cell('2 + 6 + 1 + 4 = 13', 'path'), cell('✓ Best Feasible Solution (13)', 'match')],
+              [cell('Node 9', 'mismatch'), cell('a→2, b→1, c→4, d→3', 'mismatch'), cell('2 + 6 + 8 + 9 = 25', 'mismatch'), cell('× Pruned (25 > 13)', 'mismatch')],
+            ],
+          },
+        ],
+        stateSpaceTreeView: {
+          title: 'Assignment Problem Best-First B&B Tree — Leaves 8 & 9',
+          subtitle: 'Node 8 achieves exact total cost = 13',
+          mode: 'branch-and-bound',
+          nodes,
+          liveNodesLabel: 'Best Solution So Far = 13 (Node 8) | Remaining Live Nodes: lb = 14, 17, 17, 18, 20',
+          bestSolutionLabel: 'Best Solution: a→2, b→1, c→3, d→4 (Cost = 13)',
+        },
+      },
+      {
+        stepNumber: 7,
+        codeLine: 4,
+        title: 'Step 7 [Termination & Optimality Proof]: Cost 13 ≤ All Live Bounds (14, 17, 18, 20) → STOP!',
+        explanation:
+          'Because Node 8 has exact cost 13 and EVERY other unexpanded live node has lb ≥ 14 > 13 (Node 6: 14, Node 7: 17, Node 1: 17, Node 4: 18, Node 3: 20), no better solution can exist anywhere in the tree. Optimal Assignment: a→2, b→1, c→3, d→4 with Minimum Cost = 13!',
         formula: 'Optimal Assignment: a → Job 2 (2), b → Job 1 (6), c → Job 3 (1), d → Job 4 (4)  ⇒  Min Cost = 13',
         variables: { OptimalAssignment: 'a→2, b→1, c→3, d→4', MinTotalCost: 13 },
         tables: [
@@ -2088,7 +2235,7 @@ export function generateBranchAndBoundSteps(
               [cell('Node 2', 'active'), cell('a → 2', 'computed'), cell('lb = 2+3+1+6 = 12', 'match'), cell('Best Level 1 → Expanded', 'match')],
               [cell('Node 5', 'active'), cell('a → 2, b → 1', 'computed'), cell('lb = 2+6+1+4 = 13', 'match'), cell('Best Level 2 → Expanded', 'match')],
               [cell('Node 8 (Leaf)', 'path'), cell('a → 2, b → 1, c → 3, d → 4', 'path'), cell('Cost = 13', 'path', undefined, undefined, 'bb-assign-opt', 13), cell('✓ OPTIMAL SOLUTION!', 'path')],
-              [cell('Nodes 1,3,4,6,7', 'mismatch'), cell('Other branches', 'default'), cell('lb ∈ {14, 17, 18, 20} > 13', 'mismatch'), cell('Pruned (Inferior lb)', 'mismatch')],
+              [cell('Nodes 1,3,4,6,7,9', 'mismatch'), cell('Other branches', 'default'), cell('lb / cost ∈ {14, 17, 18, 20, 25} > 13', 'mismatch'), cell('Pruned (Inferior Bound)', 'mismatch')],
             ],
           },
         ],
