@@ -354,19 +354,18 @@ export function generateGreedyChangeMakingSteps(
   const steps: TraceStep[] = [];
   let stepNum = 1;
 
-  // Step 1: Sort Coins & Show DP Optimal Baseline
+  // Step 1: Sort Coins in Decreasing Order
   steps.push({
     stepNumber: stepNum++,
     codeLine: 2,
     title: `Step 1: Sort Coins in Decreasing Order (${sortedDesc.join(' > ')})`,
-    explanation: `To make change for target amount N = ${N}, GreedyAlgorithm(${N}) first sorts the coin denominations in decreasing order: ${sortedDesc
+    explanation: `To make change for target N = ${N}, GreedyAlgorithm(${N}) first sorts the coin denominations in decreasing order: ${sortedDesc
       .map((d, idx) => `d_${idx + 1} = ${d}`)
-      .join(', ')}. Below we also display the Dynamic Programming reference table showing that the true minimum number of coins for N = ${N} is ${dpF[N]} ({${dpCoins.join(', ')}}).`,
+      .join(', ')}.`,
     formula: `Sorted Coins: ${sortedDesc.join(' > ')}   |   Target N = ${N}`,
     variables: {
       N,
       'Sorted Coins': `[${sortedDesc.join(', ')}]`,
-      'DP Optimal Coins': `${dpF[N]} ({${dpCoins.join(', ')}})`,
     },
     tables: [
       {
@@ -382,7 +381,6 @@ export function generateGreedyChangeMakingSteps(
           })),
         ],
       },
-      ...buildDPReferenceTables(false),
     ],
   });
 
@@ -391,7 +389,7 @@ export function generateGreedyChangeMakingSteps(
     stepNumber: stepNum++,
     codeLine: 5,
     title: `Step 2: Initialize S ← ∅, Change ← 0, i ← 1 (d₁ = ${sortedDesc[0]})`,
-    explanation: `Initialize the selected coin multiset S = ∅, current accumulated Change = 0, and coin pointer i = 1 (pointing to the largest coin d₁ = ${sortedDesc[0]}).`,
+    explanation: `Initialize S = ∅, Change = 0, and coin pointer i = 1 (largest coin d₁ = ${sortedDesc[0]}).`,
     formula: `S = ∅,  Change = 0,  i = 1 (d₁ = ${sortedDesc[0]})`,
     variables: {
       N,
@@ -414,7 +412,6 @@ export function generateGreedyChangeMakingSteps(
           })),
         ],
       },
-      ...buildDPReferenceTables(false),
     ],
   });
 
@@ -509,29 +506,22 @@ export function generateGreedyChangeMakingSteps(
         },
         {
           id: 'greedy-step-log',
-          title: `Step-by-Step Greedy Trace Table (Lecture 15 Slides 26–31 & 37–39)`,
-          subtitle: `Tracks Change, i, Feasibility Test (Change + dᵢ ≤ ${N}), and Selected Set S`,
+          title: `Step-by-Step Greedy Trace Table (Lecture 15 Format)`,
+          subtitle: `Check Change + dᵢ ≤ ${N}; add dᵢ to S if feasible, else advance i ← i + 1`,
           colHeaders: [
-            'Iter #',
-            'Change (Before)',
-            'Pointer i (Coin dᵢ)',
-            'Check: Change + dᵢ ≤ N',
-            'Greedy Decision',
+            'Iter',
+            'i (dᵢ)',
+            `Change + dᵢ ≤ ${N}?`,
             'Change (After)',
-            'Solution Set S',
+            'Selected Set S',
           ],
           rows: snapshotLogs.map((entry, idx) => {
             const isLast = idx === snapshotLogs.length - 1;
             return [
               { value: entry.iter, state: isLast ? 'active' : 'computed' },
-              { value: entry.changeBefore, state: 'default' },
-              { value: `i = ${entry.i} (d_${entry.i} = ${entry.di})`, state: isLast ? 'compare' : 'default' },
+              { value: `i=${entry.i} (${entry.di})`, state: isLast ? 'compare' : 'default' },
               {
-                value: `${entry.changeBefore} + ${entry.di} = ${entry.sum} ${entry.feasible ? `≤ ${N}` : `> ${N}`}`,
-                state: entry.feasible ? 'match' : 'mismatch',
-              },
-              {
-                value: entry.action,
+                value: `${entry.changeBefore} + ${entry.di} = ${entry.sum} ${entry.feasible ? `≤ ${N} ✓` : `> ${N} ✗ (i←${entry.i + 1})`}`,
                 state: entry.feasible ? 'match' : 'mismatch',
               },
               {
@@ -541,13 +531,12 @@ export function generateGreedyChangeMakingSteps(
                 expectedValue: entry.changeAfter,
                 mistakeExplanation: entry.feasible
                   ? `Since ${entry.changeBefore} + ${entry.di} ≤ ${N}, Change increases to ${entry.changeAfter}.`
-                  : `Since ${entry.changeBefore} + ${entry.di} > ${N}, coin ${entry.di} is rejected and Change stays ${entry.changeAfter}.`,
+                  : `Since ${entry.changeBefore} + ${entry.di} > ${N}, coin ${entry.di} is skipped and Change stays ${entry.changeAfter}.`,
               },
               { value: entry.setAfter, state: isLast && entry.changeAfter === N ? 'path' : 'computed' },
             ];
           }),
         },
-        ...buildDPReferenceTables(change === N),
       ],
     });
   }
