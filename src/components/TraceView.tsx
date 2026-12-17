@@ -77,6 +77,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   const [examSheetTheme, setExamSheetTheme] = useState<'paper' | 'dark'>('paper');
   const [revealedConceptual, setRevealedConceptual] = useState<Record<string, boolean>>({});
   const [revealedTextExercises, setRevealedTextExercises] = useState<Record<string, boolean>>({});
+  const [hideDetails, setHideDetails] = useState<boolean>(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const isDarkSheet = examSheetTheme === 'dark';
 
@@ -99,6 +100,61 @@ export const TraceView: React.FC<TraceViewProps> = ({
     showGoodSuffixTrace &&
     algorithm.id === 'boyer-moore' &&
     subTraceM > 1;
+
+  // Universal mobile tap handler: Left half -> Prev Step, Right half -> Next Step (works on ALL traces)
+  const handleUniversalTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 1) {
+      touchStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+      };
+    }
+  };
+
+  const handleUniversalTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartRef.current && e.changedTouches.length === 1) {
+      const dx = Math.abs(e.changedTouches[0].clientX - touchStartRef.current.x);
+      const dy = Math.abs(e.changedTouches[0].clientY - touchStartRef.current.y);
+      if (dx > 12 || dy > 12) {
+        touchStartRef.current = null;
+      }
+    }
+  };
+
+  const handleUniversalMobileTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window === 'undefined') return;
+    if (touchStartRef.current === null && window.matchMedia?.('(pointer: coarse)').matches) {
+      return;
+    }
+    touchStartRef.current = null;
+
+    const isMobileOrTouch =
+      window.innerWidth < 1024 || window.matchMedia('(pointer: coarse)').matches;
+    if (!isMobileOrTouch || practiceMode) return;
+    if (window.getSelection()?.toString()) return;
+
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl?.closest(
+        'button, a, input, select, textarea, summary, label, [role="button"], [data-no-tap-next]'
+      )
+    ) {
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    const isNext = relX >= rect.width / 2;
+
+    setIsPlaying(false);
+    if (isBadSymbolTraceActive) {
+      setBadSymbolStepIdx((p) => (isNext ? Math.min(subTraceM, p + 1) : Math.max(0, p - 1)));
+    } else if (isGoodSuffixTraceActive) {
+      setGoodSuffixK((p) => (isNext ? Math.min(subTraceM - 1, p + 1) : Math.max(1, p - 1)));
+    } else {
+      setCurrentStepIdx((p) => (isNext ? Math.min(steps.length - 1, p + 1) : Math.max(0, p - 1)));
+    }
+  };
 
   // Reset playback and practice state when algorithm or example changes
   useEffect(() => {
@@ -5075,37 +5131,6 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
   const renderFloydWarshallExamPaperSolution = () => {
     const maxStep = showAllExamSteps ? steps.length - 1 : safeStepIdx;
-
-    const handleMobileSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-      if (e.touches.length === 1) {
-        touchStartRef.current = {
-          x: e.touches[0].clientX,
-          y: e.touches[0].clientY,
-        };
-      }
-    };
-
-    const handleMobileSheetClick = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (typeof window === 'undefined') return;
-      const isMobileOrTouch =
-        window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
-      if (!isMobileOrTouch || practiceMode || showAllExamSteps || safeStepIdx >= steps.length - 1) {
-        return;
-      }
-      if (window.getSelection()?.toString()) return;
-
-      const targetEl = e.target as HTMLElement | null;
-      if (
-        targetEl?.closest(
-          'button, a, input, select, textarea, summary, label, [role="button"], [data-no-tap-next]'
-        )
-      ) {
-        return;
-      }
-
-      setIsPlaying(false);
-      setCurrentStepIdx((p) => Math.min(steps.length - 1, p + 1));
-    };
     const revealedSteps = steps.slice(0, maxStep + 1);
 
     return (
@@ -8033,37 +8058,6 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
     const maxStep = showAllExamSteps ? steps.length - 1 : safeStepIdx;
 
-    const handleMobileSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-      if (e.touches.length === 1) {
-        touchStartRef.current = {
-          x: e.touches[0].clientX,
-          y: e.touches[0].clientY,
-        };
-      }
-    };
-
-    const handleMobileSheetClick = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (typeof window === 'undefined') return;
-      const isMobileOrTouch =
-        window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
-      if (!isMobileOrTouch || practiceMode || showAllExamSteps || safeStepIdx >= steps.length - 1) {
-        return;
-      }
-      if (window.getSelection()?.toString()) return;
-
-      const targetEl = e.target as HTMLElement | null;
-      if (
-        targetEl?.closest(
-          'button, a, input, select, textarea, summary, label, [role="button"], [data-no-tap-next]'
-        )
-      ) {
-        return;
-      }
-
-      setIsPlaying(false);
-      setCurrentStepIdx((p) => Math.min(steps.length - 1, p + 1));
-    };
-
     return (
       <div className={`rounded-2xl border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-slate-400 bg-white text-black'} shadow-2xl overflow-hidden`}>
         {/* Top Exam Sheet Control Ribbon */}
@@ -8135,22 +8129,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
         {/* Main Exam Sheet Body */}
         <div
           className="p-3 sm:p-5 lg:p-6 space-y-6"
-          onTouchStart={handleMobileSheetTouchStart}
-          onTouchEnd={(e) => {
-            if (touchStartRef.current && e.changedTouches.length === 1) {
-              const dx = Math.abs(e.changedTouches[0].clientX - touchStartRef.current.x);
-              const dy = Math.abs(e.changedTouches[0].clientY - touchStartRef.current.y);
-              if (dx > 12 || dy > 12) {
-                touchStartRef.current = null;
-              }
-            }
-          }}
+          onTouchStart={handleUniversalTouchStart}
+          onTouchEnd={handleUniversalTouchEnd}
           onClick={(e) => {
-            if (touchStartRef.current === null && window.matchMedia?.('(pointer: coarse)').matches) {
-              return;
+            if (!showAllExamSteps) {
+              handleUniversalMobileTap(e);
             }
-            touchStartRef.current = null;
-            handleMobileSheetClick(e);
           }}
         >
           {/* 1. Official KAU Question Header & Problem Statement */}
@@ -8273,11 +8257,6 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   Next Step ▶
                 </button>
               </div>
-              {safeStepIdx < steps.length - 1 && !showAllExamSteps && (
-                <div className="w-full sm:hidden text-center font-mono text-[10px] font-semibold opacity-75">
-                  Tip: Tap anywhere on the exam sheet for Next Step ▶
-                </div>
-              )}
             </div>
           </div>
 
@@ -8344,7 +8323,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 </div>
               )}
 
-              {/* Progressive Step-by-Step Calculations Written on the Exam Paper (Vertical Page-by-Page Stack) */}
+              {/* Progressive Step-by-Step Calculations Written on the Exam Paper (Hidden in Hide Details mode unless cumulative vertical trace) */}
+              {(!hideDetails || Boolean(activeExample?.examSimulation?.cumulativeVerticalTrace)) && (
               <div className={`border-t-2 ${isDarkSheet ? 'border-slate-800' : 'border-slate-300'} pt-4 space-y-2.5`}>
                 <div className={`font-serif text-sm font-bold underline ${isDarkSheet ? 'text-white' : 'text-black'}`}>
                   Calculations &amp; Step-by-Step Trace (Steps 1 to {maxStep + 1}):
@@ -8389,6 +8369,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   })}
                 </div>
               </div>
+              )}
             </div>
           )}
 
@@ -8874,8 +8855,21 @@ export const TraceView: React.FC<TraceViewProps> = ({
           )}
         </div>
 
-        {/* Speed Control */}
-        <div className="flex items-center gap-2">
+        {/* Speed Control & Hide Details Focus Mode Toggle */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHideDetails((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+              hideDetails
+                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
+            }`}
+            title="Hide extra narration & clutter — keep only the exam formula/algorithm and core trace"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>{hideDetails ? 'Show Details' : 'Hide Details'}</span>
+          </button>
           <span className="text-xs text-slate-400">Speed:</span>
           {[
             { label: '0.5×', ms: 1500 },
@@ -8896,6 +8890,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Mobile Touch Navigation Hint (Left = Prev, Right = Next — Active on ALL traces) */}
+      <div className="lg:hidden flex items-center justify-between rounded-lg border border-indigo-500/30 bg-indigo-950/30 px-3 py-1.5 font-mono text-[11px] text-indigo-200">
+        <span>← Tap Left Half: Prev Step</span>
+        <span>Tap Right Half: Next Step →</span>
       </div>
 
       {/* ==================================================================== */}
@@ -8922,22 +8922,27 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
           {/* Main Split View: Left = Live Explanation + Data Structures, Right = Synchronized Slide Pseudocode */}
           {currentStep && (
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div
+              className="grid grid-cols-1 gap-5 xl:grid-cols-12"
+              onTouchStart={handleUniversalTouchStart}
+              onTouchEnd={handleUniversalTouchEnd}
+              onClick={handleUniversalMobileTap}
+            >
               {/* Left 8 Columns: Narration + Tables/Visuals */}
               <div className="space-y-5 xl:col-span-8">
                 {/* OBST Step-by-Step Tree Construction View (Root Matrix + Binary Tree + Integrated Color Legend FIRST at the top) */}
                 {currentStep.obstTreeView && renderOBSTTreeConstructionView(currentStep.obstTreeView)}
 
-                {/* Live Step Explanation Card (Rendered below the OBST tree diagram during tree construction, or at top for regular table steps) */}
+                {/* Live Step Explanation Card (Compact in Hide Details mode) */}
                 <div className="rounded-xl border border-indigo-500/30 bg-slate-900/95 p-4 shadow-md">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className={`${hideDetails ? 'mb-1' : 'mb-2'} flex flex-wrap items-center justify-between gap-2`}>
                     <div className="flex items-center gap-2">
                       <span className="rounded-md bg-indigo-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
                         STEP {currentStep.stepNumber}
                       </span>
-                      <h3 className="text-base font-bold text-white">{currentStep.title}</h3>
+                      <h3 className="text-sm sm:text-base font-bold text-white">{currentStep.title}</h3>
                     </div>
-                    {currentStep.variables && (
+                    {!hideDetails && currentStep.variables && (
                       <div className="flex flex-wrap gap-1.5">
                         {Object.entries(currentStep.variables).map(([k, v]) => (
                           <span
@@ -8951,19 +8956,21 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     )}
                   </div>
 
-                  <p className="text-sm leading-relaxed text-slate-200">
-                    {currentStep.explanation}
-                  </p>
+                  {!hideDetails && (
+                    <p className="text-sm leading-relaxed text-slate-200">
+                      {currentStep.explanation}
+                    </p>
+                  )}
 
                   {currentStep.formula && (
-                    <div className="mt-3 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2 font-mono text-xs text-emerald-300">
-                      <span className="mr-2 font-semibold uppercase text-slate-400">Formula Evaluation:</span>
+                    <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2 font-mono text-xs text-emerald-300">
+                      <span className="mr-2 font-semibold uppercase text-slate-400">Formula:</span>
                       {currentStep.formula}
                     </div>
                   )}
 
                   {currentStep.outputString && (
-                    <div className="mt-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs font-bold text-emerald-200">
+                    <div className="mt-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs font-bold text-emerald-200">
                       {currentStep.outputString}
                     </div>
                   )}
@@ -8973,7 +8980,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 {currentStep.stringView && renderStringAlignment(currentStep.stringView)}
 
                 {/* OBST Quick Jump to Tree Construction Phase */}
-                {algorithm.id === 'obst' && !currentStep.obstTreeView && (
+                {!hideDetails && algorithm.id === 'obst' && !currentStep.obstTreeView && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#7c6df2]/40 bg-[#7c6df2]/10 px-4 py-3">
                     <div className="text-xs text-slate-200">
                       <strong className="text-[#c4b5fd]">Phase 1 (Diagonal Table Filling):</strong> Fill Cost Table <code>C</code> and Root Table <code>R</code>, or jump directly to <strong>Phase 2 (Step-by-Step Tree Construction from Root Table R)</strong>.
@@ -9063,7 +9070,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     </div>
                   </div>
 
-                  {algorithm.secondaryPseudocodeTitle && algorithm.secondaryPseudocodeLines && (
+                  {!hideDetails && algorithm.secondaryPseudocodeTitle && algorithm.secondaryPseudocodeLines && (
                     <div className="rounded-xl border border-slate-800 bg-slate-900/95 p-4 shadow-sm">
                       <div className="mb-3 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                         <Terminal className="h-4 w-4 text-emerald-400" />
@@ -9094,7 +9101,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
       )}
 
       {/* Lecture Slide Conceptual & Code Exercises (Click-to-Reveal) */}
-      {algorithm.slideTextExercises && algorithm.slideTextExercises.length > 0 && (
+      {!hideDetails && algorithm.slideTextExercises && algorithm.slideTextExercises.length > 0 && (
         <div className="rounded-xl border border-cyan-500/35 bg-slate-900/90 p-5 space-y-4 shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2">

@@ -597,6 +597,7 @@ for k ← ${lo} to ${safeHi} do
 };
 
 export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
+  const [activeSection, setActiveSection] = useState<'cheatsheet' | 'examples' | 'questions'>('cheatsheet');
   const [selectedExampleId, setSelectedExampleId] = useState<string>(SIMPLE_SOLVED_EXAMPLES[0].id);
   const [examFilter, setExamFilter] = useState<'all' | 'A' | 'M' | 'F' | 'S'>('all');
   const [revealedStepsById, setRevealedStepsById] = useState<Record<string, number>>({});
@@ -637,18 +638,41 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
               Complexity Analysis Guide
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-4xl">
-              Find the basic operation, set up the summation, solve it, state Θ.
+              Find the basic operation, set up the summation, solve it, state Θ. Choose a focused tab below.
             </p>
-            <div className="pt-1.5">
+            <div className="pt-2 flex flex-wrap items-center gap-2 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800 w-fit">
               <button
                 type="button"
-                onClick={() => {
-                  document.getElementById('analyze-questions-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/30 px-4 py-2 text-xs font-mono font-bold text-amber-200 shadow-sm transition cursor-pointer"
+                onClick={() => setActiveSection('cheatsheet')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-mono font-bold transition cursor-pointer ${
+                  activeSection === 'cheatsheet'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                }`}
               >
-                <span>Jump to Questions ({ALL_COMPLEXITY_QUESTIONS.length})</span>
-                <span aria-hidden="true">↓</span>
+                <span>📐 Cheat Sheet &amp; Laws</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection('examples')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-mono font-bold transition cursor-pointer ${
+                  activeSection === 'examples'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                }`}
+              >
+                <span>💡 Worked Examples ({SIMPLE_SOLVED_EXAMPLES.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection('questions')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-mono font-bold transition cursor-pointer ${
+                  activeSection === 'questions'
+                    ? 'bg-amber-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                }`}
+              >
+                <span>📝 Exam &amp; Assignment Qs ({ALL_COMPLEXITY_QUESTIONS.length})</span>
               </button>
             </div>
           </div>
@@ -669,6 +693,7 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
       </div>
 
       {/* SECTION 1: Quick Summary of Analysis Rules & Summation Laws (From Lecture Slides 01 & 02) */}
+      {activeSection === 'cheatsheet' && (
       <div className="rounded-2xl border border-indigo-500/30 bg-slate-900/90 p-5 sm:p-6 space-y-5 shadow-lg">
         <div className="border-b border-slate-800 pb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -835,8 +860,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
           </div>
         </div>
       </div>
+      )}
 
       {/* SECTION 2: Simple Solved Examples (Matching Slide Review Questions & Past Exams) */}
+      {activeSection === 'examples' && (
       <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/90 p-5 sm:p-6 space-y-5 shadow-lg">
         <div className="border-b border-slate-800 pb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -929,8 +956,10 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
           </div>
         </div>
       </div>
+      )}
 
       {/* SECTION 3: Official Past Midterm (M) & Final (F) Exam Complexity & Loop Summation Archive */}
+      {activeSection === 'questions' && (
       <div id="analyze-questions-section" className="rounded-2xl border-2 border-amber-500/35 bg-slate-900/95 p-5 sm:p-6 space-y-5 shadow-xl scroll-mt-20">
         <div className="space-y-4 border-b border-slate-800 pb-4">
           <div>
@@ -1206,6 +1235,7 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 };

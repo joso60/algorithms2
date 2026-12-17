@@ -125,11 +125,10 @@ export const MIDTERM_EXAM_FREQUENCY: Record<
     papers: ['Spring 2021 MidTerm Q3', 'Fall 2025 MidTerm Q4'],
   },
   obst: {
-    count: 4,
+    count: 3,
     papers: [
       'Summer 2018 MidTerm Q5',
-      'Fall 2020 MidTerm Q3',
-      'Fall 2020 MidTerm Q4 (Form B)',
+      'Fall 2020 MidTerm Q3 & Q4 (Form B)',
       'Fall 2025 MidTerm Q6',
     ],
   },
@@ -138,11 +137,10 @@ export const MIDTERM_EXAM_FREQUENCY: Record<
     papers: [],
   },
   floyd: {
-    count: 4,
+    count: 3,
     papers: [
       'Summer 2018 MidTerm Q4',
-      'Fall 2020 MidTerm Q1',
-      'Fall 2020 MidTerm Q1 (Form B)',
+      'Fall 2020 MidTerm Q1 (Form A & B)',
       'Fall 2025 MidTerm Q7',
     ],
   },

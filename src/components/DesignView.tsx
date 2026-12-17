@@ -1397,6 +1397,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
   // but allow the user to freely switch between the 6 Core Course Paradigms!
   const [selectedParadigm, setSelectedParadigm] = useState<ModuleCategory>(algorithm.category);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [activeSection, setActiveSection] = useState<'blueprint' | 'questions'>('blueprint');
   const [examFilter, setExamFilter] = useState<'all' | 'A' | 'M' | 'F' | 'S' | 'paradigm'>('all');
   const [revealedStepsById, setRevealedStepsById] = useState<Record<string, number>>({});
 
@@ -1466,22 +1467,38 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
               Design Playbook
             </h2>
             <p className="text-xs text-slate-300 mt-0.5">
-              Pick a paradigm for its 4-step blueprint, then practice on {PAST_EXAM_DESIGN_QUESTIONS.length} past-exam design questions.
+              Switch cleanly between the 6 Design Blueprints and the Exam &amp; Assignment Questions archive.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              document.getElementById('design-questions-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="inline-flex items-center gap-2 self-start md:self-center rounded-xl border border-emerald-400/60 bg-emerald-500/20 hover:bg-emerald-500/30 px-4 py-2 text-xs font-mono font-bold text-emerald-200 shadow-sm transition cursor-pointer shrink-0"
-          >
-            <span>Jump to Questions ({ALL_DESIGN_QUESTIONS.length})</span>
-            <span aria-hidden="true">↓</span>
-          </button>
+          {/* Clean Focused Section Tabs */}
+          <div className="flex flex-wrap items-center gap-2 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800 self-start md:self-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveSection('blueprint')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-mono font-bold transition cursor-pointer ${
+                activeSection === 'blueprint'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+              }`}
+            >
+              <span>📘 Blueprints (6 Paradigms)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('questions')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-mono font-bold transition cursor-pointer ${
+                activeSection === 'questions'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+              }`}
+            >
+              <span>📝 Exam &amp; Assignment Qs ({ALL_DESIGN_QUESTIONS.length})</span>
+            </button>
+          </div>
         </div>
 
-        {/* 6 Big Paradigm Selector Cards */}
+        {/* 6 Big Paradigm Selector Cards (only in Blueprint view) */}
+        {activeSection === 'blueprint' && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           <button
             type="button"
@@ -1645,8 +1662,12 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
             </div>
           </button>
         </div>
+        )}
       </div>
 
+      {/* Active Paradigm Overview, Blueprint & Workshop (only in Blueprint view) */}
+      {activeSection === 'blueprint' && (
+      <>
       {/* Active Paradigm Overview & Exam Recognition Rules */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -1910,8 +1931,11 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           })}
         </div>
       </div>
+      </>
+      )}
 
       {/* Official Past Exam Design Questions, Step-by-Step How-To-Solve & Complete Solutions */}
+      {activeSection === 'questions' && (
       <div id="design-questions-section" className="rounded-2xl border-2 border-indigo-500/30 bg-slate-900/95 p-5 sm:p-6 space-y-5 shadow-xl scroll-mt-20">
         <div className="space-y-4 border-b border-slate-800 pb-4">
           <div>
@@ -2206,6 +2230,7 @@ export const DesignView: React.FC<DesignViewProps> = ({ algorithm }) => {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 };
