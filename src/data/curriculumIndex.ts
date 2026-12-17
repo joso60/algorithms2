@@ -43,6 +43,9 @@ import {
   generateBranchAndBoundSteps,
 } from './traceGeneratorsPart4';
 
+export const TOTAL_MIDTERM_EXAMS = 5; // Summer 2018, Fall 2020, Spring 2021, Winter 2023, Fall 2025
+export const TOTAL_FINAL_EXAMS = 7;   // Summer 2018, Fall 2020, Spring 2021, Winter 2023, Winter 2023 MakeUp, Fall 2025, Fall 2025 CFE
+
 export const MIDTERM_EXAM_FREQUENCY: Record<
   AlgorithmId,
   { count: number; papers: string[] }

@@ -3,6 +3,8 @@ import type { AlgorithmId, PillarMode } from './types/algorithm';
 import {
   ALL_ALGORITHMS,
   ALGORITHM_CORE_PURPOSE,
+  TOTAL_MIDTERM_EXAMS,
+  TOTAL_FINAL_EXAMS,
   generateTraceForAlgorithm,
   generateRandomExamInputForAlgorithm,
 } from './data/curriculumIndex';
@@ -421,14 +423,16 @@ export const App: React.FC = () => {
                       const mBadgeStyle = getRecurrenceBadgeStyle(mCount);
                       const fBadgeStyle = getRecurrenceBadgeStyle(fCount);
 
+                      const mPct = Math.round((mCount / TOTAL_MIDTERM_EXAMS) * 100);
+                      const fPct = Math.round((fCount / TOTAL_FINAL_EXAMS) * 100);
                       const mTooltip =
                         mCount > 0
-                          ? `Midterm: ${mCount} appearance(s) (${mPapers.join(' • ')})`
-                          : '0 Midterm appearances';
+                          ? `Midterm: ${mCount}/${TOTAL_MIDTERM_EXAMS} exams (${mPct}%) — ${mPapers.join(' • ')}`
+                          : `0/${TOTAL_MIDTERM_EXAMS} Midterm exams (0%)`;
                       const fTooltip =
                         fCount > 0
-                          ? `Final Exam: ${fCount} appearance(s) (${fPapers.join(' • ')})`
-                          : '0 Final appearances';
+                          ? `Final Exam: ${fCount}/${TOTAL_FINAL_EXAMS} exams (${fPct}%) — ${fPapers.join(' • ')}`
+                          : `0/${TOTAL_FINAL_EXAMS} Final exams (0%)`;
 
                       return (
                         <button
@@ -504,13 +508,13 @@ export const App: React.FC = () => {
                               className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${mBadgeStyle}`}
                               title={mTooltip}
                             >
-                              M:{mCount}
+                              M:{mCount}/{TOTAL_MIDTERM_EXAMS}
                             </span>
                             <span
                               className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${fBadgeStyle}`}
                               title={fTooltip}
                             >
-                              F:{fCount}
+                              F:{fCount}/{TOTAL_FINAL_EXAMS}
                             </span>
                           </div>
                         </button>
@@ -1007,27 +1011,29 @@ export const App: React.FC = () => {
                           if (cnt === 1) return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-semibold';
                           return 'bg-slate-800 text-slate-400 border-slate-700 font-normal';
                         };
+                        const mPct = Math.round((mC / TOTAL_MIDTERM_EXAMS) * 100);
+                        const fPct = Math.round((fC / TOTAL_FINAL_EXAMS) * 100);
                         return (
                           <>
                             <span
                               className={`text-xs font-mono px-2.5 py-1 rounded-md border ${getRecurrenceBadgeStyle(mC)}`}
                               title={
                                 currentAlgorithm.midtermPapers && currentAlgorithm.midtermPapers.length > 0
-                                  ? `Midterm (${mC}x): ${currentAlgorithm.midtermPapers.join(' • ')}`
-                                  : '0 Midterm appearances'
+                                  ? `Midterm (${mC}/${TOTAL_MIDTERM_EXAMS} · ${mPct}%): ${currentAlgorithm.midtermPapers.join(' • ')}`
+                                  : `0/${TOTAL_MIDTERM_EXAMS} Midterm appearances`
                               }
                             >
-                              M: {mC}x Midterm
+                              M: {mC}/{TOTAL_MIDTERM_EXAMS} Midterm{mC > 0 ? ` (${mPct}%)` : ''}
                             </span>
                             <span
                               className={`text-xs font-mono px-2.5 py-1 rounded-md border ${getRecurrenceBadgeStyle(fC)}`}
                               title={
                                 currentAlgorithm.finalPapers && currentAlgorithm.finalPapers.length > 0
-                                  ? `Final Exam (${fC}x): ${currentAlgorithm.finalPapers.join(' • ')}`
-                                  : '0 Final appearances'
+                                  ? `Final Exam (${fC}/${TOTAL_FINAL_EXAMS} · ${fPct}%): ${currentAlgorithm.finalPapers.join(' • ')}`
+                                  : `0/${TOTAL_FINAL_EXAMS} Final appearances`
                               }
                             >
-                              F: {fC}x Final
+                              F: {fC}/{TOTAL_FINAL_EXAMS} Final{fC > 0 ? ` (${fPct}%)` : ''}
                             </span>
                             {currentHasTraceAssignment && (
                               <span
