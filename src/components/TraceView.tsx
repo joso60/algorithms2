@@ -76,6 +76,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   const [goodSuffixK, setGoodSuffixK] = useState(1);
   const [showAllExamSteps, setShowAllExamSteps] = useState(false);
   const [examPaperViewMode, setExamPaperViewMode] = useState(true);
+  const [randomUsesExamPaper, setRandomUsesExamPaper] = useState(false);
   const [examSheetTheme, setExamSheetTheme] = useState<'paper' | 'dark'>('paper');
   const [revealedConceptual, setRevealedConceptual] = useState<Record<string, boolean>>({});
   const [revealedTextExercises, setRevealedTextExercises] = useState<Record<string, boolean>>({});
@@ -169,10 +170,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
     setShowGoodSuffixTrace(false);
     setGoodSuffixK(1);
     setShowAllExamSteps(false);
-    setExamPaperViewMode(true);
+    setExamPaperViewMode(selectedExampleId !== 'random-exam' || randomUsesExamPaper);
     setRevealedConceptual({});
     setRevealedTextExercises({});
-  }, [algorithm.id, selectedExampleId, randomExamSummary]);
+  }, [algorithm.id, selectedExampleId, randomExamSummary, randomUsesExamPaper]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -3696,7 +3697,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
       activeExample &&
       (activeExample.badge === 'Past Exam' || activeExample.examSimulation)
   );
-  const showExamPaperWorksheet = !showCustomSandbox && (isPastExam || isRandomExam);
+  const showExamPaperWorksheet =
+    !showCustomSandbox && (isPastExam || (isRandomExam && randomUsesExamPaper));
 
   // Build Given Input Data rows as printed on the exam paper
   const givenInputSource = isRandomExam
@@ -8121,6 +8123,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  setRandomUsesExamPaper(true);
+                  setExamPaperViewMode(true);
                   onGenerateRandomExam();
                   setUserAnswers({});
                   setCheckedPractice(false);
@@ -8604,6 +8608,9 @@ export const TraceView: React.FC<TraceViewProps> = ({
             <button
               type="button"
               onClick={() => {
+                const currentlyInExamStyle = showExamPaperWorksheet && examPaperViewMode;
+                setRandomUsesExamPaper(currentlyInExamStyle);
+                setExamPaperViewMode(currentlyInExamStyle);
                 onGenerateRandomExam();
                 setUserAnswers({});
                 setCheckedPractice(false);
@@ -8616,10 +8623,16 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   ? 'border-violet-400 bg-violet-500/25 text-violet-100 shadow-sm ring-1 ring-violet-400/50'
                   : 'border-violet-500/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'
               }`}
-              title="Generate a brand-new random question in Official KAU Exam Paper format"
+              title={
+                showExamPaperWorksheet && examPaperViewMode
+                  ? 'Generate a new random question in Official KAU Exam Paper format'
+                  : 'Generate a new random practice question in Slide format'
+              }
             >
               <Shuffle className="h-3.5 w-3.5 text-violet-300" />
-              Random Exam Question
+              {showExamPaperWorksheet && examPaperViewMode
+                ? 'Random Exam Question'
+                : 'Random Question'}
             </button>
 
             <button
@@ -8926,6 +8939,45 @@ export const TraceView: React.FC<TraceViewProps> = ({
         renderOfficialWhiteExamPaper()
       ) : (
         <>
+          {isRandomExam && !showExamPaperWorksheet && (
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-violet-500/35 bg-violet-950/25 px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-violet-200">
+                <span className="rounded bg-violet-600/30 border border-violet-400/40 px-2 py-0.5 font-mono font-bold text-violet-100">
+                  Random Practice (Slide Style)
+                </span>
+                {randomExamSummary && (
+                  <span className="font-mono text-slate-200">{randomExamSummary}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRandomUsesExamPaper(false);
+                    setExamPaperViewMode(false);
+                    onGenerateRandomExam();
+                    setUserAnswers({});
+                    setCheckedPractice(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 font-mono text-xs font-bold text-white hover:bg-violet-500 transition cursor-pointer"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  New Random
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRandomUsesExamPaper(true);
+                    setExamPaperViewMode(true);
+                  }}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Exam Paper View
+                </button>
+              </div>
+            </div>
+          )}
+
           {showExamPaperWorksheet && !examPaperViewMode && (
             <div className="flex items-center justify-between rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-2.5">
               <span className="text-xs font-semibold text-amber-200">

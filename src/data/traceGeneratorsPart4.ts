@@ -968,21 +968,68 @@ export function generateBipartiteMatchingSteps(
   const getMatchingList = () => Array.from(matched).map((k) => `(${k.replace('-', ',')})`);
 
   const buildMatchingGraph = (
-    labels: Record<string, string>,
-    queue: string[],
-    augPathEdges: Set<string>,
-    caption: string
+    opts: {
+      addEdges?: Set<string>;
+      removeEdges?: Set<string>;
+      newlyAddedEdges?: Set<string>;
+      deadEndEdges?: Set<string>;
+      startNode?: string;
+      endNode?: string;
+      pathNodesSet?: Set<string>;
+      caption: string;
+    }
   ): TraceStep['graphView'] => {
+    const addEdges = opts.addEdges ?? new Set<string>();
+    const removeEdges = opts.removeEdges ?? new Set<string>();
+    const newlyAddedEdges = opts.newlyAddedEdges ?? new Set<string>();
+    const deadEndEdges = opts.deadEndEdges ?? new Set<string>();
+    const pathNodesSet = opts.pathNodesSet ?? new Set<string>();
+
     const gEdges: GraphEdgeView[] = edges.map((e) => {
       const key = `${e.u}-${e.v}`;
       const isM = matched.has(key);
-      const isAug = augPathEdges.has(key);
+      if (removeEdges.has(key)) {
+        return {
+          from: e.u,
+          to: e.v,
+          highlight: true,
+          state: 'rejected',
+          label: '−DROP (in M)',
+        };
+      }
+      if (addEdges.has(key)) {
+        return {
+          from: e.u,
+          to: e.v,
+          highlight: true,
+          state: 'selected',
+          label: '+ADD',
+        };
+      }
+      if (newlyAddedEdges.has(key)) {
+        return {
+          from: e.u,
+          to: e.v,
+          highlight: true,
+          state: 'selected',
+          label: 'NEW ∈ M',
+        };
+      }
+      if (deadEndEdges.has(key)) {
+        return {
+          from: e.u,
+          to: e.v,
+          highlight: false,
+          state: 'candidate',
+          label: 'blocked',
+        };
+      }
       return {
         from: e.u,
         to: e.v,
-        highlight: isM || isAug,
-        state: isAug ? 'selected' : isM ? 'tree' : 'default',
-        label: isM ? '∈ M' : isAug ? 'AugPath' : undefined,
+        highlight: isM,
+        state: isM ? 'tree' : 'default',
+        label: isM ? '∈ M' : undefined,
       };
     });
 
@@ -990,8 +1037,19 @@ export function generateBipartiteMatchingSteps(
     const nodeBadges: Record<string, string> = {};
     for (const w of allNodes) {
       const mate = getMate(w);
-      nodeStates[w] = mate ? 'in-tree' : 'fringe';
-      nodeBadges[w] = mate ? 'Matched' : 'FREE';
+      if (opts.startNode === w) {
+        nodeStates[w] = 'source';
+        nodeBadges[w] = 'START (FREE)';
+      } else if (opts.endNode === w) {
+        nodeStates[w] = 'active';
+        nodeBadges[w] = 'END (FREE)';
+      } else if (pathNodesSet.has(w)) {
+        nodeStates[w] = 'active';
+        nodeBadges[w] = mate ? `Path (=${mate})` : 'Path';
+      } else {
+        nodeStates[w] = mate ? 'in-tree' : 'fringe';
+        nodeBadges[w] = mate ? `=${mate}` : 'FREE';
+      }
     }
 
     return {
@@ -1002,16 +1060,16 @@ export function generateBipartiteMatchingSteps(
       nodePositions,
       nodeStates,
       nodeBadges,
-      vtLabel: `M = { ${getMatchingList().join(', ')} }`,
-      totalWeight: `${matched.size} edge(s)`,
-      caption,
+      vtLabel: `M = { ${getMatchingList().join(', ') || '∅'} }`,
+      totalWeight: `|M| = ${matched.size}`,
+      caption: opts.caption,
     };
   };
 
   const buildMatchingTable = (
     id: string,
     title: string,
-    augPathStr?: string
+    highlightNodes?: Set<string>
   ): VisualTable => {
     return {
       id,
@@ -1020,11 +1078,19 @@ export function generateBipartiteMatchingSteps(
       rows: allNodes.map((w) => {
         const mate = getMate(w);
         const isV1 = V1.includes(w);
+        const isChanged = highlightNodes?.has(w);
         return [
-          cell(w, mate ? 'computed' : 'active'),
+          cell(w, isChanged ? 'active' : mate ? 'computed' : 'compare'),
           cell(isV1 ? 'V₁ (Top)' : 'V₂ (Bottom)', 'default'),
-          cell(mate ? 'Matched' : 'FREE', mate ? 'match' : 'compare'),
-          cell(mate ? `(${w}, ${mate})` : '—', mate ? 'path' : 'default', augPathStr, undefined, `bm-${id}-${w}`, mate || '—'),
+          cell(mate ? 'Matched' : 'FREE', isChanged ? 'active' : mate ? 'match' : 'compare'),
+          cell(
+            mate ? `(${w}, ${mate})` : '— (unmatched)',
+            isChanged ? 'active' : mate ? 'path' : 'default',
+            undefined,
+            undefined,
+            `bm-${id}-${w}`,
+            mate || '—'
+          ),
         ];
       }),
     };
@@ -1032,41 +1098,46 @@ export function generateBipartiteMatchingSteps(
 
   const steps: TraceStep[] = [];
 
-  // Step 1: Initial Matching M1 (Informal Exam Start)
+  // Step 1: Initial Matching M1 & Free Vertices (Informal Exam Start)
   const initFreeV1 = getFreeV1();
+  const initFreeV2 = getFreeV2();
   steps.push({
     stepNumber: 1,
     codeLine: 1,
     title: `Step 1 [Start]: Initial Matching M₁ = { ${getMatchingList().join(', ') || '∅'} } (|M₁| = ${matched.size})`,
-    explanation: `Informal Exam Method: Start with M₁ = { ${getMatchingList().join(', ') || '∅'} }. Free vertices: V₁ = { ${initFreeV1.join(', ')} }, V₂ = { ${getFreeV2().join(', ')} }. Pick ANY free vertex in V₁ and trace an alternating path (unmatched — matched — unmatched) to a free vertex in V₂. Different students may pick different valid paths!`,
-    formula: `M₁ = { ${getMatchingList().join(', ') || '∅'} }   |   Free(V₁) = { ${initFreeV1.join(', ')} }   |   Free(V₂) = { ${getFreeV2().join(', ')} }`,
+    explanation: `Start with M₁ = { ${getMatchingList().join(', ') || '∅'} } (green edges are in M; gray edges are unmatched). Mark FREE vertices: Free(V₁) = { ${initFreeV1.join(', ') || '∅'} } on top, Free(V₂) = { ${initFreeV2.join(', ') || '∅'} } on bottom. Goal: pick ANY free vertex in V₁ and trace an alternating path (unmatched → matched → unmatched → ... → unmatched) ending at a FREE vertex in V₂. Flipping edges along any such path ALWAYS increases |M| by +1!`,
+    formula: `M₁ = { ${getMatchingList().join(', ') || '∅'} }  (|M₁| = ${matched.size})  |  Free(V₁) = { ${initFreeV1.join(', ') || '∅'} }  |  Free(V₂) = { ${initFreeV2.join(', ') || '∅'} }`,
     variables: {
       MatchingSize: matched.size,
-      FreeV1: `{ ${initFreeV1.join(', ')} }`,
-      FreeV2: `{ ${getFreeV2().join(', ')} }`,
+      FreeV1: `{ ${initFreeV1.join(', ') || '∅'} }`,
+      FreeV2: `{ ${initFreeV2.join(', ') || '∅'} }`,
     },
-    tables: [buildMatchingTable('m-init', `Initial Matching M₁ (|M₁| = ${matched.size})`)],
-    graphView: buildMatchingGraph(
-      {},
-      initFreeV1,
-      new Set(),
-      `Initial Matching M₁ = { ${getMatchingList().join(', ') || '∅'} } | Free V₁ = { ${initFreeV1.join(', ')} }`
-    ),
+    tables: [buildMatchingTable('m-init', `Initial Vertex Matching Status (|M₁| = ${matched.size})`)],
+    graphView: buildMatchingGraph({
+      caption: `Initial M₁ = { ${getMatchingList().join(', ') || '∅'} } | Free(V₁) = { ${initFreeV1.join(', ') || '∅'} }, Free(V₂) = { ${initFreeV2.join(', ') || '∅'} }`,
+    }),
   });
 
   // Iteratively find augmenting paths
-  for (let phase = 1; phase <= 6; phase++) {
+  for (let phase = 1; phase <= 8; phase++) {
     const freeV1 = getFreeV1();
-    if (freeV1.length === 0) {
+    const freeV2 = getFreeV2();
+    if (freeV1.length === 0 || freeV2.length === 0) {
+      const boundSide = freeV1.length === 0 ? 'V₁' : 'V₂';
       steps.push({
         stepNumber: steps.length + 1,
         codeLine: 7,
-        title: `Final Step [Done]: All Vertices Matched — Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
-        explanation: `No free vertices remain in V₁. Every vertex is matched, so M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}) is a Maximum (and Perfect) Matching!`,
-        formula: `Final Maximum Matching M = { ${getMatchingList().join(', ')} }  (|M| = ${matched.size})`,
-        variables: { Status: 'PERFECT & MAXIMUM MATCHING', Size: matched.size },
+        title: `Final Step [Optimal]: All ${boundSide} Vertices Matched — Maximum Matching |M| = ${matched.size}`,
+        explanation: `No free vertices remain in ${boundSide} (Free(V₁) = { ${freeV1.join(', ') || '∅'} }, Free(V₂) = { ${freeV2.join(', ') || '∅'} }). Since every edge in a matching uses one vertex from V₁ and one from V₂, |M| cannot exceed min(|V₁|, |V₂|) = ${Math.min(V1.length, V2.length)}. Therefore M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}) is a guaranteed Maximum${V1.length === V2.length ? ' (and Perfect)' : ''} Matching!`,
+        formula: `Maximum Matching M = { ${getMatchingList().join(', ')} }  (|M| = ${matched.size} = min(|V₁|, |V₂|))`,
+        variables: {
+          Status: V1.length === V2.length ? 'PERFECT & MAXIMUM MATCHING' : 'MAXIMUM MATCHING',
+          Size: matched.size,
+        },
         tables: [buildMatchingTable('m-final', `Final Maximum Matching M (|M| = ${matched.size})`)],
-        graphView: buildMatchingGraph({}, [], new Set(), `Final Maximum Matching M = { ${getMatchingList().join(', ')} }`),
+        graphView: buildMatchingGraph({
+          caption: `Done! Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
+        }),
         outputString: `Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
       });
       break;
@@ -1106,19 +1177,55 @@ export function generateBipartiteMatchingSteps(
     }
 
     if (!foundFreeU || !foundFromW) {
+      // Collect dead-end edges & build an explicit termination proof table for remaining free vertices in V1
+      const deadEndEdges = new Set<string>();
+      const checkRows = freeV1.map((fv) => {
+        const nbrs = edges.filter((e) => e.u === fv).map((e) => e.v);
+        nbrs.forEach((nv) => deadEndEdges.add(`${fv}-${nv}`));
+        const nbrDetails =
+          nbrs.length === 0
+            ? 'No incident edges'
+            : nbrs.map((nv) => `${nv} (matched to ${getMate(nv) ?? 'FREE'})`).join(', ');
+        return [
+          cell(fv, 'compare'),
+          cell(nbrDetails, 'default'),
+          cell('Dead end — cannot reach any FREE vertex in V₂', 'mismatch'),
+        ];
+      });
+
+      const terminationTable: VisualTable = {
+        id: `m-term-${phase}`,
+        title: `Optimality Proof: Why Remaining Free Vertices in V₁ Cannot Augment`,
+        colHeaders: ['Free Vertex (V₁)', 'Neighbors in V₂ & Their Partners', 'Alternating Search Result'],
+        rows: checkRows,
+      };
+
       steps.push({
         stepNumber: steps.length + 1,
         codeLine: 7,
-        title: `Final Step [Done]: No Augmenting Path Left — Maximum Matching M = { ${getMatchingList().join(', ')} }`,
-        explanation: `No remaining free vertex in V₁ can reach a free vertex in V₂ via an alternating path. Therefore M = { ${getMatchingList().join(', ')} } (size ${matched.size}) is Maximum!`,
-        formula: `Maximum Matching M = { ${getMatchingList().join(', ')} }  (|M| = ${matched.size})`,
-        tables: [buildMatchingTable(`m-end-${phase}`, `Final Maximum Matching M`)],
-        graphView: buildMatchingGraph({}, [], new Set(), `Maximum Matching M = { ${getMatchingList().join(', ')} }`),
-        outputString: `Maximum Matching M = { ${getMatchingList().join(', ')} }`,
+        title: `Final Step [Optimal]: No Augmenting Path Left — Maximum Matching |M| = ${matched.size}`,
+        explanation: `Checked all remaining free vertices in V₁ ({ ${freeV1.join(', ')} }). Every alternating walk starting from { ${freeV1.join(', ')} } only visits already-matched vertices and cannot reach any free vertex in V₂ ({ ${freeV2.join(', ')} }). Because NO augmenting path exists (Berge's Theorem), M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}) is guaranteed Maximum!`,
+        formula: `No augmenting path from Free(V₁) = { ${freeV1.join(', ')} } to Free(V₂) = { ${freeV2.join(', ')} }  ⇒  Max |M| = ${matched.size}`,
+        variables: {
+          Status: 'MAXIMUM MATCHING (NO AUGMENTING PATH)',
+          Size: matched.size,
+          RemainingFreeV1: `{ ${freeV1.join(', ')} }`,
+          RemainingFreeV2: `{ ${freeV2.join(', ')} }`,
+        },
+        tables: [
+          terminationTable,
+          buildMatchingTable(`m-end-${phase}`, `Final Maximum Matching M (|M| = ${matched.size})`),
+        ],
+        graphView: buildMatchingGraph({
+          deadEndEdges,
+          caption: `Done! No augmenting path from { ${freeV1.join(', ')} } → Maximum Matching |M| = ${matched.size}`,
+        }),
+        outputString: `Maximum Matching M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size})`,
       });
       break;
     }
 
+    // Reconstruct the discovered alternating path: pathNodes[0] (free in V1) -> ... -> foundFreeU (free in V2)
     const pathNodes: string[] = [foundFreeU];
     let curr = foundFreeU;
     while (labels[curr]) {
@@ -1126,9 +1233,13 @@ export function generateBipartiteMatchingSteps(
       pathNodes.unshift(curr);
     }
 
-    const augEdgesSet = new Set<string>();
+    const addEdgeKeys = new Set<string>();
+    const removeEdgeKeys = new Set<string>();
     const addedEdges: string[] = [];
     const removedEdges: string[] = [];
+    const hopExplanations: string[] = [];
+    const hopTableRows: VisualTable['rows'] = [];
+    const pathNodesSet = new Set<string>(pathNodes);
 
     for (let k = 0; k < pathNodes.length - 1; k++) {
       const a = pathNodes[k];
@@ -1136,41 +1247,125 @@ export function generateBipartiteMatchingSteps(
       const u = V1.includes(a) ? a : b;
       const v = V1.includes(a) ? b : a;
       const key = `${u}-${v}`;
-      augEdgesSet.add(key);
-      if (k % 2 === 0) {
+      const isUnmatchedHop = k % 2 === 0;
+      const isLastHop = k === pathNodes.length - 2;
+
+      if (isUnmatchedHop) {
+        addEdgeKeys.add(key);
         addedEdges.push(`(${u},${v})`);
-        matched.add(key);
+        const reason = isLastHop
+          ? `${b} ∈ V₂ is FREE — augmenting path complete!`
+          : `${b} ∈ V₂ is currently matched to ${pathNodes[k + 2]}, so we can continue alternating`;
+        hopExplanations.push(
+          `Hop ${k + 1}: ${a} — ${b} [unmatched] (${reason})`
+        );
+        hopTableRows.push([
+          cell(`Hop ${k + 1}`, 'active'),
+          cell(`${a} → ${b}  [(${u},${v})]`, 'active'),
+          cell('Unmatched (∉ M)', 'compare'),
+          cell(reason, 'default'),
+          cell('+ ADD to M', 'match'),
+        ]);
       } else {
+        removeEdgeKeys.add(key);
         removedEdges.push(`(${u},${v})`);
-        matched.delete(key);
+        const reason = `Must follow matched edge back from ${a} ∈ V₂ to its current partner ${b} ∈ V₁`;
+        hopExplanations.push(
+          `Hop ${k + 1}: ${a} == ${b} [matched ∈ M] (follow partner back to V₁)`
+        );
+        hopTableRows.push([
+          cell(`Hop ${k + 1}`, 'active'),
+          cell(`${a} ⇒ ${b}  [(${u},${v})]`, 'compare'),
+          cell('Matched (∈ M)', 'path'),
+          cell(reason, 'default'),
+          cell('− REMOVE from M', 'mismatch'),
+        ]);
       }
     }
 
+    const prevSize = matched.size;
+    const pathArrows = pathNodes
+      .map((node, idx) => {
+        if (idx === pathNodes.length - 1) return node;
+        return idx % 2 === 0 ? `${node} —(unmatched)→ ` : `${node} ==(matched)==> `;
+      })
+      .join('');
+
+    const hopBreakdownTable: VisualTable = {
+      id: `m-path-${phase}`,
+      title: `Augmenting Path ${phase} Breakdown (${pathNodes.length - 1} edges: ${addedEdges.length} unmatched, ${removedEdges.length} matched)`,
+      colHeaders: ['Hop', 'Directed Move', 'Status Before Flip', 'Why This Edge?', 'Flip Action'],
+      rows: hopTableRows,
+    };
+
+    // STEP A: Discover & highlight the alternating path BEFORE flipping edges
     steps.push({
       stepNumber: steps.length + 1,
-      codeLine: 5,
-      title: `Augmenting Path ${phase}: ${pathNodes.join(' — ')} → |M| = ${matched.size}`,
-      explanation: `Alternating path from free ${pathNodes[0]} ∈ V₁ to free ${foundFreeU} ∈ V₂: ${pathNodes.join(' — ')}. Flip edges: REMOVE ${removedEdges.join(', ') || 'none'}, ADD ${addedEdges.join(', ')}. Updated M = { ${getMatchingList().join(', ')} } (size ${matched.size}).`,
-      formula: `Path: ${pathNodes.join(' — ')}   ⇒   M = { ${getMatchingList().join(', ')} }`,
+      codeLine: 3,
+      title: `Phase ${phase} (Find Path): Free ${pathNodes[0]} → ... → Free ${foundFreeU} (${pathNodes.join(' — ')})`,
+      explanation: `Start at FREE vertex ${pathNodes[0]} ∈ V₁ and trace an alternating path to FREE vertex ${foundFreeU} ∈ V₂:\n${hopExplanations.join('  •  ')}.\nNotice it starts & ends with unmatched edges (${addedEdges.length} unmatched vs ${removedEdges.length} matched), so flipping will gain +1 edge!`,
+      formula: `${pathArrows}   (${addedEdges.length} to ADD, ${removedEdges.length} to REMOVE)`,
       variables: {
-        AugmentingPath: pathNodes.join(' — '),
+        StartFreeV1: pathNodes[0],
+        EndFreeV2: foundFreeU,
+        PathLength: `${pathNodes.length - 1} edges`,
+        ToAdd: addedEdges.join(', '),
+        ToRemove: removedEdges.join(', ') || 'None',
+      },
+      tables: [
+        hopBreakdownTable,
+        buildMatchingTable(`m-before-${phase}`, `Current Matching Before Flip (|M| = ${prevSize})`, pathNodesSet),
+      ],
+      graphView: buildMatchingGraph({
+        addEdges: addEdgeKeys,
+        removeEdges: removeEdgeKeys,
+        startNode: pathNodes[0],
+        endNode: foundFreeU,
+        pathNodesSet,
+        caption: `Path ${phase} Found (Before Flip): Cyan (+ADD) = ${addedEdges.join(', ')} | Red Dashed (−DROP) = ${removedEdges.join(', ') || 'None'}`,
+      }),
+    });
+
+    // Perform the actual edge flip along the augmenting path
+    for (const rKey of removeEdgeKeys) {
+      matched.delete(rKey);
+    }
+    for (const aKey of addEdgeKeys) {
+      matched.add(aKey);
+    }
+
+    const nextFreeV1 = getFreeV1();
+    const nextFreeV2 = getFreeV2();
+
+    // STEP B: Apply the Flip & show the updated matching M
+    steps.push({
+      stepNumber: steps.length + 1,
+      codeLine: 6,
+      title: `Phase ${phase} (Flip Edges): |M| increases ${prevSize} → ${matched.size} (+1)`,
+      explanation: `Flip every edge along path ${pathNodes.join(' — ')}: ${
+        removedEdges.length > 0
+          ? `REMOVE old matched edge(s) ${removedEdges.join(', ')}, and `
+          : ''
+      }ADD new edge(s) ${addedEdges.join(', ')}. Net gain: +${addedEdges.length} − ${removedEdges.length} = +1! Updated M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}). Remaining free vertices: Free(V₁) = { ${nextFreeV1.join(', ') || '∅'} }, Free(V₂) = { ${nextFreeV2.join(', ') || '∅'} }.`,
+      formula: `M_${phase + 1} = (M_${phase} \\ {${removedEdges.join(', ') || '∅'}}) ∪ {${addedEdges.join(', ')}} = { ${getMatchingList().join(', ')} }   (|M| = ${matched.size})`,
+      variables: {
         Removed: removedEdges.join(', ') || 'None',
         Added: addedEdges.join(', '),
-        NewSize: matched.size,
+        NewSize: `${prevSize} → ${matched.size}`,
+        FreeV1: `{ ${nextFreeV1.join(', ') || '∅'} }`,
+        FreeV2: `{ ${nextFreeV2.join(', ') || '∅'} }`,
       },
       tables: [
         buildMatchingTable(
           `m-after-${phase}`,
-          `After Path ${phase}: ${pathNodes.join(' — ')} (|M| = ${matched.size})`,
-          pathNodes.join('-')
+          `Updated Matching M_${phase + 1} After Flip (|M| = ${matched.size})`,
+          pathNodesSet
         ),
       ],
-      graphView: buildMatchingGraph(
-        {},
-        getFreeV1(),
-        augEdgesSet,
-        `Path ${phase}: ${pathNodes.join(' — ')} → M = { ${getMatchingList().join(', ')} }`
-      ),
+      graphView: buildMatchingGraph({
+        newlyAddedEdges: addEdgeKeys,
+        caption: `After Flip ${phase}: M = { ${getMatchingList().join(', ')} } (|M| = ${matched.size}) | Cyan = Newly Added`,
+      }),
     });
   }
 
