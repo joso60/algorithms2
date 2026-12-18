@@ -44,6 +44,7 @@ interface TraceViewProps {
   onApplyCustomInputs: () => void;
   onGenerateRandomExam: () => void;
   randomExamSummary: string | null;
+  showDetails: boolean;
 }
 
 export const TraceView: React.FC<TraceViewProps> = ({
@@ -58,6 +59,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   onApplyCustomInputs,
   onGenerateRandomExam,
   randomExamSummary,
+  showDetails,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(900);
@@ -77,7 +79,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   const [examSheetTheme, setExamSheetTheme] = useState<'paper' | 'dark'>('paper');
   const [revealedConceptual, setRevealedConceptual] = useState<Record<string, boolean>>({});
   const [revealedTextExercises, setRevealedTextExercises] = useState<Record<string, boolean>>({});
-  const [hideDetails, setHideDetails] = useState<boolean>(false);
+  const hideDetails = !showDetails;
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const isDarkSheet = examSheetTheme === 'dark';
 
@@ -4191,21 +4193,22 @@ export const TraceView: React.FC<TraceViewProps> = ({
         };
       case 'max-flow':
         return {
-          header: 'ALGORITHM ShortestAugmentingPath(G)',
+          header: 'Informal Augmenting-Path Method (Official Exam Method)',
           lines: [
-            'Label source with (∞, -),  Q ← {source}',
-            'Forward edge (i, j): if r_{ij} = u_{ij} - x_{ij} > 0 → label j with (min(l_i, r_{ij}), i⁺)',
-            'Backward edge (j, i): if x_{ji} > 0 → label j with (min(l_i, x_{ji}), i⁻)',
-            'When sink t is labeled, augment flow by l_t along the path and repeat.',
+            '1. Start with zero flow (0/u) on every edge.',
+            '2. Pick any s → t augmenting path (forward edges with u - x > 0, backward edges with x > 0).',
+            '3. Bottleneck Δ = min residual capacity along the path; add Δ on forward edges, subtract Δ on backward edges.',
+            '4. Repeat until no s → t augmenting path exists (verify by matching Min-Cut capacity).',
           ],
         };
       case 'bipartite-matching':
         return {
-          header: 'ALGORITHM MaximumBipartiteMatching(G = (V, U, E))',
+          header: 'Informal Alternating-Path Matching Method (Official Exam Method)',
           lines: [
-            'Initialize Queue Q with all free vertices in V',
-            'Case 1 (v ∈ V): scan unmatched edges (v, u); if u free → Augment! else label u with v',
-            'Case 2 (u ∈ U): follow matched edge (u, v); label v with u and Enqueue(Q, v)',
+            '1. Build a quick greedy initial matching (pick non-conflicting edges).',
+            '2. Find an augmenting path: Free vertex in V → unmatched edge → matched edge → ... → Free vertex in U.',
+            '3. Flip edges along the path (unmatched ↔ matched) to increase |M| by +1.',
+            '4. Repeat until no augmenting path exists.',
           ],
         };
       case 'stable-marriage':
@@ -4253,6 +4256,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
   };
 
   const renderExamReferenceBox = (isDark = isDarkSheet) => {
+    if (hideDetails) return null;
     const refData = getExamReferenceBoxData();
     return (
       <div className={`border-2 ${isDark ? 'border-slate-700 bg-slate-950 text-slate-100 shadow-md' : 'border-slate-700 bg-[#f8fafc] text-black shadow-xs'}`}>
@@ -4507,8 +4511,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left 7 Columns: Exact Stacked Exam Tables (Ind / C / F) from Fall 2025 Final Q2(a) */}
-          <div className="lg:col-span-7 space-y-4">
+          {/* Left Columns: Exact Stacked Exam Tables (Ind / C / F) from Fall 2025 Final Q2(a) */}
+          <div className={`${hideDetails && !activeExample?.name?.includes('CFE') ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-4`}>
             {stepIndices.map((kVal) => {
               const isLatestStep = kVal === maxK && !showAllExamSteps;
               const calcFormula =
@@ -4613,7 +4617,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
             })}
           </div>
 
-          {/* Right 5 Columns: ONLY the Reference Algorithm Box + CFE 5-Column Summary Table */}
+          {/* Right 5 Columns: Reference Algorithm Box + CFE 5-Column Summary Table (Hidden in minimal mode unless CFE exam) */}
+          {(!hideDetails || activeExample?.name?.includes('CFE')) && (
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
             {renderExamReferenceBox(isDarkSheet)}
 
@@ -4660,6 +4665,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* Part b) Optimal Value & Selected Coins (Exact Match to Fall 2025 Final Q2a) */}
@@ -4731,8 +4737,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
 
     return (
       <div className="space-y-6">
-        {/* Centered Reference Algorithm Box (Exact Match to Fall 2025 Final Q2b Page 6) */}
-        <div className="mx-auto max-w-xl">{renderExamReferenceBox(isDarkSheet)}</div>
+        {/* Centered Reference Algorithm Box (Only in Show Details mode) */}
+        {!hideDetails && <div className="mx-auto max-w-xl">{renderExamReferenceBox(isDarkSheet)}</div>}
 
         {/* Stacked Step-by-Step Tables (Exact Match to Fall 2025 Final Q2b Pages 6–7) */}
         <div className="space-y-3">
@@ -4956,8 +4962,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </span>
           </div>
 
-          {/* Reference Formula Box (Full Width, Centered) */}
-          <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>
+          {/* Reference Formula Box (Only in Show Details mode) */}
+          {!hideDetails && <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>}
 
           {/* Shift Tables (Flexible Wrap instead of Forced 50% Grid Columns) */}
           <div className="flex flex-wrap gap-6 items-start">
@@ -5136,16 +5142,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
     return (
       <div className="space-y-6">
         {/* Top Row: Graph + Reference Formula Box */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {currentStep?.graphView && (
-            <div className="lg:col-span-7">
-              {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
-            </div>
-          )}
-          <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            {renderExamReferenceBox(isDarkSheet)}
+        {(currentStep?.graphView || !hideDetails) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {currentStep?.graphView && (
+              <div className={hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'}>
+                {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
+              </div>
+            )}
+            {!hideDetails && (
+              <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                {renderExamReferenceBox(isDarkSheet)}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* 2-Column Exam Solution Table (Exact Match to Fall 2025 CFE Final Q2b Page 4!) */}
         <div className={`border-2 ${isDarkSheet ? 'border-slate-700 bg-slate-900 divide-y-2 divide-slate-800' : 'border-black bg-white divide-y-2 divide-black'}`}>
@@ -5170,9 +5180,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   <div className={`font-serif text-sm sm:text-base font-bold ${isDarkSheet ? 'text-slate-100' : 'text-black'}`}>
                     {st.title}
                   </div>
-                  <p className={`font-serif text-xs sm:text-sm ${isDarkSheet ? 'text-slate-300' : 'text-slate-800'} leading-relaxed`}>
-                    {st.explanation}
-                  </p>
+                  {!hideDetails && (
+                    <p className={`font-serif text-xs sm:text-sm ${isDarkSheet ? 'text-slate-300' : 'text-slate-800'} leading-relaxed`}>
+                      {st.explanation}
+                    </p>
+                  )}
                   {st.formula && (
                     <div className={`pt-1 font-mono text-xs sm:text-sm font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
                       {st.formula}
@@ -5369,16 +5381,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
     return (
       <div className="space-y-6">
         {/* Top: Graph Visualizer + Reference Box */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {currentStep?.graphView && (
-            <div className="lg:col-span-7">
-              {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
-            </div>
-          )}
-          <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            {renderExamReferenceBox(isDarkSheet)}
+        {(currentStep?.graphView || !hideDetails) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {currentStep?.graphView && (
+              <div className={hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'}>
+                {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
+              </div>
+            )}
+            {!hideDetails && (
+              <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                {renderExamReferenceBox(isDarkSheet)}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Doctor's Step-by-Step Iteration Cards (Red-Bordered Exam Format) */}
         <div className="space-y-3">
@@ -5774,16 +5790,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
     return (
       <div className="space-y-6">
         {/* Top: Graph Visualizer + ALGORITHM Dijkstra(G, s) Box */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {currentStep?.graphView && (
-            <div className="lg:col-span-7">
-              {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
-            </div>
-          )}
-          <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            {renderExamReferenceBox(isDarkSheet)}
+        {(currentStep?.graphView || !hideDetails) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {currentStep?.graphView && (
+              <div className={hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'}>
+                {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
+              </div>
+            )}
+            {!hideDetails && (
+              <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                {renderExamReferenceBox(isDarkSheet)}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Doctor's Step-by-Step Iteration Cards (Image 1 Exact KAU Format) */}
         <div className="space-y-3">
@@ -6034,7 +6054,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
       <div className="space-y-6">
         {/* Top: Given Items Table + DP Recurrence Formula ONLY */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-6 space-y-3">
+          <div className={`${hideDetails ? 'lg:col-span-12' : 'lg:col-span-6'} space-y-3`}>
             <div className={`font-serif text-xs font-bold ${isDarkSheet ? 'text-slate-300' : 'text-slate-700'}`}>
               Given Items (Values &amp; Weights): Capacity W = {W}
             </div>
@@ -6074,9 +6094,11 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </table>
           </div>
 
-          <div className="lg:col-span-6">
-            {renderExamReferenceBox(isDarkSheet)}
-          </div>
+          {!hideDetails && (
+            <div className="lg:col-span-6">
+              {renderExamReferenceBox(isDarkSheet)}
+            </div>
+          )}
         </div>
 
         {/* Table F (Exact Fall 2025 / Winter 2023 Format: Item/Weight 0..W) */}
@@ -6320,8 +6342,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
               </span>
             </div>
 
-            {/* Algorithm Reference Pseudocode (Full Width, Centered) */}
-            <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>
+            {/* Algorithm Reference Pseudocode (Only in Show Details mode) */}
+            {!hideDetails && <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>}
 
             {/* Table A (Given Input Array A[1..n]) */}
             <div className="space-y-1.5">
@@ -6702,8 +6724,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </span>
           </div>
 
-          {/* Reference Algorithm Box (Full Width, Centered) */}
-          <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>
+          {/* Reference Algorithm Box (Only in Show Details mode) */}
+          {!hideDetails && <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>}
 
           {/* Given Input Array A[0..n-1] */}
           <div className="space-y-1.5">
@@ -7110,7 +7132,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
       <div className="space-y-6">
         {/* Top: Given Keys + Reference Recurrence Box */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-7 space-y-4">
+          <div className={`${hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-4`}>
             <div className="space-y-1.5">
               <div className={`font-serif text-sm font-bold italic ${isDarkSheet ? 'text-slate-100' : 'text-black'}`}>
                 Given Keys &amp; Search Probabilities:
@@ -7154,7 +7176,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>
+          {!hideDetails && <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>}
         </div>
 
         {/* Doctor's Dual Triangular Tables Stacked Vertically (C above R — Zero Squeeze / Zero Horizontal Scroll) */}
@@ -7446,7 +7468,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
       <div className="space-y-6">
         {/* Top: Given Coin Setup Board C[1..n, 1..m] + Reference Box */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-7 space-y-4">
+          <div className={`${hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-4`}>
             <div className="space-y-1.5">
               <div className={`font-serif text-sm font-bold italic ${isDarkSheet ? 'text-slate-100' : 'text-black'}`}>
                 a) Coin Setup Board C[1..{n}, 1..{m}] (1 = 🪙 Coin, 0 = Empty):
@@ -7493,7 +7515,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>
+          {!hideDetails && <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>}
         </div>
 
         {/* Part (b) DP Table F[1..n, 1..m] (Matching Spring 2021 Final Table 4) */}
@@ -7696,16 +7718,20 @@ export const TraceView: React.FC<TraceViewProps> = ({
     return (
       <div className="space-y-6">
         {/* Top: Graph Visualizer + Reference Box */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {currentStep?.graphView && (
-            <div className="lg:col-span-7">
-              {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
-            </div>
-          )}
-          <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
-            {renderExamReferenceBox(isDarkSheet)}
+        {(currentStep?.graphView || !hideDetails) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {currentStep?.graphView && (
+              <div className={hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'}>
+                {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
+              </div>
+            )}
+            {!hideDetails && (
+              <div className={currentStep?.graphView ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                {renderExamReferenceBox(isDarkSheet)}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Doctor's Kruskal Execution Table (Sorted Edges + Decision) */}
         <div className="space-y-2">
@@ -7862,8 +7888,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
             </span>
           </div>
 
-          {/* Reference Box (Full Width, Centered) */}
-          <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>
+          {/* Reference Box (Only in Show Details mode) */}
+          {!hideDetails && <div className="mx-auto max-w-2xl">{renderExamReferenceBox(isDarkSheet)}</div>}
 
           {/* Given Array A */}
           <div className="space-y-1.5">
@@ -8222,7 +8248,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                     {currentStep?.title}
                   </span>
                 </div>
-                {currentStep?.formula && (
+                {!hideDetails && currentStep?.formula && (
                   <div className={`font-mono text-xs sm:text-sm font-extrabold ${isDarkSheet ? 'text-rose-400' : 'text-[#dc2626]'}`}>
                     {currentStep.formula}
                   </div>
@@ -8287,21 +8313,27 @@ export const TraceView: React.FC<TraceViewProps> = ({
             renderComparisonCountingExamPaperSolution()
           ) : (
             <div className="space-y-6">
-              {/* Top Row: Visual Diagram (if any) + Reference Formula/Algorithm Box ONLY */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {currentStep?.graphView ? (
-                  <>
-                    <div className="lg:col-span-7">
-                      {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
-                    </div>
-                    <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>
-                  </>
-                ) : (
-                  <div className="lg:col-span-12 max-w-2xl mx-auto w-full">
-                    {renderExamReferenceBox(isDarkSheet)}
-                  </div>
-                )}
-              </div>
+              {/* Top Row: Visual Diagram (if any) + Reference Formula/Algorithm Box (Only in Show Details mode) */}
+              {(currentStep?.graphView || !hideDetails) && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                  {currentStep?.graphView ? (
+                    <>
+                      <div className={hideDetails ? 'lg:col-span-12' : 'lg:col-span-7'}>
+                        {renderGraphVisualizer(currentStep.graphView, !isDarkSheet)}
+                      </div>
+                      {!hideDetails && (
+                        <div className="lg:col-span-5">{renderExamReferenceBox(isDarkSheet)}</div>
+                      )}
+                    </>
+                  ) : (
+                    !hideDetails && (
+                      <div className="lg:col-span-12 max-w-2xl mx-auto w-full">
+                        {renderExamReferenceBox(isDarkSheet)}
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
 
               {/* Tree / State-Space Diagrams (if present) */}
               {currentStep?.obstTreeView && renderOBSTTreeConstructionView(currentStep.obstTreeView)}
@@ -8452,17 +8484,19 @@ export const TraceView: React.FC<TraceViewProps> = ({
             <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
             Examples Library
           </span>
-          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-            <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-              1. Slides
-            </span>
-            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              2. Past Exams
-            </span>
-            <span className="px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/50">
-              3. Assignments (Lab Quiz)
-            </span>
-          </div>
+          {!hideDetails && (
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+              <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                1. Slides
+              </span>
+              <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                2. Past Exams
+              </span>
+              <span className="px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/50">
+                3. Assignments (Lab Quiz)
+              </span>
+            </div>
+          )}
         </div>
 
         {(() => {
@@ -8855,21 +8889,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
           )}
         </div>
 
-        {/* Speed Control & Hide Details Focus Mode Toggle */}
+        {/* Speed Control */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setHideDetails((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
-              hideDetails
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
-                : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
-            }`}
-            title="Hide extra narration & clutter — keep only the exam formula/algorithm and core trace"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>{hideDetails ? 'Show Details' : 'Hide Details'}</span>
-          </button>
           <span className="text-xs text-slate-400">Speed:</span>
           {[
             { label: '0.5×', ms: 1500 },

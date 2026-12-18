@@ -8,6 +8,7 @@ import {
   generateTraceForAlgorithm,
   generateRandomExamInputForAlgorithm,
 } from './data/curriculumIndex';
+import { ALGORITHM_DETAIL_CARDS } from './data/algorithmDetailCards';
 import { TraceView } from './components/TraceView';
 import { DesignView } from './components/DesignView';
 import { AnalyzeView } from './components/AnalyzeView';
@@ -31,6 +32,10 @@ import {
   X,
   RotateCcw,
   Cpu,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Globe,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -50,6 +55,7 @@ export const App: React.FC = () => {
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showExclusionsGuide, setShowExclusionsGuide] = useState<boolean>(false);
+  const [showDetails, setShowDetails] = useState<boolean>(false);
 
   const currentAlgorithm = useMemo(
     () => ALL_ALGORITHMS.find((a) => a.id === selectedAlgId) || ALL_ALGORITHMS[0],
@@ -241,9 +247,6 @@ export const App: React.FC = () => {
                   <span className="font-bold text-sm tracking-tight text-white">
                     CPCS-324 Interactive Studio
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                    Lectures 1–26 + M &amp; F Past Exams
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-400 hidden md:block">
                   Algorithms &amp; Data Structures II — Space-for-Time, DP, Greedy, Iterative Improvement &amp; Limitations
@@ -320,8 +323,30 @@ export const App: React.FC = () => {
             </button>
           </nav>
 
-          {/* Right: Syllabus Exclusions Button & Prev / Next Algorithm Switcher */}
+          {/* Right: Global Show Details Toggle, Syllabus Exclusions & Prev / Next Algorithm Switcher */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDetails((prev) => !prev)}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                showDetails
+                  ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm shadow-emerald-500/25'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700 hover:border-indigo-500/50'
+              }`}
+              title={
+                showDetails
+                  ? 'Hide extra explanations, formula cards & clutter across all algorithms'
+                  : 'Show Exam Formula box, Core Idea, Real-World Example & full step explanations across all algorithms'
+              }
+            >
+              {showDetails ? (
+                <EyeOff className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Eye className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              )}
+              <span>{showDetails ? 'Hide Details' : 'Show Details'}</span>
+            </button>
+
             <button
               onClick={() => setShowExclusionsGuide((prev) => !prev)}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
@@ -1051,24 +1076,118 @@ export const App: React.FC = () => {
                       })()}
                     </div>
 
-                    <div>
-                      <span className="inline-block text-xs font-mono px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                        Indexing: {currentAlgorithm.indexingRule}
-                      </span>
-                    </div>
+                    {showDetails && (
+                      <div>
+                        <span className="inline-block text-xs font-mono px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Indexing: {currentAlgorithm.indexingRule}
+                        </span>
+                      </div>
+                    )}
 
                     <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight pt-1">
                       {currentAlgorithm.title}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-xs sm:text-sm">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-mono font-semibold text-indigo-300 shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                        What It Does
-                      </span>
-                      <span className="text-slate-200 font-medium">
-                        {ALGORITHM_CORE_PURPOSE[currentAlgorithm.id]}
-                      </span>
-                    </div>
+
+                    {showDetails && (
+                      <>
+                        <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-xs sm:text-sm">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-mono font-semibold text-indigo-300 shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                            What It Does
+                          </span>
+                          <span className="text-slate-200 font-medium">
+                            {ALGORITHM_CORE_PURPOSE[currentAlgorithm.id]}
+                          </span>
+                        </div>
+
+                        {(() => {
+                          const detail = ALGORITHM_DETAIL_CARDS[currentAlgorithm.id];
+                          if (!detail) return null;
+                          return (
+                            <div className="mt-4 pt-4 border-t border-slate-800/90 space-y-4">
+                              {/* Official Exam Formula Dashed Box */}
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                                    Exam Formula &amp; Key Rule — {detail.formulaLabel}
+                                  </span>
+                                </div>
+                                <div className="bg-white text-black border-2 border-dashed border-black rounded-sm px-4 sm:px-6 py-4 shadow-md overflow-x-auto">
+                                  {detail.piecewise ? (
+                                    <div className="inline-flex items-center gap-2 sm:gap-3 font-serif text-black min-w-fit">
+                                      <span className="text-base sm:text-xl font-normal tracking-wide whitespace-nowrap">
+                                        {detail.piecewise.lhs}
+                                      </span>
+                                      <svg
+                                        viewBox="0 0 22 100"
+                                        preserveAspectRatio="none"
+                                        className="w-4 sm:w-5 self-stretch shrink-0 text-black"
+                                        style={{ minHeight: `${Math.max(54, detail.piecewise.cases.length * 30)}px` }}
+                                        aria-hidden="true"
+                                      >
+                                        <path
+                                          d="M 19 2 C 11 2 11 8 11 18 L 11 39 C 11 46 8 50 3 50 C 8 50 11 54 11 61 L 11 82 C 11 92 11 98 19 98"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2.4"
+                                          strokeLinecap="round"
+                                        />
+                                      </svg>
+                                      <div className="flex flex-col justify-center gap-2 sm:gap-2.5">
+                                        {detail.piecewise.cases.map((c, idx) => (
+                                          <div
+                                            key={idx}
+                                            className="grid grid-cols-[minmax(140px,auto)_auto] items-baseline gap-x-6 sm:gap-x-10 text-sm sm:text-lg leading-snug"
+                                          >
+                                            <span className="font-normal whitespace-nowrap">
+                                              {c.expr}
+                                            </span>
+                                            <span className="font-normal whitespace-nowrap text-slate-900">
+                                              {c.cond}
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-1.5 font-serif text-sm sm:text-base text-black">
+                                      {detail.formulaLines?.map((line, idx) => (
+                                        <div key={idx} className="leading-relaxed">
+                                          {line}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Core Idea & Real-World Example Cards */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/25 p-3.5 space-y-1.5">
+                                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-indigo-300">
+                                    <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                                    Core Idea (Quick Recall)
+                                  </div>
+                                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                    {detail.coreIdea}
+                                  </p>
+                                </div>
+
+                                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-1.5">
+                                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-emerald-300">
+                                    <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                    Real-World Example
+                                  </div>
+                                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                    {detail.realWorldExample}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1088,6 +1207,7 @@ export const App: React.FC = () => {
                 onApplyCustomInputs={handleApplyCustomInputs}
                 onGenerateRandomExam={handleGenerateRandomExam}
                 randomExamSummary={randomExamSummary}
+                showDetails={showDetails}
               />
             )}
             {activePillar === 'design' && <DesignView algorithm={currentAlgorithm} />}
