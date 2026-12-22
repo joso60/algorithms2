@@ -574,8 +574,8 @@ export interface ExamLoopAnalysisProblem {
 export const EXAM_LOOP_SUMMATION_PROBLEMS: ExamLoopAnalysisProblem[] = [
   {
     id: 'fall2020-q4',
-    title: 'Fall 2020 MidTerm Q4 & Fall 2025 MidTerm Q5: Algorithm Mystry(C, v, n)',
-    examSource: 'Midterm Exam (Fall 2020 Q4 & Fall 2025 Q5 — 8 Marks)',
+    title: 'Fall 2020 MidTerm Q4, Fall 2025 MidTerm Q5 & This Term MidTerm Q3: Algorithm Mystry(C, v, n)',
+    examSource: 'Midterm Exam (REPEATED 3× — Fall 2020 Q4, Fall 2025 Q5 & This Term Q3)',
     examType: 'Midterm',
     pseudocode: [
       'Algorithm: Mystry(C, v, n)   (Here C is any constant number)',

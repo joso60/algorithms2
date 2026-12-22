@@ -449,7 +449,7 @@ const ALL_COMPLEXITY_QUESTIONS: PastExamComplexityQuestion[] = [
  *      lower
  * Supports the notations `∑_{lower}^{upper}` and `∑_(lower to upper)` inside plain text.
  */
-const SIGMA_PATTERN = /∑_(?:\{([^}]*)\}\^\{([^}]*)\}|\(([^)]*?) to ([^)]*)\))/g;
+const SIGMA_PATTERN = /(?:∑|sum)_(?:\{([^}]*)\}\^\{([^}]*)\}|\(([^)]*?) to ([^)]*)\))/gi;
 
 const StackedSigma: React.FC<{ lower: string; upper: string }> = ({ lower, upper }) => (
   <span className="mx-1.5 inline-flex flex-col items-center align-middle leading-none">
@@ -473,124 +473,6 @@ const MathLine: React.FC<{ text: string }> = ({ text }) => {
   }
   if (last < text.length) parts.push(<span key={key++}>{text.slice(last)}</span>);
   return <span className="whitespace-pre-wrap">{parts}</span>;
-};
-
-/** Interactive "how a human reads and expands a Σ" mini-lab */
-const SigmaReadingLab: React.FC = () => {
-  const [lo, setLo] = useState(1);
-  const [hi, setHi] = useState(5);
-  const [expr, setExpr] = useState<'1' | 'k' | 'k²'>('k');
-
-  const safeHi = Math.max(lo, hi);
-  const ks: number[] = [];
-  for (let k = lo; k <= safeHi && ks.length < 50; k++) ks.push(k);
-  const term = (k: number) => (expr === '1' ? 1 : expr === 'k' ? k : k * k);
-  const total = ks.reduce((s, k) => s + term(k), 0);
-  const count = safeHi - lo + 1;
-
-  const shown = ks.length > 7 ? [...ks.slice(0, 3), null, ...ks.slice(-2)] : ks;
-
-  return (
-    <div className="rounded-xl border border-amber-500/30 bg-slate-950/90 p-4 space-y-4">
-      <div>
-        <div className="text-xs font-mono font-bold uppercase text-amber-300">
-          Read a Σ like a for-loop
-        </div>
-        <p className="mt-1 text-xs text-slate-400">
-          <strong className="text-white">bottom</strong> = start, <strong className="text-white">top</strong> = stop,{' '}
-          <strong className="text-white">right</strong> = what you add each time.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-3">
-          <div className="flex flex-wrap items-center justify-center gap-2 py-2 font-mono text-lg text-white">
-            <StackedSigma lower={`k = ${lo}`} upper={String(safeHi)} />
-            <span className="text-amber-200">{expr}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-            <label className="flex items-center gap-1.5">
-              start
-              <input
-                type="number"
-                value={lo}
-                min={0}
-                max={20}
-                onChange={(e) => setLo(Math.min(20, Math.max(0, Number(e.target.value) || 0)))}
-                className="w-14 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-white"
-              />
-            </label>
-            <label className="flex items-center gap-1.5">
-              stop
-              <input
-                type="number"
-                value={hi}
-                min={0}
-                max={30}
-                onChange={(e) => setHi(Math.min(30, Math.max(0, Number(e.target.value) || 0)))}
-                className="w-14 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-white"
-              />
-            </label>
-            <div className="flex gap-1">
-              {(['1', 'k', 'k²'] as const).map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => setExpr(e)}
-                  className={`rounded border px-2 py-1 font-mono cursor-pointer ${
-                    expr === e
-                      ? 'border-amber-400 bg-amber-500/20 text-white'
-                      : 'border-slate-700 bg-slate-950 text-slate-400'
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-          </div>
-          <pre className="overflow-x-auto rounded bg-slate-950 p-2.5 font-mono text-[11px] leading-relaxed text-emerald-200">
-{`total ← 0
-for k ← ${lo} to ${safeHi} do
-    total ← total + ${expr}`}
-          </pre>
-        </div>
-
-        <div className="space-y-2.5 rounded-lg border border-slate-800 bg-slate-900 p-3 text-xs">
-          <div className="font-bold text-indigo-300">1. Write out the terms</div>
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-sm text-white">
-            {shown.map((k, i) => (
-              <React.Fragment key={i}>
-                {i > 0 && <span className="text-slate-500">+</span>}
-                {k === null ? (
-                  <span className="text-slate-400">…</span>
-                ) : (
-                  <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5">
-                    {expr === '1' ? '1' : expr === 'k' ? k : `${k}²`}
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-          <div className="font-bold text-indigo-300">2. Count the terms: upper − lower + 1</div>
-          <div className="rounded border border-slate-800 bg-slate-950 px-2.5 py-1.5 font-mono text-white">
-            {safeHi} − {lo} + 1 = <span className="font-bold text-emerald-300">{count}</span> terms
-          </div>
-          <div className="font-bold text-indigo-300">3. Add them up</div>
-          <div className="rounded border border-emerald-500/40 bg-emerald-950/30 px-2.5 py-1.5 font-mono font-bold text-white">
-            Total = {total}
-            {expr === 'k' && lo === 1 && (
-              <span className="ml-2 font-normal text-emerald-300">
-                check: n(n+1)/2 = {safeHi}·{safeHi + 1}/2 = {(safeHi * (safeHi + 1)) / 2}
-              </span>
-            )}
-            {expr === '1' && (
-              <span className="ml-2 font-normal text-emerald-300">(every term is 1, so total = count)</span>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 };
 
 export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
@@ -877,8 +759,6 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             </p>
           </div>
         </div>
-
-        <SigmaReadingLab />
 
         {/* Example Selector Buttons */}
         <div className="flex flex-wrap gap-2">

@@ -631,6 +631,22 @@ export const ALGORITHMS_PART2: AlgorithmMeta[] = [
         },
       },
       {
+        id: 'cr-exam-thisterm-mid-q6',
+        name: 'This Term MidTerm Exam Q6 (10 Coins: 4, 3, 5, 2, 1, 10, 6, 2, 4, 3)',
+        badge: 'Past Exam',
+        description:
+          'Exact 15-mark Coin-Row DP question from this semester’s Midterm Exam Q6 (10 coins, vertical i/C/F table).',
+        inputSummary: 'C = [4, 3, 5, 2, 1, 10, 6, 2, 4, 3]',
+        customInputDefaults: { coins: '4, 3, 5, 2, 1, 10, 6, 2, 4, 3' },
+        examSimulation: {
+          examTitle: 'This Term MidTerm Exam — Question 6 (Coin Problems)',
+          examType: 'Midterm',
+          marks: '15 Marks',
+          questionText:
+            'There are TEN coins, placed in a row as given: 4, 3, 5, 2, 1, 10, 6, 2, 4, 3.\nDetermine which coins must be picked to maximize the amount of money subject to the constraint that no two coins adjacent in the initial row can be picked up. Fill the DP table F[0..10] and state the selected coins.',
+        },
+      },
+      {
         id: 'cr-exam-cfe2025-final',
         name: 'Fall 2025 CFE Final Exam Q2(a) (Coins: 5, 1, 9, 10, 9, 2 ➔ Max = 23)',
         badge: 'Past Exam',

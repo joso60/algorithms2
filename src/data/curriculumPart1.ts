@@ -237,7 +237,7 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
       },
       {
         id: 'dcs-v1-exam-2023',
-        name: 'Winter 2023 MidTerm Q1 & Slide 26 (7, 3, 6, 7, 7, 3, 2, 5, 1, 5, 9, 3, 1, 4, 5)',
+        name: 'Winter 2023 MidTerm Q1, This Term MidTerm Q1 & Slide 26 (7, 3, 6, 7, 7, 3, 2, 5, 1, 5, 9, 3, 1, 4, 5)',
         badge: 'Past Exam',
         slideExerciseLabel: 'Slide Exercise: Lecture 02 (Slide 26)',
         description:
@@ -1123,6 +1123,25 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         },
       },
       {
+        id: 'bm-exam-thisterm-mid-q2',
+        name: 'This Term MidTerm Exam Q2 (Binary: P = "01010", T = "01011000100110110101010100")',
+        badge: 'Past Exam',
+        description:
+          'Exact 15-mark Binary Boyer-Moore question from this semester’s Midterm Exam Q2.',
+        inputSummary: 'P = "01010", T = "01011000100110110101010100"',
+        customInputDefaults: {
+          text: '01011000100110110101010100',
+          pattern: '01010',
+        },
+        examSimulation: {
+          examTitle: 'This Term MidTerm Exam — Question 2 (String Matching)',
+          examType: 'Midterm',
+          marks: '15 Marks',
+          questionText:
+            'Using Boyer-Moore algorithm, construct bad-symbol table for Pattern: 01010 and then search this pattern in text: 01011000100110110101010100.\nNote: At every step, clearly show the shift you apply, calculated from bad-symbol table (to be filled by you) and/or good-suffix table.',
+        },
+      },
+      {
         id: 'bm-exam-fall2025-final',
         name: 'Fall 2025 Final Exam Q1(a) & Slide 42 ("BAOBAB" in "BESS_KNEW_ABOUT_BAOBABS")',
         badge: 'Past Exam',
@@ -1411,6 +1430,25 @@ export const ALGORITHMS_PART1: AlgorithmMeta[] = [
         customInputDefaults: {
           keys: '15, 25, 35, 45, 5, 16',
           tableSize: '10',
+        },
+      },
+      {
+        id: 'hash-exam-thisterm-mid-q4',
+        name: 'This Term MidTerm Exam Q4 (String Folding + Quadratic Probing: ABET, BST, DEFER, BSCS, BEAT, KAU, m=10)',
+        badge: 'Past Exam',
+        description:
+          'Exact 10-mark Hashing question from this semester’s Midterm Exam Q4 (0-based A=0..Z=25, folding sum until < 10, quadratic probing, hint slot 0 = BEAT).',
+        inputSummary: 'Words = [ABET, BST, DEFER, BSCS, BEAT, KAU], m = 10',
+        customInputDefaults: {
+          keys: 'ABET, BST, DEFER, BSCS, BEAT, KAU',
+          tableSize: '10',
+        },
+        examSimulation: {
+          examTitle: 'This Term MidTerm Exam — Question 4 (Hashing)',
+          examType: 'Midterm',
+          marks: '10 Marks',
+          questionText:
+            'Insert the given keys (in the order shown from left to right) into a hash table with an array of size 10: ABET, BST, DEFER, BSCS, BEAT, KAU.\nConvert each letter to its numeric equivalent (A=0, B=1, ..., Z=25), apply the folding method (add all mapped values together, repeating until the hash address is less than 10), and show the result of the insertions when collisions are resolved through quadratic probing.',
         },
       },
       {
