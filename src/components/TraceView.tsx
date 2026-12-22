@@ -8515,13 +8515,29 @@ export const TraceView: React.FC<TraceViewProps> = ({
             const isAssignment = ex.badge === 'Assignment';
             const isSlideEx = ex.badge === 'Slide Exercise';
             const isPastExam = ex.badge === 'Past Exam';
+            const examHaystack = `${ex.name} ${ex.examSimulation?.examTitle ?? ''} ${ex.examSimulation?.examType ?? ''}`.toLowerCase();
+            const hasFinal = isPastExam && (examHaystack.includes('final') || examHaystack.includes('cfe'));
+            const hasMidterm = isPastExam && (examHaystack.includes('midterm') || examHaystack.includes('mid term'));
+            const pastExamLabel = !isPastExam
+              ? ex.badge
+              : hasFinal && hasMidterm
+                ? 'Past Mid & Final'
+                : hasFinal
+                  ? 'Past Final'
+                  : hasMidterm
+                    ? 'Past Midterm'
+                    : 'Past Exam';
             const badgeColor =
               isAssignment
                 ? 'bg-[#F5C542]/20 text-[#F5C542] border-[#F5C542]/60'
                 : isSlideEx
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                   : isPastExam
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    ? hasFinal && hasMidterm
+                      ? 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/50'
+                      : hasFinal
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                     : ex.badge === 'Slide Example'
                       ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                       : ex.badge === 'Edge Case'
@@ -8556,7 +8572,7 @@ export const TraceView: React.FC<TraceViewProps> = ({
                   </span>
                 )}
                 <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
-                  {isAssignment ? `Assignment ${ex.assignmentNumber ?? ''}` : ex.badge}
+                  {isAssignment ? `Assignment ${ex.assignmentNumber ?? ''}` : pastExamLabel}
                 </span>
                 <span>{ex.name}</span>
               </button>
