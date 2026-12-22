@@ -288,16 +288,13 @@ const PAST_EXAM_COMPLEXITY_QUESTIONS: PastExamComplexityQuestion[] = [
       examPaper: p.examSource,
       marks: p.examType === 'Slide' ? 'Slide Exercise' : '4 Marks',
       title: p.title,
-      questionPrompt:
-        'Find the basic operation, set up the summation C(n), and derive the worst- and best-case class:',
+      questionPrompt: 'Formal asymptotic analysis:',
       codeOrFormulaBlock: p.pseudocode.join('\n'),
-      howToSolveSteps: [
-        `Basic Operation: ${p.basicOp} (Input: ${p.inputParam})`,
-        ...p.steps.map((st) => {
-          const cleanTitle = st.lineTitle.replace(/^Step\s*\d+:\s*/i, '');
-          return `${cleanTitle}: ${st.equation}  —  ${st.explanation}`;
-        }),
-      ],
+      howToSolveSteps: p.steps.map((st) =>
+        st.explanation && st.explanation.startsWith('Since ')
+          ? `${st.equation}   // ${st.explanation}`
+          : st.equation
+      ),
       finalAnswer: p.finalResult,
     };
   }),
@@ -927,30 +924,35 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
             )}
           </div>
 
-          {/* Right 7 Cols: Simple 2-3 Step Solution */}
+          {/* Right 7 Cols: Pure Aligned Formal Math Derivation (Zero Fluff) */}
           <div className="lg:col-span-7 space-y-3">
-            {activeExample.steps.map((st, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-slate-800 bg-slate-950 p-4 space-y-1.5"
-              >
-                <div className="text-xs font-bold text-indigo-300">{st.stepTitle}</div>
-                <div className="rounded-lg border border-indigo-500/30 bg-slate-900 px-3 py-2 font-mono text-xs text-white overflow-x-auto">
-                  <MathLine text={st.formula} />
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{st.explanation}</p>
+            <div className="rounded-xl border border-slate-700 bg-slate-950 p-5 shadow-inner space-y-2.5 overflow-x-auto">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-300 border-b border-slate-800 pb-1.5">
+                Formal Analysis
               </div>
-            ))}
+              <div className="space-y-2 pt-1 font-mono text-sm sm:text-base text-slate-100">
+                {activeExample.steps.map((st, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-0.5"
+                  >
+                    <div className="whitespace-nowrap">
+                      <MathLine text={st.formula} />
+                    </div>
+                    {st.explanation && st.explanation.length <= 48 && (
+                      <span className="text-xs font-serif italic text-amber-300/90">
+                        {st.explanation}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
 
-            <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/30 p-4 flex items-center gap-3">
+            <div className="rounded-xl border-2 border-emerald-500/60 bg-emerald-950/30 px-4 py-3 flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <div>
-                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-                  Final Answer
-                </div>
-                <div className="text-sm font-mono font-bold text-white mt-0.5">
-                  <MathLine text={activeExample.finalAnswer} />
-                </div>
+              <div className="text-sm sm:text-base font-mono font-bold text-white">
+                <MathLine text={activeExample.finalAnswer} />
               </div>
             </div>
           </div>
@@ -1184,45 +1186,44 @@ export const AnalyzeView: React.FC<AnalyzeViewProps> = ({ algorithm }) => {
                     </div>
                   ) : (
                     <>
-                      <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
-                        <div className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-300">
-                          How to Solve
+                      <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 sm:p-5 space-y-2.5 overflow-x-auto">
+                        <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300 border-b border-slate-800 pb-1.5">
+                          Formal Analysis Steps
                         </div>
-                        <ul className="space-y-2 text-xs text-slate-200 leading-relaxed">
+                        <div className="space-y-2 font-mono text-xs sm:text-sm text-slate-100 pt-1">
                           {eq.howToSolveSteps.slice(0, revealedCount).map((st, sIdx) => {
-                            const colonIdx = st.indexOf(': ');
-                            const hasLeadIn = colonIdx > 0 && colonIdx <= 48;
+                            const noteSplit = st.split('   // ');
+                            const mathPart = noteSplit[0];
+                            const notePart = noteSplit[1];
                             return (
-                              <li key={sIdx} className="flex items-start gap-2">
-                                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 border border-indigo-400/50 font-mono text-[10px] font-bold text-indigo-200">
-                                  {sIdx + 1}
-                                </span>
-                                <span className="font-mono">
-                                  {hasLeadIn ? (
-                                    <>
-                                      <strong className="text-white font-semibold">{st.slice(0, colonIdx + 1)}</strong>{' '}
-                                      <MathLine text={st.slice(colonIdx + 2)} />
-                                    </>
-                                  ) : (
-                                    <MathLine text={st} />
-                                  )}
-                                </span>
-                              </li>
+                              <div
+                                key={sIdx}
+                                className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 py-0.5"
+                              >
+                                <div className="flex items-baseline gap-2.5">
+                                  <span className="text-[10px] font-mono text-slate-500 select-none w-4 text-right shrink-0">
+                                    {sIdx + 1}.
+                                  </span>
+                                  <span className="font-medium text-white">
+                                    <MathLine text={mathPart} />
+                                  </span>
+                                </div>
+                                {notePart && (
+                                  <span className="text-xs font-serif italic text-amber-300/90 border border-amber-400/30 bg-amber-500/10 rounded-full px-2.5 py-0.5">
+                                    {notePart}
+                                  </span>
+                                )}
+                              </div>
                             );
                           })}
-                        </ul>
+                        </div>
                       </div>
 
                       {allRevealed && (
-                        <div className="rounded-lg border border-emerald-500/50 bg-emerald-950/30 px-4 py-3 flex items-center gap-3">
+                        <div className="rounded-lg border-2 border-emerald-500/60 bg-emerald-950/30 px-4 py-3 flex items-center gap-3">
                           <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-                          <div>
-                            <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                              Final Answer
-                            </div>
-                            <div className="font-mono text-xs sm:text-sm font-bold text-white mt-0.5">
-                              <MathLine text={eq.finalAnswer} />
-                            </div>
+                          <div className="font-mono text-sm sm:text-base font-bold text-white">
+                            <MathLine text={eq.finalAnswer} />
                           </div>
                         </div>
                       )}
