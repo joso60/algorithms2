@@ -33,6 +33,7 @@ export type AlgorithmId =
   | 'kruskal'
   | 'dijkstra'
   | 'huffman'
+  | 'geometric-lp'
   | 'simplex'
   | 'max-flow'
   | 'bipartite-matching'
@@ -206,6 +207,36 @@ export interface StateSpaceTreeView {
   operationNote?: string;
 }
 
+export interface GeometricLPLineView {
+  id: string;
+  label: string;
+  a: number;
+  b: number;
+  op: '<=' | '>=' | '=';
+  c: number;
+  color: string;
+  active?: boolean;
+}
+
+export interface GeometricLPPointView {
+  x: number;
+  y: number;
+  label: string;
+  zValue?: number;
+  isOptimal?: boolean;
+  isNew?: boolean;
+}
+
+export interface GeometricLPView {
+  objectiveLabel: string; // e.g., "Maximize z = 3x + y"
+  maxAxis: number; // e.g., 6 or 8
+  lines: GeometricLPLineView[];
+  feasiblePolygon?: { x: number; y: number }[];
+  feasibleKind?: 'bounded' | 'unbounded' | 'infeasible';
+  points?: GeometricLPPointView[];
+  caption: string;
+}
+
 export interface TraceStep {
   stepNumber: number;
   codeLine: number; // 1-based line in pseudocode
@@ -218,6 +249,7 @@ export interface TraceStep {
   obstTreeView?: OBSTTreeConstructionView;
   huffmanView?: HuffmanStepView;
   stateSpaceTreeView?: StateSpaceTreeView;
+  geometricLPView?: GeometricLPView;
   bTreeView?: {
     order: number;
     minKeys: number;

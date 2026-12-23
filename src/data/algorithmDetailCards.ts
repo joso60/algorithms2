@@ -329,6 +329,19 @@ export const ALGORITHM_DETAIL_CARDS: Record<AlgorithmId, AlgorithmDetailCard> = 
     realWorldExample:
       'Lossless file compression in ZIP/GZIP archives, PNG images, and MP3/JPEG entropy encoding.',
   },
+  'geometric-lp': {
+    formulaLabel: '2D Geometric Linear Programming (4-Step Method)',
+    formulaLines: [
+      '1. Set each constraint to = ; find intercepts (x = 0 → y,  y = 0 → x) & draw lines',
+      '2. Test (0, 0) to shade each half-plane → Overlap = Feasible Region',
+      '3. Solve pairwise line intersections to list all Extreme (Corner) Points',
+      '4. Evaluate z = c₁x + c₂y at every corner → Best corner = Optimal (or Unbounded / Infeasible)',
+    ],
+    coreIdea:
+      'By the Fundamental Theorem of LP, if a nonempty bounded feasible polygon exists, the maximum or minimum of z MUST occur at one of its corner (extreme) points.',
+    realWorldExample:
+      'Deciding how many units of 2 products to manufacture to maximize profit given limited machine hours and raw materials.',
+  },
   simplex: {
     formulaLabel: 'Simplex Pivot & Ratio Rules',
     formulaLines: [

@@ -4,6 +4,8 @@ import type {
   TableCellData,
   GraphEdgeView,
   StateSpaceTreeNodeView,
+  GeometricLPLineView,
+  GeometricLPPointView,
 } from '../types/algorithm';
 
 function cell(
@@ -37,6 +39,412 @@ function fmtNum(val: number): string {
     }
   }
   return Number(val.toFixed(4)).toString();
+}
+
+// ============================================================================
+// 0. GEOMETRIC LINEAR PROGRAMMING TRACE GENERATOR (Lecture 19 & MakeUp 2023 Q4)
+// ============================================================================
+export function generateGeometricLPSteps(
+  objectiveStr: string,
+  constraintsStr: string,
+  modeStr = 'max'
+): TraceStep[] {
+  const isMin = modeStr.trim().toLowerCase().startsWith('min');
+  const objNums = objectiveStr
+    .split(',')
+    .map((s) => parseFloat(s.trim()))
+    .filter((n) => !Number.isNaN(n));
+  const c1 = objNums[0] ?? 3;
+  const c2 = objNums[1] ?? 1;
+
+  interface ParsedConstraint {
+    a: number;
+    b: number;
+    op: '<=' | '>=' | '=';
+    c: number;
+    label: string;
+    color: string;
+  }
+
+  const palette = ['#2563eb', '#dc2626', '#7c3aed', '#0d9488'];
+  const constraints: ParsedConstraint[] = [];
+  const fmtTerm = (coef: number, v: string, first: boolean) => {
+    if (coef === 0) return '';
+    const sign = coef < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ';
+    const abs = Math.abs(coef);
+    return `${sign}${abs === 1 ? '' : abs}${v}`;
+  };
+
+  constraintsStr
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .forEach((raw, idx) => {
+      const m = raw.match(/^\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*(<=|>=|=)\s*([+-]?\d*\.?\d+)\s*$/);
+      if (m) {
+        const a = parseFloat(m[1]);
+        const b = parseFloat(m[2]);
+        const op = m[3] as '<=' | '>=' | '=';
+        const c = parseFloat(m[4]);
+        const lhs = `${fmtTerm(a, 'x', true)}${fmtTerm(b, 'y', a === 0)}`.trim() || '0';
+        const opSym = op === '<=' ? '≤' : op === '>=' ? '≥' : '=';
+        constraints.push({
+          a,
+          b,
+          op,
+          c,
+          label: `${lhs} ${opSym} ${c}`,
+          color: palette[idx % palette.length],
+        });
+      }
+    });
+
+  if (constraints.length === 0) {
+    constraints.push(
+      { a: -1, b: 1, op: '<=', c: 1, label: '−x + y ≤ 1', color: palette[0] },
+      { a: 2, b: 1, op: '<=', c: 4, label: '2x + y ≤ 4', color: palette[1] }
+    );
+  }
+
+  const objLabel = `${isMin ? 'Minimize' : 'Maximize'} z = ${fmtTerm(c1, 'x', true)}${fmtTerm(c2, 'y', c1 === 0)}`;
+
+  let maxCoord = 5;
+  constraints.forEach((con) => {
+    if (con.a !== 0 && con.c / con.a > 0 && con.c / con.a < 25) {
+      maxCoord = Math.max(maxCoord, Math.ceil(con.c / con.a) + 1);
+    }
+    if (con.b !== 0 && con.c / con.b > 0 && con.c / con.b < 25) {
+      maxCoord = Math.max(maxCoord, Math.ceil(con.c / con.b) + 1);
+    }
+  });
+  for (let i = 0; i < constraints.length; i++) {
+    for (let j = i + 1; j < constraints.length; j++) {
+      const det = constraints[i].a * constraints[j].b - constraints[j].a * constraints[i].b;
+      if (Math.abs(det) > 1e-9) {
+        const ix = (constraints[i].c * constraints[j].b - constraints[j].c * constraints[i].b) / det;
+        const iy = (constraints[i].a * constraints[j].c - constraints[j].a * constraints[i].c) / det;
+        if (ix >= -0.01 && iy >= -0.01 && ix < 25 && iy < 25) {
+          maxCoord = Math.max(maxCoord, Math.ceil(Math.max(ix, iy)) + 1);
+        }
+      }
+    }
+  }
+  const maxAxis = Math.min(14, Math.max(5, maxCoord));
+
+  const BIG = maxAxis * 3;
+  const clipHalfPlane = (
+    poly: { x: number; y: number }[],
+    a: number,
+    b: number,
+    op: '<=' | '>=' | '=',
+    c: number
+  ) => {
+    const inside = (p: { x: number; y: number }) => {
+      const val = a * p.x + b * p.y;
+      if (op === '<=') return val <= c + 1e-7;
+      if (op === '>=') return val >= c - 1e-7;
+      return Math.abs(val - c) <= 1e-7;
+    };
+    const intersect = (p1: { x: number; y: number }, p2: { x: number; y: number }) => {
+      const v1 = a * p1.x + b * p1.y - c;
+      const v2 = a * p2.x + b * p2.y - c;
+      const t = v1 / (v1 - v2);
+      return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+    };
+    const out: { x: number; y: number }[] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const cur = poly[i];
+      const prev = poly[(i + poly.length - 1) % poly.length];
+      const curIn = inside(cur);
+      const prevIn = inside(prev);
+      if (curIn) {
+        if (!prevIn) out.push(intersect(prev, cur));
+        out.push(cur);
+      } else if (prevIn) {
+        out.push(intersect(prev, cur));
+      }
+    }
+    return out;
+  };
+
+  let bigPoly: { x: number; y: number }[] = [
+    { x: 0, y: 0 },
+    { x: BIG, y: 0 },
+    { x: BIG, y: BIG },
+    { x: 0, y: BIG },
+  ];
+  for (const con of constraints) {
+    bigPoly = clipHalfPlane(bigPoly, con.a, con.b, con.op, con.c);
+  }
+
+  let viewPoly: { x: number; y: number }[] = [
+    { x: 0, y: 0 },
+    { x: maxAxis, y: 0 },
+    { x: maxAxis, y: maxAxis },
+    { x: 0, y: maxAxis },
+  ];
+  for (const con of constraints) {
+    viewPoly = clipHalfPlane(viewPoly, con.a, con.b, con.op, con.c);
+  }
+
+  const isInfeasible = bigPoly.length < 3;
+  const touchesFarBoundary = !isInfeasible && bigPoly.some((p) => p.x >= BIG - 1e-3 || p.y >= BIG - 1e-3);
+  const feasibleKind: 'bounded' | 'unbounded' | 'infeasible' = isInfeasible
+    ? 'infeasible'
+    : touchesFarBoundary
+      ? 'unbounded'
+      : 'bounded';
+
+  const round2 = (v: number) => Math.round(v * 100) / 100;
+  const dedupPoints = (pts: { x: number; y: number }[]) => {
+    const res: { x: number; y: number }[] = [];
+    for (const p of pts) {
+      const rx = round2(Math.abs(p.x) < 1e-6 ? 0 : p.x);
+      const ry = round2(Math.abs(p.y) < 1e-6 ? 0 : p.y);
+      if (!res.some((q) => Math.abs(q.x - rx) < 1e-3 && Math.abs(q.y - ry) < 1e-3)) {
+        res.push({ x: rx, y: ry });
+      }
+    }
+    return res;
+  };
+
+  const trueCorners = isInfeasible
+    ? []
+    : dedupPoints(bigPoly.filter((p) => p.x < BIG - 1e-3 && p.y < BIG - 1e-3));
+
+  const evalZ = (p: { x: number; y: number }) => round2(c1 * p.x + c2 * p.y);
+  let bestCorner: { x: number; y: number; z: number } | null = null;
+  if (feasibleKind === 'bounded' && trueCorners.length > 0) {
+    for (const p of trueCorners) {
+      const z = evalZ(p);
+      if (!bestCorner || (isMin ? z < bestCorner.z : z > bestCorner.z)) {
+        bestCorner = { x: p.x, y: p.y, z };
+      }
+    }
+  }
+
+  const toLineView = (con: ParsedConstraint, idx: number, active: boolean): GeometricLPLineView => ({
+    id: `c-${idx}`,
+    label: con.label,
+    a: con.a,
+    b: con.b,
+    op: con.op,
+    c: con.c,
+    color: con.color,
+    active,
+  });
+
+  const steps: TraceStep[] = [];
+
+  steps.push({
+    stepNumber: 1,
+    codeLine: 1,
+    title: 'Step 1 [Setup]: Restrict to First Quadrant (x ≥ 0, y ≥ 0)',
+    explanation: `We want to ${objLabel} subject to ${constraints.map((c) => c.label).join(', ')} and non-negativity x ≥ 0, y ≥ 0. Start by drawing the x and y axes and restricting to the first quadrant.`,
+    formula: `${objLabel}   |   Constraints: ${constraints.map((c) => c.label).join(' , ')}`,
+    tables: [],
+    geometricLPView: {
+      objectiveLabel: objLabel,
+      maxAxis,
+      lines: [],
+      caption: 'Coordinate plane ready — First Quadrant (x ≥ 0, y ≥ 0)',
+    },
+  });
+
+  const drawnLines: GeometricLPLineView[] = [];
+  constraints.forEach((con, idx) => {
+    const xInt = con.a !== 0 ? round2(con.c / con.a) : null;
+    const yInt = con.b !== 0 ? round2(con.c / con.b) : null;
+    const originHolds =
+      con.op === '<=' ? 0 <= con.c : con.op === '>=' ? 0 >= con.c : 0 === con.c;
+    const shadeNote =
+      con.c === 0
+        ? `Passes through (0, 0) → test (1, 0): ${con.a} ${con.op === '<=' ? '≤' : '≥'} 0 is ${
+            (con.op === '<=' ? con.a <= 0 : con.a >= 0) ? 'TRUE (shade right/below)' : 'FALSE (shade left/above)'
+          }`
+        : `Test (0, 0): 0 ${con.op === '<=' ? '≤' : '≥'} ${con.c} is ${originHolds ? 'TRUE → shade toward (0, 0)' : 'FALSE → shade away from (0, 0)'}`;
+
+    drawnLines.forEach((l) => {
+      l.active = false;
+    });
+    drawnLines.push(toLineView(con, idx, true));
+
+    steps.push({
+      stepNumber: steps.length + 1,
+      codeLine: 2,
+      title: `Plot Constraint ${idx + 1}: ${con.label}`,
+      explanation: `Convert to equation and find intercepts: ${
+        xInt !== null ? `x-intercept = (${xInt}, 0)` : 'no x-intercept'
+      }, ${
+        yInt !== null ? `y-intercept = (0, ${yInt})` : 'no y-intercept'
+      }. ${shadeNote}.`,
+      formula: `${con.label}   →   ${shadeNote}`,
+      tables: [
+        {
+          id: `glp-line-${idx}`,
+          title: `Boundary Line ${idx + 1}: ${con.label}`,
+          colHeaders: ['Constraint', 'x-intercept (y=0)', 'y-intercept (x=0)', 'Shading Test'],
+          rows: [
+            [
+              cell(con.label, 'active'),
+              cell(xInt !== null ? `(${xInt}, 0)` : '—', 'computed'),
+              cell(yInt !== null ? `(0, ${yInt})` : '—', 'computed'),
+              cell(shadeNote, 'match'),
+            ],
+          ],
+        },
+      ],
+      geometricLPView: {
+        objectiveLabel: objLabel,
+        maxAxis,
+        lines: drawnLines.map((l) => ({ ...l })),
+        caption: `Plotted boundary line ${idx + 1}: ${con.label}`,
+      },
+    });
+  });
+
+  drawnLines.forEach((l) => {
+    l.active = false;
+  });
+  steps.push({
+    stepNumber: steps.length + 1,
+    codeLine: feasibleKind === 'bounded' ? 3 : 4,
+    title:
+      feasibleKind === 'infeasible'
+        ? 'Shade Overlap: EMPTY Feasible Region (INFEASIBLE ∅)'
+        : feasibleKind === 'unbounded'
+          ? 'Shade Overlap: UNBOUNDED Feasible Region (Open to +∞)'
+          : 'Shade Overlap: Bounded Convex Feasible Region',
+    explanation:
+      feasibleKind === 'infeasible'
+        ? 'The shaded half-planes NEVER overlap in the first quadrant! The feasible region is empty (∅), so NO solution satisfies all constraints.'
+        : feasibleKind === 'unbounded'
+          ? 'The shaded overlap extends infinitely without an upper boundary! For a maximization problem with positive coefficients, z grows arbitrarily large (z → +∞).'
+          : 'The overlap of all shaded half-planes forms a closed, bounded convex polygon (the Feasible Region). By the Fundamental Theorem of LP, the optimum lies at one of its corner points!',
+    formula:
+      feasibleKind === 'infeasible'
+        ? 'Feasible Region = ∅  ⇒  INFEASIBLE (No Solution)'
+        : feasibleKind === 'unbounded'
+          ? 'Feasible Region is UNBOUNDED  ⇒  No Finite Optimal Solution'
+          : `Feasible Region is Bounded with ${trueCorners.length} Extreme (Corner) Points`,
+    tables: [],
+    geometricLPView: {
+      objectiveLabel: objLabel,
+      maxAxis,
+      lines: drawnLines.map((l) => ({ ...l })),
+      feasiblePolygon: viewPoly,
+      feasibleKind,
+      caption:
+        feasibleKind === 'infeasible'
+          ? 'No overlapping region — INFEASIBLE!'
+          : feasibleKind === 'unbounded'
+            ? 'Shaded feasible region is UNBOUNDED ↗'
+            : 'Shaded convex polygon = Feasible Region',
+    },
+  });
+
+  if (feasibleKind === 'infeasible') {
+    return steps;
+  }
+
+  const cornerPointsView: GeometricLPPointView[] = trueCorners.map((p) => ({
+    x: p.x,
+    y: p.y,
+    label: `(${p.x}, ${p.y})`,
+    isNew: true,
+  }));
+
+  steps.push({
+    stepNumber: steps.length + 1,
+    codeLine: 5,
+    title: `Find Extreme (Corner) Points: ${trueCorners.map((p) => `(${p.x}, ${p.y})`).join(', ')}`,
+    explanation: `Solve the pairwise intersections of the boundary lines touching the feasible region. The extreme points are: ${trueCorners
+      .map((p) => `(${p.x}, ${p.y})`)
+      .join(', ')}.`,
+    formula: `Extreme Points = { ${trueCorners.map((p) => `(${p.x}, ${p.y})`).join(', ')} }`,
+    tables: [
+      {
+        id: 'glp-corners',
+        title: 'Extreme (Corner) Points of the Feasible Region',
+        colHeaders: ['Corner #', 'Coordinates (x, y)'],
+        rows: trueCorners.map((p, i) => [cell(i + 1, 'default'), cell(`(${p.x}, ${p.y})`, 'active')]),
+      },
+    ],
+    geometricLPView: {
+      objectiveLabel: objLabel,
+      maxAxis,
+      lines: drawnLines.map((l) => ({ ...l })),
+      feasiblePolygon: viewPoly,
+      feasibleKind,
+      points: cornerPointsView,
+      caption: `Identified ${trueCorners.length} corner point(s) on the feasible boundary`,
+    },
+  });
+
+  const evaluatedPoints: GeometricLPPointView[] = trueCorners.map((p) => {
+    const z = evalZ(p);
+    const isOpt = Boolean(bestCorner && p.x === bestCorner.x && p.y === bestCorner.y);
+    return {
+      x: p.x,
+      y: p.y,
+      label: isOpt ? `(${p.x}, ${p.y}) ★ z=${z}` : `(${p.x}, ${p.y})`,
+      zValue: z,
+      isOptimal: isOpt,
+    };
+  });
+
+  const evalTable: VisualTable = {
+    id: 'glp-eval',
+    title: `Evaluate Objective Function (${objLabel}) at Every Corner Point`,
+    colHeaders: ['Extreme Point (x, y)', `z = ${c1}x + ${c2}y`, 'Result'],
+    rows: trueCorners.map((p) => {
+      const z = evalZ(p);
+      const isOpt = Boolean(bestCorner && p.x === bestCorner.x && p.y === bestCorner.y);
+      return [
+        cell(`(${p.x}, ${p.y})`, isOpt ? 'match' : 'default'),
+        cell(`${c1}(${p.x}) + ${c2}(${p.y}) = ${z}`, isOpt ? 'match' : 'computed'),
+        cell(
+          feasibleKind === 'unbounded'
+            ? 'Unbounded (z → +∞)'
+            : isOpt
+              ? `OPTIMAL (${isMin ? 'MIN' : 'MAX'}) ★`
+              : '—',
+          isOpt ? 'match' : 'default'
+        ),
+      ];
+    }),
+  };
+
+  const finalSummary =
+    feasibleKind === 'unbounded'
+      ? 'UNBOUNDED — No finite optimal solution (z → +∞)'
+      : bestCorner
+        ? `Optimal Solution: x = ${bestCorner.x}, y = ${bestCorner.y}  ⇒  ${isMin ? 'Min' : 'Max'} z = ${bestCorner.z}`
+        : 'No solution';
+
+  steps.push({
+    stepNumber: steps.length + 1,
+    codeLine: 6,
+    title: `Final Step: ${finalSummary}`,
+    explanation:
+      feasibleKind === 'unbounded'
+        ? `Even though corner points exist (${trueCorners.map((p) => `(${p.x},${p.y})`).join(', ')}), the feasible region is UNBOUNDED in the direction of increasing z. Points like (n, 0) stay feasible for any n → ∞, so no finite optimal solution exists!`
+        : `Plug every extreme point into ${objLabel}. The optimal corner is (${bestCorner?.x}, ${bestCorner?.y}) with optimal value z = ${bestCorner?.z}.`,
+    formula: finalSummary,
+    tables: [evalTable],
+    geometricLPView: {
+      objectiveLabel: objLabel,
+      maxAxis,
+      lines: drawnLines.map((l) => ({ ...l })),
+      feasiblePolygon: viewPoly,
+      feasibleKind,
+      points: evaluatedPoints,
+      caption: finalSummary,
+    },
+    outputString: finalSummary,
+  });
+
+  return steps;
 }
 
 // ============================================================================

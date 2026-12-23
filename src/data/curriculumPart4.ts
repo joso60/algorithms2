@@ -2,13 +2,199 @@ import type { AlgorithmMeta } from '../types/algorithm';
 
 export const ALGORITHMS_PART4: AlgorithmMeta[] = [
   // ============================================================================
-  // 24. THE SIMPLEX METHOD & LINEAR PROGRAMMING (Lectures 19–21)
+  // 23b. ITERATIVE IMPROVEMENT & GEOMETRIC LINEAR PROGRAMMING (Lecture 19)
+  // ============================================================================
+  {
+    id: 'geometric-lp',
+    title: 'Geometric Linear Programming (Iterative Improvement Intro)',
+    shortTitle: 'Geometric LP (Ch 19)',
+    lectureFile: '19-CPCS 324 - IterativeImprovement-Intro.pptx',
+    category: 'iterative-improvement',
+    categoryLabel: 'Module 5: Iterative Improvement',
+    indexingRule: '2D Plane (x ≥ 0, y ≥ 0) | Extreme Points of Feasible Region',
+    summary:
+      'Solves 2-variable Linear Programming problems geometrically (Lecture 19 — INCLUDED in the Final Exam, while Simplex Lectures 20–21 are excluded). Plots each linear inequality as a boundary line, shades the Feasible Region, identifies all corner (extreme) points, and evaluates the objective function z = c₁x + c₂y to find the optimum (or classify as Unbounded / Infeasible).',
+    pseudocodeTitle: 'Geometric Linear Programming — 4-Step Exam Method (Lecture 19)',
+    pseudocodeLines: [
+      'Step 1 [Non-negativity]: Restrict to the First Quadrant (x ≥ 0, y ≥ 0)',
+      'Step 2 [Plot Boundary Lines]: Replace each ≤ / ≥ with = ; find intercepts (x=0, y=0) and draw lines',
+      'Step 3 [Shade Feasible Region]: Test origin (0, 0) for each inequality; overlap = Feasible Region',
+      '        • Empty overlap → INFEASIBLE (no solution)   |   Open to ∞ → UNBOUNDED',
+      'Step 4 [Find Extreme Points]: Solve intersections of every pair of active boundary lines',
+      'Step 5 [Evaluate Objective]: Plug every corner (x, y) into z = c₁x + c₂y; pick best corner → OPTIMAL!',
+    ],
+    examples: [
+      {
+        id: 'glp-slide-ex1',
+        name: 'Lecture 19 Slide Example: Maximize 3x + 5y (x+y ≤ 4, x+3y ≤ 6 → Opt (3, 1), z = 14)',
+        badge: 'Slide Example',
+        description:
+          'Classic Lecture 19 / Levitin geometric LP example: Maximize z = 3x + 5y subject to x + y ≤ 4, x + 3y ≤ 6, x ≥ 0, y ≥ 0. Optimal corner point is (3, 1) with z = 14.',
+        inputSummary: 'Max z = 3x + 5y | s.t. x+y ≤ 4, x+3y ≤ 6, x,y ≥ 0 → (3, 1), z = 14',
+        customInputDefaults: {
+          objective: '3, 5',
+          constraints: '1, 1 <= 4; 1, 3 <= 6',
+          mode: 'max',
+        },
+      },
+      {
+        id: 'glp-exam-makeup2023-q4a',
+        name: 'Winter 2023 MakeUp Final Q4(a): Maximize 3x + y (−x+y ≤ 1, 2x+y ≤ 4 → Opt (2, 0), z = 6)',
+        badge: 'Past Exam',
+        description:
+          'Exact 5-point Final Exam problem from Winter 2023 MakeUp Final Q4(a): Solve geometrically Maximize 3x + y subject to −x + y ≤ 1, 2x + y ≤ 4, x ≥ 0, y ≥ 0.',
+        inputSummary: 'Max z = 3x + y | s.t. −x+y ≤ 1, 2x+y ≤ 4 → Opt (2, 0), z = 6',
+        customInputDefaults: {
+          objective: '3, 1',
+          constraints: '-1, 1 <= 1; 2, 1 <= 4',
+          mode: 'max',
+        },
+        examSimulation: {
+          examTitle: 'Winter 2023 MakeUp Final Exam — Question 4(a)',
+          examType: 'Final',
+          marks: '5 Marks',
+          questionText:
+            'Solve the following linear programming problem geometrically:\nMaximize   3x + y\nSubject to:\n   −x + y ≤ 1\n    2x + y ≤ 4\n    x ≥ 0,  y ≥ 0',
+        },
+      },
+      {
+        id: 'glp-exam-makeup2023-q4b',
+        name: 'Winter 2023 MakeUp Final Q4(b): Maximize x + 2y (4x ≥ y, y ≤ 3+x → Unbounded)',
+        badge: 'Past Exam',
+        description:
+          'Exact 5-point Final Exam problem from Winter 2023 MakeUp Final Q4(b): Solve geometrically Maximize x + 2y subject to 4x ≥ y, y ≤ 3 + x, x ≥ 0, y ≥ 0. Demonstrates an UNBOUNDED feasible region with no finite optimal solution.',
+        inputSummary: 'Max z = x + 2y | s.t. −4x+y ≤ 0, −x+y ≤ 3 → UNBOUNDED (z → +∞)',
+        customInputDefaults: {
+          objective: '1, 2',
+          constraints: '-4, 1 <= 0; -1, 1 <= 3',
+          mode: 'max',
+        },
+        examSimulation: {
+          examTitle: 'Winter 2023 MakeUp Final Exam — Question 4(b)',
+          examType: 'Final',
+          marks: '5 Marks',
+          questionText:
+            'Solve the following linear programming problem geometrically:\nMaximize   x + 2y\nSubject to:\n   4x ≥ y\n   y ≤ 3 + x\n   x ≥ 0,  y ≥ 0',
+        },
+      },
+      {
+        id: 'glp-edge-infeasible',
+        name: 'Edge Case: Infeasible LP (x + y ≤ 2 and x + y ≥ 4 → Empty Region ∅)',
+        badge: 'Edge Case',
+        description:
+          'Demonstrates the 3rd possible LP outcome: empty feasible region (no point satisfies both x + y ≤ 2 and x + y ≥ 4).',
+        inputSummary: 'Max z = 2x + 3y | s.t. x+y ≤ 2, x+y ≥ 4 → INFEASIBLE (∅)',
+        customInputDefaults: {
+          objective: '2, 3',
+          constraints: '1, 1 <= 2; 1, 1 >= 4',
+          mode: 'max',
+        },
+      },
+    ],
+    customFields: [
+      {
+        key: 'objective',
+        label: 'Objective Coefficients (c₁, c₂ for z = c₁x + c₂y)',
+        placeholder: '3, 1',
+        helpText: 'Two numbers separated by comma (e.g., 3, 1 for 3x + y).',
+      },
+      {
+        key: 'constraints',
+        label: 'Constraints (a, b <= c or >= c; separated by ;)',
+        placeholder: '-1, 1 <= 1; 2, 1 <= 4',
+        helpText: 'Example: -1, 1 <= 1; 2, 1 <= 4  (x ≥ 0, y ≥ 0 are added automatically).',
+      },
+      {
+        key: 'mode',
+        label: 'Objective Mode (max or min)',
+        placeholder: 'max',
+        helpText: 'Enter max or min.',
+      },
+    ],
+    slideTextExercises: [
+      {
+        id: 'glp-fall2025-q4-mcqs',
+        sourceLabel: 'Fall 2025 Final Exam Q4 (8 pts) — Chapter 19 MCQs',
+        question:
+          'Answer all 7 Iterative Improvement concept questions from Fall 2025 Final Q4:\n1. Iterative Improvement is primarily used for which type of problems?\n2. What does an Iterative Improvement algorithm always begin with?\n3. What is a feasible solution?\n4. When does an Iterative Improvement algorithm terminate?\n5. What is the local vs. global optimum issue?\n6. What real-world analogy is used in the slides?\n7. Which problems are solved using Iterative Improvement?',
+        answerSteps: [
+          '1. Optimization problems (NOT Decision problems!).',
+          '2. A feasible solution.',
+          '3. A solution that satisfies all constraints.',
+          '4. When no allowed local change improves the objective function.',
+          '5. The algorithm may stop at a locally optimal but globally suboptimal solution.',
+          '6. Finding the highest point in a hilly area on a foggy day.',
+          '7. Linear Programming, Maximum Flow, Bipartite Matching, and Stable Marriage.',
+        ],
+        finalAnswer: 'Optimization | Feasible start | Satisfies all constraints | Local vs. Global (foggy hill analogy)',
+      },
+    ],
+    designParadigmName: 'Iterative Improvement — Geometric Linear Programming (Lecture 19)',
+    designSteps: [
+      {
+        stepNumber: 1,
+        title: 'Plot Boundary Lines & Shade Half-Planes',
+        subtitle: 'Find Intercepts & Test (0, 0)',
+        content: [
+          'Replace each inequality with = and find x- and y-intercepts.',
+          'Test (0, 0): if satisfied, shade toward origin; else shade away. Overlap = Feasible Region.',
+        ],
+      },
+      {
+        stepNumber: 2,
+        title: 'Fundamental Theorem of LP',
+        subtitle: '3 Possible Outcomes',
+        content: [
+          'Bounded & Non-empty → Optimal solution occurs at a corner (extreme) point.',
+          'Unbounded → Finite optimal solution may NOT exist (z → ±∞).',
+          'Empty (∅) → Infeasible (no solution satisfies all constraints).',
+        ],
+      },
+    ],
+    designChallenge: {
+      scenarioTitle: 'Geometric LP Outcome Classification',
+      problemStatement:
+        'A 2D maximization problem has feasible region bounded by y ≤ 4x, y ≤ x + 3, x ≥ 0, y ≥ 0 with objective Maximize z = x + 2y.',
+      questions: [
+        {
+          prompt: 'What is the outcome of this Linear Programming problem?',
+          options: [
+            'Unbounded — No finite optimal solution exists (z → +∞)',
+            'Optimal at (1, 4) with z = 9',
+            'Infeasible — Empty feasible region',
+          ],
+          correctIndex: 0,
+          explanation: 'There is no upper bound on x; points (n, 0) stay feasible as n → ∞, making z → +∞.',
+        },
+      ],
+    },
+    analysis: {
+      bestTime: 'O(m)',
+      avgTime: 'O(m²)',
+      worstTime: 'O(m²) in 2D',
+      extraSpace: 'O(m)',
+      tradeOffSummary: 'Visual 2D extreme-point check; avoids full Simplex tableaus for 2-variable LPs.',
+      basicOperation: 'Line intersection & objective evaluation at corner points',
+      inputSizeParam: 'm (number of linear constraints in 2 variables)',
+      summationSteps: [
+        {
+          label: 'Pairwise Line Intersections',
+          math: 'C(m + 2, 2) = (m + 2)(m + 1) / 2 = O(m²)',
+          note: 'Each pair of constraints + axes yields at most one candidate corner.',
+        },
+      ],
+      examNote: 'Geometric LP applies visually only to 2-variable (2D) problems.',
+    },
+  },
+
+  // ============================================================================
+  // 24. THE SIMPLEX METHOD & LINEAR PROGRAMMING (Lectures 20–21)
   // ============================================================================
   {
     id: 'simplex',
     title: 'The Simplex Method & Linear Programming',
     shortTitle: 'Simplex Method (LP)',
-    lectureFile: 'Lectures 19–21: Iterative Improvement — Simplex Method',
+    lectureFile: 'Lectures 20–21: Iterative Improvement — Simplex Method',
     category: 'iterative-improvement',
     categoryLabel: 'Module 5: Iterative Improvement',
     syllabusInfo: {

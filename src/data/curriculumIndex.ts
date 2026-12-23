@@ -34,6 +34,7 @@ import {
   generateHuffmanSteps,
 } from './traceGeneratorsPart3';
 import {
+  generateGeometricLPSteps,
   generateSimplexSteps,
   generateMaxFlowSteps,
   generateBipartiteMatchingSteps,
@@ -165,6 +166,10 @@ export const MIDTERM_EXAM_FREQUENCY: Record<
     papers: [],
   },
   huffman: {
+    count: 0,
+    papers: [],
+  },
+  'geometric-lp': {
     count: 0,
     papers: [],
   },
@@ -322,6 +327,10 @@ export const FINAL_EXAM_FREQUENCY: Record<
     count: 1,
     papers: ['Summer 2018 Final Q3'],
   },
+  'geometric-lp': {
+    count: 2,
+    papers: ['Winter 2023 MakeUp Final Q4(a,b) (Geometric LP)', 'Fall 2025 Final Q4 (Ch 19 MCQs)'],
+  },
   simplex: {
     count: 3,
     papers: [
@@ -381,6 +390,7 @@ export const ALGORITHM_CORE_PURPOSE: Record<AlgorithmId, string> = {
   kruskal: 'Builds a Minimum Spanning Tree by sorting edges and adding lightest acyclic edges',
   dijkstra: 'Finds single-source shortest paths by extracting min-distance u* and relaxing edges',
   huffman: 'Builds an optimal variable-length prefix-free binary code by merging smallest-weight trees',
+  'geometric-lp': 'Solves 2D Linear Programming by plotting constraints, shading feasible region, and testing corner points',
   simplex: 'Optimizes a linear objective function over linear inequalities via extreme-point pivoting',
   'max-flow': 'Maximizes flow from source to sink using BFS shortest-augmenting-path labeling',
   'bipartite-matching': 'Finds maximum-cardinality matching in a bipartite graph via augmenting paths',
@@ -504,6 +514,12 @@ export function generateTraceForAlgorithm(
         inputs.symbols || 'A:0.35, B:0.1, C:0.2, D:0.2, _:0.15',
         inputs.encodeText || 'DAD',
         inputs.decodeBits || '10011011011101'
+      );
+    case 'geometric-lp':
+      return generateGeometricLPSteps(
+        inputs.objective || '3, 1',
+        inputs.constraints || '-1, 1 <= 1; 2, 1 <= 4',
+        inputs.mode || 'max'
       );
     case 'simplex':
       return generateSimplexSteps(
@@ -1549,6 +1565,21 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
           summaryLabel: `Random Exam Huffman Coding (5 Symbols): [${symbolsStr}]`,
         };
       }
+    }
+
+    case 'geometric-lp': {
+      const c1 = randInt(2, 6);
+      const c2 = randInt(1, 5);
+      const b1 = randInt(3, 6);
+      const b2 = randInt(5, 9);
+      return {
+        inputs: {
+          objective: `${c1}, ${c2}`,
+          constraints: `1, 1 <= ${b1}; 1, 2 <= ${b2}`,
+          mode: 'max',
+        },
+        summaryLabel: `Random Geometric LP: Maximize z = ${c1}x + ${c2}y s.t. x+y ≤ ${b1}, x+2y ≤ ${b2}, x,y ≥ 0`,
+      };
     }
 
     case 'simplex': {

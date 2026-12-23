@@ -29,6 +29,7 @@ import type {
   HuffmanTreeNodeView,
   StateSpaceTreeView,
   StateSpaceTreeNodeView,
+  GeometricLPView,
 } from '../types/algorithm';
 import { parseEdgesInput } from '../data/traceGeneratorsPart3';
 
@@ -3880,6 +3881,12 @@ export const TraceView: React.FC<TraceViewProps> = ({
           '(b) Repeatedly extract the two smallest-weight trees (T_L, T_R) and insert a new parent tree with weight = w(T_L) + w(T_R).',
           '(c) Label left branches 0 and right branches 1, list the prefix-free codeword for each symbol, and compute the average bits per symbol.',
         ];
+      case 'geometric-lp':
+        return [
+          '(a) Plot each constraint boundary line by finding its x- and y-intercepts and testing (0, 0) for shading.',
+          '(b) Shade the overlapping Feasible Region (or identify if it is Unbounded or Infeasible).',
+          '(c) Solve all extreme (corner) points, evaluate z = c₁x + c₂y at each corner, and state the Optimal Solution.',
+        ];
       case 'simplex':
         return [
           '(a) Convert the linear program into Standard Form (introduce slack variables ≥ 0) and set up the Initial Simplex Tableau.',
@@ -4276,6 +4283,259 @@ export const TraceView: React.FC<TraceViewProps> = ({
           <div className={`font-mono text-xs sm:text-[12.5px] whitespace-pre-wrap leading-relaxed ${isDark ? 'text-slate-100' : 'text-black'}`}>
             {refData.lines.join('\n')}
           </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ==========================================================================
+  // GEOMETRIC LINEAR PROGRAMMING STEP-BY-STEP 2D PLOTTER (Lecture 19)
+  // ==========================================================================
+  const renderGeometricLPVisualizer = (gv: GeometricLPView, paperMode = false) => {
+    const svgW = 460;
+    const svgH = 340;
+    const padL = 48;
+    const padR = 28;
+    const padT = 24;
+    const padB = 40;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+    const maxA = Math.max(4, gv.maxAxis);
+
+    const toX = (x: number) => padL + (x / maxA) * plotW;
+    const toY = (y: number) => padT + plotH - (y / maxA) * plotH;
+
+    // Clip line ax + by = c to box [0, maxA] x [0, maxA]
+    const clipLine = (a: number, b: number, c: number): { x1: number; y1: number; x2: number; y2: number } | null => {
+      const pts: { x: number; y: number }[] = [];
+      const addIfValid = (x: number, y: number) => {
+        if (x >= -1e-6 && x <= maxA + 1e-6 && y >= -1e-6 && y <= maxA + 1e-6) {
+          if (!pts.some((p) => Math.hypot(p.x - x, p.y - y) < 1e-4)) {
+            pts.push({ x, y });
+          }
+        }
+      };
+      if (Math.abs(b) > 1e-9) {
+        addIfValid(0, c / b);
+        addIfValid(maxA, (c - a * maxA) / b);
+      }
+      if (Math.abs(a) > 1e-9) {
+        addIfValid(c / a, 0);
+        addIfValid((c - b * maxA) / a, maxA);
+      }
+      if (pts.length < 2) return null;
+      return { x1: pts[0].x, y1: pts[0].y, x2: pts[1].x, y2: pts[1].y };
+    };
+
+    const ticks = Array.from({ length: maxA + 1 }, (_, i) => i);
+    const polyPts =
+      gv.feasiblePolygon && gv.feasiblePolygon.length >= 3
+        ? gv.feasiblePolygon.map((p) => `${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' ')
+        : '';
+
+    const fillColor =
+      gv.feasibleKind === 'unbounded'
+        ? paperMode
+          ? '#fde68a'
+          : '#f59e0b'
+        : paperMode
+          ? '#93c5fd'
+          : '#38bdf8';
+
+    return (
+      <div
+        className={
+          paperMode
+            ? 'rounded-xl border-2 border-black bg-white p-4 space-y-2.5'
+            : 'rounded-xl border border-slate-800 bg-slate-900/95 p-4 shadow-lg space-y-3'
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className={`font-mono text-xs font-bold ${paperMode ? 'text-black' : 'text-indigo-300'}`}>
+            {gv.objectiveLabel}
+          </span>
+          <span
+            className={`rounded px-2 py-0.5 font-mono text-[11px] font-bold ${
+              gv.feasibleKind === 'infeasible'
+                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+                : gv.feasibleKind === 'unbounded'
+                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                  : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+            }`}
+          >
+            {gv.caption}
+          </span>
+        </div>
+
+        <div className="flex justify-center overflow-x-auto">
+          <svg
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            className={`w-full max-w-[480px] rounded-lg border ${
+              paperMode ? 'border-slate-300 bg-white' : 'border-slate-800 bg-slate-950'
+            }`}
+          >
+            {/* Grid lines & tick numbers */}
+            {ticks.map((t) => (
+              <g key={t}>
+                <line
+                  x1={toX(t)}
+                  y1={padT}
+                  x2={toX(t)}
+                  y2={padT + plotH}
+                  stroke={paperMode ? '#e2e8f0' : '#1e293b'}
+                  strokeWidth="1"
+                />
+                <line
+                  x1={padL}
+                  y1={toY(t)}
+                  x2={padL + plotW}
+                  y2={toY(t)}
+                  stroke={paperMode ? '#e2e8f0' : '#1e293b'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={toX(t)}
+                  y={padT + plotH + 15}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fill={paperMode ? '#475569' : '#94a3b8'}
+                  fontFamily="monospace"
+                >
+                  {t}
+                </text>
+                {t > 0 && (
+                  <text
+                    x={padL - 10}
+                    y={toY(t) + 3.5}
+                    textAnchor="end"
+                    fontSize="10"
+                    fill={paperMode ? '#475569' : '#94a3b8'}
+                    fontFamily="monospace"
+                  >
+                    {t}
+                  </text>
+                )}
+              </g>
+            ))}
+
+            {/* Shaded Feasible Region */}
+            {polyPts && (
+              <polygon
+                points={polyPts}
+                fill={fillColor}
+                fillOpacity={paperMode ? 0.45 : 0.28}
+                stroke={gv.feasibleKind === 'unbounded' ? '#d97706' : '#2563eb'}
+                strokeWidth="2"
+                strokeDasharray={gv.feasibleKind === 'unbounded' ? '6,4' : undefined}
+              />
+            )}
+
+            {/* Axes */}
+            <line
+              x1={padL - 8}
+              y1={padT + plotH}
+              x2={padL + plotW + 10}
+              y2={padT + plotH}
+              stroke={paperMode ? '#0f172a' : '#e2e8f0'}
+              strokeWidth="2"
+            />
+            <line
+              x1={padL}
+              y1={padT + plotH + 8}
+              x2={padL}
+              y2={padT - 10}
+              stroke={paperMode ? '#0f172a' : '#e2e8f0'}
+              strokeWidth="2"
+            />
+            <text
+              x={padL + plotW + 14}
+              y={padT + plotH + 4}
+              fontSize="12"
+              fontWeight="bold"
+              fill={paperMode ? '#0f172a' : '#f8fafc'}
+            >
+              x
+            </text>
+            <text
+              x={padL - 4}
+              y={padT - 12}
+              fontSize="12"
+              fontWeight="bold"
+              fill={paperMode ? '#0f172a' : '#f8fafc'}
+            >
+              y
+            </text>
+
+            {/* Boundary Constraint Lines */}
+            {gv.lines.map((ln, idx) => {
+              const seg = clipLine(ln.a, ln.b, ln.c);
+              if (!seg) return null;
+              const mx = (toX(seg.x1) + toX(seg.x2)) / 2;
+              const my = (toY(seg.y1) + toY(seg.y2)) / 2;
+              return (
+                <g key={ln.id}>
+                  <line
+                    x1={toX(seg.x1)}
+                    y1={toY(seg.y1)}
+                    x2={toX(seg.x2)}
+                    y2={toY(seg.y2)}
+                    stroke={ln.color}
+                    strokeWidth={ln.active ? 3.4 : 2.2}
+                  />
+                  <rect
+                    x={mx - 36}
+                    y={my - 11 + idx * 14 - 7}
+                    width="72"
+                    height="16"
+                    rx="4"
+                    fill={paperMode ? '#ffffff' : '#0f172a'}
+                    stroke={ln.color}
+                    strokeWidth="1"
+                    opacity="0.92"
+                  />
+                  <text
+                    x={mx}
+                    y={my + idx * 14 - 7}
+                    textAnchor="middle"
+                    fontSize="9.5"
+                    fontWeight="bold"
+                    fontFamily="monospace"
+                    fill={ln.color}
+                  >
+                    {ln.label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Extreme / Corner Points */}
+            {gv.points?.map((pt, pIdx) => {
+              const px = toX(pt.x);
+              const py = toY(pt.y);
+              return (
+                <g key={pIdx}>
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r={pt.isOptimal ? 7 : 5}
+                    fill={pt.isOptimal ? '#dc2626' : paperMode ? '#1e293b' : '#38bdf8'}
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={px + 9}
+                    y={py - 7}
+                    fontSize="10.5"
+                    fontWeight="bold"
+                    fontFamily="monospace"
+                    fill={pt.isOptimal ? '#dc2626' : paperMode ? '#0f172a' : '#f8fafc'}
+                  >
+                    {pt.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
         </div>
       </div>
     );
@@ -8351,6 +8611,8 @@ export const TraceView: React.FC<TraceViewProps> = ({
               {currentStep?.huffmanView && renderHuffmanVisualizer(currentStep.huffmanView)}
               {currentStep?.stateSpaceTreeView &&
                 renderStateSpaceTreeVisualizer(currentStep.stateSpaceTreeView)}
+              {currentStep?.geometricLPView &&
+                renderGeometricLPVisualizer(currentStep.geometricLPView, !isDarkSheet)}
 
               {/* Exam Tables (Solid Header | Cells | Bold Red Solved Entries) */}
               {currentStep?.tables && currentStep.tables.length > 0 && (
@@ -9121,6 +9383,10 @@ export const TraceView: React.FC<TraceViewProps> = ({
                 {/* State-Space Tree View (Backtracking & Branch-and-Bound) */}
                 {currentStep.stateSpaceTreeView &&
                   renderStateSpaceTreeVisualizer(currentStep.stateSpaceTreeView)}
+
+                {/* Geometric Linear Programming 2D Plotter (Lecture 19) */}
+                {currentStep.geometricLPView &&
+                  renderGeometricLPVisualizer(currentStep.geometricLPView, false)}
 
                 {/* Data Structure Tables */}
                 {currentStep.tables.map((tbl) => renderVisualTable(tbl))}
