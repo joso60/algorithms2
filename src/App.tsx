@@ -12,6 +12,7 @@ import { ALGORITHM_DETAIL_CARDS } from './data/algorithmDetailCards';
 import { TraceView } from './components/TraceView';
 import { DesignView } from './components/DesignView';
 import { AnalyzeView } from './components/AnalyzeView';
+import { GeometricLPModal } from './components/GeometricLPModal';
 import {
   PlayCircle,
   Compass,
@@ -56,6 +57,7 @@ export const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showExclusionsGuide, setShowExclusionsGuide] = useState<boolean>(false);
   const [showDetails, setShowDetails] = useState<boolean>(false);
+  const [showCh19LP, setShowCh19LP] = useState<boolean>(false);
 
   const currentAlgorithm = useMemo(
     () => ALL_ALGORITHMS.find((a) => a.id === selectedAlgId) || ALL_ALGORITHMS[0],
@@ -389,6 +391,7 @@ export const App: React.FC = () => {
       </header>
 
       {/* Main Content Layout */}
+      {showCh19LP && <GeometricLPModal onClose={() => setShowCh19LP(false)} />}
       <div className="flex-1 flex relative overflow-hidden">
         {/* Mobile Backdrop Overlay when Sidebar is Open on Small Screens */}
         {sidebarOpen && (
@@ -430,6 +433,25 @@ export const App: React.FC = () => {
                   </div>
 
                   <div className="space-y-1">
+                    {group.id === 'iterative-improvement' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowCh19LP(true)}
+                        className="w-full text-left px-2.5 py-2 rounded-lg border border-indigo-500/40 bg-indigo-950/35 hover:bg-indigo-900/45 transition-all cursor-pointer flex items-center justify-between gap-2 mb-1"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-indigo-200 truncate">
+                            Ch 19: Geometric LP &amp; MCQs
+                          </div>
+                          <div className="text-[10px] font-mono text-indigo-400 truncate">
+                            19-IterativeImprovement-Intro
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 font-bold">
+                          F:2/6
+                        </span>
+                      </button>
+                    )}
                     {group.algorithms.map((alg) => {
                       const isSelected = alg.id === selectedAlgId;
                       const mCount = alg.midtermCount ?? 0;
