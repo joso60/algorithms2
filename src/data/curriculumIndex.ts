@@ -1468,68 +1468,62 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
     }
 
     case 'kruskal': {
-      const pairs = [
-        ['a', 'b'],
-        ['a', 'f'],
-        ['a', 'e'],
-        ['b', 'c'],
-        ['b', 'f'],
-        ['c', 'f'],
-        ['c', 'd'],
-        ['d', 'f'],
-        ['e', 'f'],
-        ['d', 'e'],
-      ];
-      const edgesList = pairs.map(([u, v]) => `${u}-${v}:${randInt(1, 9)}`);
-      return {
-        inputs: {
-          edges: edgesList.join(', '),
-        },
-        summaryLabel: `Random Exam Kruskal MST (6 Vertices a..f, 10 Weighted Edges)`,
-      };
+      const useFive = Math.random() < 0.5;
+      if (useFive) {
+        // Connected spanning backbone + random extra edges
+        const backbone: [string, string][] = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']];
+        const extras: [string, string][] = [['a', 'c'], ['a', 'd'], ['a', 'e'], ['b', 'd'], ['b', 'e'], ['c', 'e']];
+        const chosenExtras = extras.filter(() => Math.random() < 0.65);
+        if (chosenExtras.length < 2) chosenExtras.push(extras[0], extras[3]);
+        const allPairs = [...backbone, ...chosenExtras];
+        const edgesList = allPairs.map(([u, v]) => `${u}-${v}:${randInt(1, 12)}`);
+        return {
+          inputs: { edges: edgesList.join(', ') },
+          summaryLabel: `Random Kruskal MST (5 Vertices a..e, ${edgesList.length} Random Edges)`,
+        };
+      } else {
+        const backbone: [string, string][] = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f']];
+        const extras: [string, string][] = [['a', 'f'], ['a', 'e'], ['b', 'f'], ['c', 'f'], ['d', 'f'], ['b', 'd']];
+        const chosenExtras = extras.filter(() => Math.random() < 0.65);
+        if (chosenExtras.length < 3) chosenExtras.push(extras[0], extras[2], extras[4]);
+        const allPairs = [...backbone, ...chosenExtras];
+        const edgesList = allPairs.map(([u, v]) => `${u}-${v}:${randInt(1, 12)}`);
+        return {
+          inputs: { edges: edgesList.join(', ') },
+          summaryLabel: `Random Kruskal MST (6 Vertices a..f, ${edgesList.length} Random Edges)`,
+        };
+      }
     }
 
     case 'dijkstra': {
       const useDirected = Math.random() < 0.5;
       if (!useDirected) {
-        const pairs = [
-          ['a', 'b'],
-          ['a', 'd'],
-          ['b', 'c'],
-          ['b', 'd'],
-          ['c', 'd'],
-          ['c', 'e'],
-          ['d', 'e'],
-        ];
-        const edgesList = pairs.map(([u, v]) => `${u}-${v}:${randInt(1, 8)}`);
+        const backbone: [string, string][] = [['a', 'b'], ['b', 'c'], ['c', 'e'], ['a', 'd']];
+        const extras: [string, string][] = [['b', 'd'], ['c', 'd'], ['d', 'e'], ['a', 'c'], ['b', 'e']];
+        const chosenExtras = extras.filter(() => Math.random() < 0.65);
+        if (chosenExtras.length < 2) chosenExtras.push(extras[0], extras[2]);
+        const edgesList = [...backbone, ...chosenExtras].map(([u, v]) => `${u}-${v}:${randInt(1, 12)}`);
         return {
           inputs: {
             edges: edgesList.join(', '),
             source: 'a',
             directed: 'false',
           },
-          summaryLabel: `Random Exam Dijkstra (5 Vertices a..e, Undirected, Source = a)`,
+          summaryLabel: `Random Dijkstra (5 Vertices a..e, Undirected, ${edgesList.length} Edges, Source = a)`,
         };
       } else {
-        const pairs = [
-          ['s', 't'],
-          ['s', 'y'],
-          ['t', 'x'],
-          ['t', 'y'],
-          ['y', 't'],
-          ['y', 'x'],
-          ['y', 'z'],
-          ['x', 'z'],
-          ['z', 'x'],
-        ];
-        const edgesList = pairs.map(([u, v]) => `${u}-${v}:${randInt(1, 9)}`);
+        const backbone: [string, string][] = [['s', 't'], ['s', 'y'], ['t', 'x'], ['y', 'z']];
+        const extras: [string, string][] = [['t', 'y'], ['y', 't'], ['y', 'x'], ['x', 'z'], ['z', 'x'], ['z', 's'], ['t', 'z']];
+        const chosenExtras = extras.filter(() => Math.random() < 0.65);
+        if (chosenExtras.length < 3) chosenExtras.push(extras[1], extras[2], extras[3]);
+        const edgesList = [...backbone, ...chosenExtras].map(([u, v]) => `${u}-${v}:${randInt(1, 12)}`);
         return {
           inputs: {
             edges: edgesList.join(', '),
             source: 's',
             directed: 'true',
           },
-          summaryLabel: `Random Exam Dijkstra (5 Vertices s,t,x,y,z, Directed, Source = s)`,
+          summaryLabel: `Random Dijkstra (5 Vertices s,t,x,y,z, Directed, ${edgesList.length} Edges, Source = s)`,
         };
       }
     }
@@ -1568,17 +1562,21 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
     }
 
     case 'geometric-lp': {
-      const c1 = randInt(2, 6);
-      const c2 = randInt(1, 5);
-      const b1 = randInt(3, 6);
-      const b2 = randInt(5, 9);
+      const c1 = randInt(1, 6);
+      const c2 = randInt(1, 6);
+      const a1 = randInt(1, 3);
+      const b1 = randInt(1, 3);
+      const rhs1 = randInt(4, 10);
+      const a2 = randInt(1, 3);
+      const b2 = a2 === a1 && b1 === 1 ? randInt(2, 3) : randInt(1, 3);
+      const rhs2 = randInt(5, 12);
       return {
         inputs: {
           objective: `${c1}, ${c2}`,
-          constraints: `1, 1 <= ${b1}; 1, 2 <= ${b2}`,
+          constraints: `${a1}, ${b1} <= ${rhs1}; ${a2}, ${b2} <= ${rhs2}`,
           mode: 'max',
         },
-        summaryLabel: `Random Geometric LP: Maximize z = ${c1}x + ${c2}y s.t. x+y ≤ ${b1}, x+2y ≤ ${b2}, x,y ≥ 0`,
+        summaryLabel: `Random Geometric LP: Max z = ${c1}x + ${c2}y | ${a1}x+${b1}y ≤ ${rhs1}, ${a2}x+${b2}y ≤ ${rhs2}`,
       };
     }
 
@@ -1598,128 +1596,168 @@ export function generateRandomExamInputForAlgorithm(id: AlgorithmId): {
     }
 
     case 'max-flow': {
-      const c12 = randInt(2, 5);
-      const c14 = randInt(3, 6);
-      const c25 = randInt(3, 5);
-      const c23 = randInt(3, 6);
-      const c36 = randInt(2, 5);
-      const c43 = randInt(1, 3);
-      const c56 = randInt(3, 6);
-      const edges = `1-2:${c12}, 1-4:${c14}, 2-5:${c25}, 2-3:${c23}, 3-6:${c36}, 4-3:${c43}, 5-6:${c56}`;
+      const backbone: [string, string][] = [['1', '2'], ['1', '3'], ['2', '4'], ['3', '5'], ['4', '6'], ['5', '6']];
+      const extras: [string, string][] = [['2', '5'], ['3', '4'], ['2', '3'], ['4', '5']];
+      const chosenExtras = extras.filter(() => Math.random() < 0.6);
+      if (chosenExtras.length === 0) chosenExtras.push(extras[0]);
+      const edgesList = [...backbone, ...chosenExtras].map(([u, v]) => `${u}-${v}:${randInt(2, 9)}`);
       return {
-        inputs: { edges, source: '1', sink: '6' },
-        summaryLabel: `Random Exam Max-Flow Network (6 Vertices 1..6, Source = 1, Sink = 6)`,
+        inputs: { edges: edgesList.join(', '), source: '1', sink: '6' },
+        summaryLabel: `Random Max-Flow Network (6 Vertices 1..6, ${edgesList.length} Random Capacities, s=1 → t=6)`,
       };
     }
 
     case 'bipartite-matching': {
-      const presets = [
-        {
-          v1: '1, 2, 3',
-          v2: '4, 5, 6',
-          edges: '1-4, 1-5, 1-6, 2-5, 2-6, 3-5',
-          initialMatching: '1-5',
-        },
-        {
-          v1: '1, 2, 3, 4',
-          v2: '5, 6, 7, 8',
-          edges: '1-5, 1-6, 2-5, 2-7, 3-6, 3-8, 4-7, 4-8',
-          initialMatching: '1-5, 3-6',
-        },
-      ];
-      const chosen = pickRandom(presets);
+      const n = Math.random() < 0.5 ? 3 : 4;
+      const v1 = Array.from({ length: n }, (_, i) => String(i + 1));
+      const v2 = Array.from({ length: n }, (_, i) => String(n + i + 1));
+      const edgeSet = new Set<string>();
+      // Ensure every vertex in V1 connects to at least 1-2 vertices in V2
+      v1.forEach((u, idx) => {
+        edgeSet.add(`${u}-${v2[idx]}`);
+        edgeSet.add(`${u}-${v2[(idx + 1) % n]}`);
+        if (Math.random() < 0.45) {
+          edgeSet.add(`${u}-${v2[randInt(0, n - 1)]}`);
+        }
+      });
+      const edgesArr = Array.from(edgeSet);
+      // Pick 1 or 2 non-conflicting initial matching edges (leaving room for augmenting paths!)
+      const initM: string[] = [];
+      const usedU = new Set<string>();
+      const usedV = new Set<string>();
+      const targetInit = n === 3 ? 1 : 2;
+      for (const e of edgesArr) {
+        if (initM.length >= targetInit) break;
+        const [u, v] = e.split('-');
+        if (!usedU.has(u) && !usedV.has(v)) {
+          initM.push(e);
+          usedU.add(u);
+          usedV.add(v);
+        }
+      }
       return {
-        inputs: chosen,
-        summaryLabel: `Random Exam Bipartite Matching: V₁={${chosen.v1}}, V₂={${chosen.v2}}, M₀={${chosen.initialMatching}}`,
+        inputs: {
+          v1: v1.join(', '),
+          v2: v2.join(', '),
+          edges: edgesArr.join(', '),
+          initialM: initM.join(', '),
+        },
+        summaryLabel: `Random Bipartite Matching (${n}×${n}, ${edgesArr.length} Edges, M₀={${initM.join(', ')}})`,
       };
     }
 
     case 'stable-marriage': {
-      const presets = [
-        {
-          men: 'X, Y, Z',
-          women: 'A, B, C',
-          menPrefs: 'X: A, B, C; Y: B, A, C; Z: A, B, C',
-          womenPrefs: 'A: Y, X, Z; B: X, Y, Z; C: X, Y, Z',
-        },
-        {
-          men: 'Bob, Jim, Tom',
-          women: 'Ann, Lea, Sue',
-          menPrefs: 'Bob: Lea, Ann, Sue; Jim: Lea, Sue, Ann; Tom: Sue, Lea, Ann',
-          womenPrefs: 'Ann: Jim, Tom, Bob; Lea: Tom, Bob, Jim; Sue: Jim, Tom, Bob',
-        },
-      ];
-      const chosen = pickRandom(presets);
+      const shuffle = <T,>(arr: T[]): T[] => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = randInt(0, i);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+      const men = Math.random() < 0.5 ? ['X', 'Y', 'Z'] : ['Bob', 'Jim', 'Tom'];
+      const women = men[0] === 'X' ? ['A', 'B', 'C'] : ['Ann', 'Lea', 'Sue'];
+      const menPrefs = men.map((m) => `${m}: ${shuffle(women).join(', ')}`).join('; ');
+      const womenPrefs = women.map((w) => `${w}: ${shuffle(men).join(', ')}`).join('; ');
       return {
-        inputs: chosen,
-        summaryLabel: `Random Exam Stable Marriage (3×3 Gale-Shapley Instance: Men={${chosen.men}}, Women={${chosen.women}})`,
+        inputs: {
+          men: men.join(', '),
+          women: women.join(', '),
+          menPrefs,
+          womenPrefs,
+        },
+        summaryLabel: `Random 3×3 Stable Marriage (Shuffled Preferences: Men={${men.join(', ')}})`,
       };
     }
 
     case 'p-np-complete': {
-      const presets = [
-        {
-          mode: '2sat',
-          formulaStr: '(x1 | ~x2) & (~x1 | x3) & (~x3 | ~x1) & (x2 | ~x3)',
-        },
-        {
-          mode: '3sat-clique',
-          formulaStr: '(x1 | ~x2 | x3) & (~x1 | x2 | ~x3) & (x1 | x2 | x3)',
-        },
-      ];
-      const chosen = presets[Math.floor(Math.random() * presets.length)];
-      return {
-        inputs: chosen,
-        summaryLabel:
-          chosen.mode === '2sat'
-            ? 'Random Exam P/NP Instance (2-SAT Implication Graph)'
-            : 'Random Exam P/NP Instance (3-SAT <=_p CLIQUE Reduction)',
-      };
+      const vars = ['x1', 'x2', 'x3'];
+      const randLit = (v: string) => (Math.random() < 0.5 ? v : `~${v}`);
+      if (Math.random() < 0.5) {
+        const clauses: string[] = [];
+        for (let i = 0; i < 4; i++) {
+          const v1 = vars[randInt(0, 2)];
+          let v2 = vars[randInt(0, 2)];
+          if (v2 === v1) v2 = vars[(vars.indexOf(v1) + 1) % 3];
+          clauses.push(`(${randLit(v1)} | ${randLit(v2)})`);
+        }
+        const formulaStr = clauses.join(' & ');
+        return {
+          inputs: { mode: '2sat', formulaStr },
+          summaryLabel: `Random 2-SAT Instance: ${formulaStr}`,
+        };
+      } else {
+        const clauses = Array.from({ length: 3 }, () =>
+          `(${randLit('x1')} | ${randLit('x2')} | ${randLit('x3')})`
+        );
+        const formulaStr = clauses.join(' & ');
+        return {
+          inputs: { mode: '3sat-clique', formulaStr },
+          summaryLabel: `Random 3-SAT ≤_p CLIQUE Instance: ${formulaStr}`,
+        };
+      }
     }
 
     case 'backtracking': {
-      const presets = [
-        { problemType: 'subset-sum', setS: '2, 4, 7, 9, 11', targetD: '13', stopAtFirst: 'false' },
-        { problemType: 'subset-sum', setS: '1, 5, 7, 9', targetD: '10', stopAtFirst: 'false' },
-        { problemType: 'subset-sum', setS: '3, 5, 6, 7', targetD: '15', stopAtFirst: 'false' },
-        { problemType: 'n-queens', setS: '4', targetD: '4', stopAtFirst: 'false' },
-      ];
-      const chosen = pickRandom(presets);
+      // Generate 4 or 5 sorted distinct positive weights with a guaranteed solvable target d
+      const count = Math.random() < 0.5 ? 4 : 5;
+      const set = new Set<number>();
+      while (set.size < count) {
+        set.add(randInt(1, 12));
+      }
+      const sorted = Array.from(set).sort((a, b) => a - b);
+      // Pick 2 or 3 random elements to form a guaranteed achievable target sum d
+      const pickCount = randInt(2, Math.min(3, count - 1));
+      const indices = new Set<number>();
+      while (indices.size < pickCount) {
+        indices.add(randInt(0, count - 1));
+      }
+      const targetD = Array.from(indices).reduce((acc, idx) => acc + sorted[idx], 0);
+      const setS = sorted.join(', ');
       return {
-        inputs: chosen,
-        summaryLabel:
-          chosen.problemType === 'n-queens'
-            ? `Random Exam Backtracking: 4-Queens State-Space Tree`
-            : `Random Exam Subset-Sum Backtracking: S = {${chosen.setS}}, d = ${chosen.targetD}`,
+        inputs: {
+          problemType: 'subset-sum',
+          setS,
+          targetD: String(targetD),
+          stopAtFirst: 'false',
+        },
+        summaryLabel: `Random Subset-Sum Backtracking: S = {${setS}}, d = ${targetD}`,
       };
     }
 
     case 'branch-and-bound': {
-      const presets = [
-        {
-          problemType: 'knapsack',
-          items: '1:2:12, 2:1:10, 3:3:20, 4:2:15',
-          capacity: '5',
-        },
-        {
-          problemType: 'knapsack',
-          items: '1:4:40, 2:7:42, 3:5:25, 4:3:12',
-          capacity: '10',
-        },
-        {
-          problemType: 'assignment',
-          items: '9, 2, 7, 8; 6, 4, 3, 7; 5, 8, 1, 8; 7, 6, 9, 4',
-          capacity: '4',
-        },
-      ];
-      const chosen = pickRandom(presets);
-      return {
-        inputs: chosen,
-        summaryLabel:
-          chosen.problemType === 'assignment'
-            ? `Random Exam Branch & Bound: 4×4 Assignment Problem`
-            : `Random Exam Branch & Bound 0-1 Knapsack (W = ${chosen.capacity}, Items = [${chosen.items}])`,
-      };
+      if (Math.random() < 0.7) {
+        // Generate 4 random 0-1 Knapsack items with random weights & values
+        const items = Array.from({ length: 4 }, (_, i) => {
+          const w = randInt(1, 5);
+          const ratio = randInt(3, 10);
+          const v = w * ratio + randInt(0, 3);
+          return `${i + 1}:${w}:${v}`;
+        });
+        const capacity = randInt(5, 10);
+        const itemsStr = items.join(', ');
+        return {
+          inputs: {
+            problemType: 'knapsack',
+            items: itemsStr,
+            capacity: String(capacity),
+          },
+          summaryLabel: `Random 0-1 Knapsack B&B (W = ${capacity}, Items = [${itemsStr}])`,
+        };
+      } else {
+        // Generate a random 4x4 Assignment cost matrix
+        const rows = Array.from({ length: 4 }, () =>
+          Array.from({ length: 4 }, () => randInt(1, 9)).join(', ')
+        );
+        return {
+          inputs: {
+            problemType: 'assignment',
+            items: rows.join('; '),
+            capacity: '4',
+          },
+          summaryLabel: `Random 4×4 Assignment Problem (Branch & Bound)`,
+        };
+      }
     }
   }
 }
